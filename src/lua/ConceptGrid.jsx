@@ -156,6 +156,8 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   const next = useCallback(() => step(1), [step]);
   const closeReview = useCallback(() => setReview(null), []);
   const isReviewing = Boolean(reviewConcept);
+  // The logo and Home always lead to the start of the grid: no review, no filter, no search, the top of the page.
+  const goHome = () => { gridScroll.current = 0; setReview(null); setGender('all'); setQuery(''); window.scrollTo(0, 0); };
 
   // Back in the grid: the scroll position it was left at, and the triggers measured again (the grid was hidden).
   useLayoutEffect(() => {
@@ -176,7 +178,9 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   return (
     <div className="lua-shell motion-navigate-fade">
       <nav className="lua-rail" aria-label="Main">
-        <div className="lua-rail-logo"><LogoSymbol /></div>
+        <Tooltip label="Home" placement="end">
+          <AriaButton aria-label="Lua, home" onPress={goHome} className={({ isFocusVisible }) => cx('lua-rail-logo motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}><LogoSymbol /></AriaButton>
+        </Tooltip>
         <ul className="lua-rail-list">
           {NAV.map(({ id, label, Icon }) => (
             <li key={id}>
@@ -184,7 +188,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
                 <AriaButton
                   aria-label={label}
                   aria-current={id === 'home' ? 'page' : undefined}
-                  onPress={id === 'home' ? closeReview : undefined}
+                  onPress={id === 'home' ? goHome : undefined}
                   className={({ isFocusVisible }) => cx('lua-rail-item motion-feedback-press', id === 'home' && 'is-current', isFocusVisible && 'effect-focus-neutral')}
                 >
                   <Icon />
@@ -226,7 +230,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
           <ToggleButtonGroup aria-label="Collection" selectionMode="single" disallowEmptySelection selectedKeys={[gender]} onSelectionChange={(keys) => setGender([...keys][0] ?? 'all')} className="lua-toggle-group">
             {[['all', 'All', 'Show every concept'], ['women', 'Women', 'Show womenswear only'], ['men', 'Men', 'Show menswear only']].map(([id, label, hint]) => (
               <Tooltip key={id} label={hint}>
-                <ToggleButton id={id} className={({ isFocusVisible }) => cx('lua-toggle text-label-small motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>{label}</ToggleButton>
+                <ToggleButton id={id} className={({ isFocusVisible, isSelected }) => cx('lua-toggle text-label-small motion-feedback-hover', isSelected && 'effect-elevation-raised', isFocusVisible && 'effect-focus-neutral')}>{label}</ToggleButton>
               </Tooltip>
             ))}
           </ToggleButtonGroup>

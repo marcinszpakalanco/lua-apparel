@@ -38,7 +38,7 @@ function Segmented({ label, value, onChange, options }) {
     <ToggleButtonGroup aria-label={label} selectionMode="single" disallowEmptySelection selectedKeys={[value]} onSelectionChange={(keys) => onChange([...keys][0] ?? value)} className="lua-toggle-group">
       {options.map(([id, text, hint]) => (
         <Tooltip key={id} label={hint}>
-          <ToggleButton id={id} className={(state) => cx('lua-toggle text-label-small motion-feedback-hover', focusRing(state))}>{text}</ToggleButton>
+          <ToggleButton id={id} className={(state) => cx('lua-toggle text-label-small motion-feedback-hover', state.isSelected && 'effect-elevation-raised', focusRing(state))}>{text}</ToggleButton>
         </Tooltip>
       ))}
     </ToggleButtonGroup>
@@ -62,12 +62,12 @@ function ReferencePhotos({ isOpen, onClose }) {
     <ModalOverlay isOpen={isOpen} onOpenChange={(open) => { if (!open) { onClose(); setIndex(0); } }} isDismissable className="lua-scrim motion-enter-scrim motion-exit-scrim">
       <Modal className="lua-modal lua-modal--l effect-elevation-dialog motion-enter-dialog motion-exit-dialog">
         <Dialog className="lua-dialog lua-dialog--photos">
-          <div className="lua-dialog-header">
-            <Heading slot="title" className="text-subtitle-small lua-dialog-title">Reference</Heading>
+          <Heading slot="title" className="text-subtitle-small lua-dialog-title">Reference</Heading>
+          <span className="lua-dialog-corner">
             <Tooltip label="Close">
               <AriaButton aria-label="Close" onPress={onClose} className={(state) => cx('lua-icon-button motion-feedback-press', focusRing(state))}><IconClose /></AriaButton>
             </Tooltip>
-          </div>
+          </span>
           <div className="lua-gallery">
             <img key={index} className="lua-gallery-photo motion-enter-fade" src={asset(PHOTOS[index])} alt={`Reference photo ${index + 1} of ${PHOTOS.length}`} />
             <div className="lua-gallery-thumbnails">
@@ -106,7 +106,7 @@ function Copilot({ onClose }) {
     <aside className="lua-pane motion-enter-sheet" data-motion-edge="end" aria-label="AI Copilot">
       <div className="lua-pane-header">
         <Heading level={2} className="text-label-strong-small lua-pane-title">AI Copilot</Heading>
-        <IconButton label="Close AI Copilot" onPress={onClose} className="lua-icon-button--s"><IconClose /></IconButton>
+        <IconButton label="Close AI Copilot" onPress={onClose}><IconClose /></IconButton>
       </div>
       <div className="lua-messages" ref={list} role="log" aria-label="Conversation">
         {messages.map((message, i) => (
@@ -120,9 +120,11 @@ function Copilot({ onClose }) {
         <IconButton label="Attach an image" placement="top" className="lua-icon-button--s lua-composer-attach"><IconPlus /></IconButton>
         <TextField aria-label="Feedback" value={draft} onChange={setDraft} className="lua-composer-field">
           <Input placeholder="Give feedback" className="lua-composer-input text-body-large" />
-          <Tooltip label="Send feedback" keys={['↵']}>
-            <AriaButton type="submit" aria-label="Send feedback" isDisabled={!draft.trim()} className={(state) => cx('lua-composer-send motion-feedback-press', focusRing(state))}><IconArrowUp /></AriaButton>
-          </Tooltip>
+          {draft.trim() && (
+            <Tooltip label="Send feedback" keys={['↵']}>
+              <AriaButton type="submit" aria-label="Send feedback" className={(state) => cx('lua-composer-send motion-enter-pop motion-feedback-press', focusRing(state))}><IconArrowUp /></AriaButton>
+            </Tooltip>
+          )}
         </TextField>
       </form>
     </aside>
@@ -161,9 +163,9 @@ export function Review({ concept, position, total, direction, vote, onVote, onBa
         <div className="lua-review-bar-trailing">
           <span className="text-body-medium lua-review-counter" role="status">Concept {position.toLocaleString('en-US')} of {total.toLocaleString('en-US')}</span>
           <div className="lua-review-actions">
-            <IconButton label="Previous concept" keys={['⇧', '←']} shortcut="Shift+ArrowLeft" isDisabled={position <= 1} onPress={onPrevious}><IconChevronLeft /></IconButton>
-            <IconButton label="Next concept" keys={['⇧', '→']} shortcut="Shift+ArrowRight" isDisabled={position >= total} onPress={onNext}><IconChevronRight /></IconButton>
-            <IconButton label={isCopilotOpen ? 'Close AI Copilot' : 'Open AI Copilot'} aria-expanded={isCopilotOpen} onPress={() => setCopilotOpen((open) => !open)} className={isCopilotOpen ? 'is-current' : undefined}><IconSparkles /></IconButton>
+            <IconButton className="lua-icon-button--outlined" label="Previous concept" keys={['⇧', '←']} shortcut="Shift+ArrowLeft" isDisabled={position <= 1} onPress={onPrevious}><IconChevronLeft /></IconButton>
+            <IconButton className="lua-icon-button--outlined" label="Next concept" keys={['⇧', '→']} shortcut="Shift+ArrowRight" isDisabled={position >= total} onPress={onNext}><IconChevronRight /></IconButton>
+            <IconButton label={isCopilotOpen ? 'Close AI Copilot' : 'Open AI Copilot'} aria-expanded={isCopilotOpen} onPress={() => setCopilotOpen((open) => !open)} className={cx('lua-icon-button--outlined', isCopilotOpen && 'is-current')}><IconSparkles /></IconButton>
           </div>
         </div>
       </header>
