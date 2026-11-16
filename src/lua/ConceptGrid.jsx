@@ -3,6 +3,8 @@ import { Button as AriaButton, Input, Link, SearchField, ToggleButton, ToggleBut
 import { Tooltip } from '../serenity/Tooltip.jsx';
 import { AddFlow } from './AddFlow.jsx';
 import { Toast } from './Toast.jsx';
+import { Review } from './Review.jsx';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { IconHome, IconFollowing, IconUser, IconNotifications, IconSort, IconChevronDown, LogoSymbol } from './icons.jsx';
 import { CONCEPTS, SAMPLES, image } from './data.js';
 import { useScrollReveal } from './useScrollReveal.js';
@@ -46,9 +48,9 @@ function distribute(items, count) {
 }
 
 // Local ConceptCard, isLoading=false: the image at its own ratio and the name. Hover and keyboard focus zoom the image inside its frame.
-function ConceptCard({ concept }) {
+function ConceptCard({ concept, onOpen }) {
   return (
-    <Link className={({ isFocusVisible }) => cx('lua-card', isFocusVisible && 'is-focus-visible')} onPress={() => {}}>
+    <Link className={({ isFocusVisible }) => cx('lua-card', isFocusVisible && 'is-focus-visible')} onPress={() => onOpen(concept)}>
       <span className="lua-card-cover" style={{ aspectRatio: `${concept.width} / ${concept.height}` }}>
         <img src={image(concept.image)} alt="" loading="lazy" decoding="async" />
       </span>
@@ -67,8 +69,11 @@ function ConceptCardSkeleton({ concept, label }) {
   );
 }
 
-export function ConceptGrid({ isLoading: holdLoading = false, onSignOut }) {
-  const [isLoading, setLoading] = useState(true);
+export function ConceptGrid({ isLoading: holdLoading = false, initialReview = false, onSignOut }) {
+  const [isLoading, setLoading] = useState(!initialReview);
+  const [review, setReview] = useState(initialReview ? { id: CONCEPTS[0].id, direction: 'forward' } : null); // the concept open in review mode
+  const [votes, setVotes] = useState({});
+  const gridScroll = useRef(0);
   const [gender, setGender] = useState('all');
   const [query, setQuery] = useState('');
   const [added, setAdded] = useState([]); // concepts added in this session, newest first; they sit on top of the first column
@@ -133,6 +138,38 @@ export function ConceptGrid({ isLoading: holdLoading = false, onSignOut }) {
   const shown = isLoading ? CONCEPTS.slice(0, 15) : items;
   const layout = useMemo(() => distribute(shown, columns), [shown, columns]);
 
+  // Review mode walks the concepts as the grid lists them: the added ones first, then the filtered list.
+  const sequence = useMemo(() => [...visibleAdded.filter((concept) => !concept.isGenerating), ...items], [visibleAdded, items]);
+  const reviewIndex = review ? Math.max(0, sequence.findIndex((concept) => concept.id === review.id)) : -1;
+  const reviewConcept = review ? sequence[reviewIndex] : null;
+  const openReview = (concept) => { gridScroll.current = window.scrollY; setReview({ id: concept.id, direction: 'forward' }); window.scrollTo(0, 0); };
+  const step = useCallback((offset) => {
+    setReview((current) => {
+      if (!current) return current;
+      const index = sequence.findIndex((concept) => concept.id === current.id);
+      const next = sequence[index + offset];
+      return next ? { id: next.id, direction: offset < 0 ? 'back' : 'forward' } : current;
+    });
+    window.scrollTo(0, 0);
+  }, [sequence]);
+  const previous = useCallback(() => step(-1), [step]);
+  const next = useCallback(() => step(1), [step]);
+  const closeReview = useCallback(() => setReview(null), []);
+  const isReviewing = Boolean(reviewConcept);
+
+  // Back in the grid: the scroll position it was left at, and the triggers measured again (the grid was hidden).
+  useLayoutEffect(() => {
+    if (isReviewing) return;
+    window.scrollTo(0, gridScroll.current);
+    ScrollTrigger.refresh();
+  }, [isReviewing]);
+  useEffect(() => {
+    if (!isReviewing) return undefined;
+    const onKey = (event) => { if (event.key === 'Escape' && !document.querySelector('[role="dialog"]') && !event.target.closest('input, textarea')) closeReview(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isReviewing, closeReview]);
+
   // New data, a new filter or another column count: the cards enter again. Skeletons do not animate in.
   useScrollReveal(gridRef, '.lua-card:not(.lua-card--loading)', [isLoading, items, columns]);
 
@@ -147,6 +184,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, onSignOut }) {
                 <AriaButton
                   aria-label={label}
                   aria-current={id === 'home' ? 'page' : undefined}
+                  onPress={id === 'home' ? closeReview : undefined}
                   className={({ isFocusVisible }) => cx('lua-rail-item motion-feedback-press', id === 'home' && 'is-current', isFocusVisible && 'effect-focus-neutral')}
                 >
                   <Icon />
@@ -163,7 +201,20 @@ export function ConceptGrid({ isLoading: holdLoading = false, onSignOut }) {
         </Tooltip>
       </nav>
 
-      <main className="lua-main">
+      {isReviewing && (
+        <Review
+          concept={reviewConcept}
+          position={reviewIndex + 1}
+          total={sequence.length}
+          direction={review.direction}
+          vote={votes[reviewConcept.id] ?? null}
+          onVote={(vote) => setVotes((all) => ({ ...all, [reviewConcept.id]: vote }))}
+          onBack={closeReview}
+          onPrevious={previous}
+          onNext={next}
+        />
+      )}
+      <main className="lua-main" hidden={isReviewing}>
         <header className="lua-topbar">
           <SearchField aria-label="Search concepts" value={query} onChange={setQuery} className="lua-search">
             <Input placeholder="Search concepts" className={({ isFocusVisible }) => cx('lua-search-input text-body-medium motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')} />
@@ -205,10 +256,10 @@ export function ConceptGrid({ isLoading: holdLoading = false, onSignOut }) {
                   <div className="lua-card-slot motion-enter-item" key={concept.id}>
                     {concept.isGenerating
                       ? <ConceptCardSkeleton concept={concept} label="Generating the tri-view" />
-                      : <div className="motion-enter-fade" data-added={concept.id}><ConceptCard concept={concept} /></div>}
+                      : <div className="motion-enter-fade" data-added={concept.id}><ConceptCard concept={concept} onOpen={openReview} /></div>}
                   </div>
                 ))}
-                {column.map((concept) => (isLoading ? <ConceptCardSkeleton key={concept.id} concept={concept} /> : <ConceptCard key={concept.id} concept={concept} />))}
+                {column.map((concept) => (isLoading ? <ConceptCardSkeleton key={concept.id} concept={concept} /> : <ConceptCard key={concept.id} concept={concept} onOpen={openReview} />))}
               </div>
             ))
           )}

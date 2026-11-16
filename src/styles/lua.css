@@ -72,8 +72,9 @@
 :is(.lua-rail-item, .lua-rail-account)[data-pressed] { background: var(--color-fill-tertiary-pressed); }
 .lua-rail-item.is-current { background: var(--lua-fill-control); color: var(--color-icon-primary); }
 /* Tooltip (get_component "Tooltip"): Body/Small, Text/Inverse/Default on Surface/Inverse, wraps at 240 px */
-.srn-tooltip { max-width: calc(var(--size-160) + var(--size-80)); padding: var(--gap-4) var(--gap-8); border-radius: var(--radius-control-m); background: var(--color-surface-inverse); color: var(--color-text-inverse-default); }
+.srn-tooltip { display: inline-flex; align-items: center; gap: var(--gap-8); max-width: calc(var(--size-160) + var(--size-80)); padding: var(--gap-4) var(--gap-8); border-radius: var(--radius-control-m); background: var(--color-surface-inverse); color: var(--color-text-inverse-default); }
 
+.lua-main[hidden] { display: none; }
 .lua-main { flex: 1; min-width: var(--gap-0); display: flex; flex-direction: column; }
 .lua-topbar { position: sticky; top: var(--gap-0); z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--gap-8); padding: var(--gap-12) var(--gap-16) var(--gap-4); background: var(--color-surface-default); }
 .lua-search { grid-column: 2; width: min(calc(var(--size-480) - var(--gap-40)), 52vw); }
@@ -185,3 +186,86 @@
 :is(.lua-toast-action, .lua-toast-dismiss)[data-hovered] { background: color-mix(in srgb, var(--color-text-staticwhite-default) 12%, transparent); }
 :is(.lua-toast-action, .lua-toast-dismiss)[data-pressed] { background: color-mix(in srgb, var(--color-text-staticwhite-default) 20%, transparent); }
 @media (max-width: 767px) { .lua-toast-region { bottom: var(--gap-80); } }
+
+.srn-keyboard { display: inline-flex; gap: var(--gap-2); }
+.srn-keyboard-symbol { min-width: var(--size-16); padding-inline: var(--gap-2); border-radius: var(--radius-control-s); background: color-mix(in srgb, var(--color-text-inverse-default) 16%, transparent); font: inherit; text-align: center; }
+
+/* ---------- Review mode (Figma 7.0 to 7.11): one column of at most 720 px ---------- */
+.lua-icon-button--m { width: var(--size-40); height: var(--size-40); }
+.lua-icon-button--s { width: var(--size-32); height: var(--size-32); }
+.lua-icon-button[data-disabled] { color: var(--lua-content-disabled); cursor: default; }
+.lua-icon-button.is-current { background: var(--lua-fill-control); color: var(--color-icon-primary); }
+.lua-review-bar { position: sticky; top: var(--gap-0); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: var(--gap-16); padding: var(--gap-12) var(--gap-16); background: var(--color-surface-default); }
+.lua-review-bar-trailing { display: flex; align-items: center; gap: var(--gap-16); }
+.lua-review-actions { display: flex; gap: var(--gap-8); }
+.lua-review-counter { color: var(--color-text-tertiary); }
+.lua-review-body { display: flex; align-items: flex-start; gap: var(--gap-24); padding: var(--gap-0) var(--gap-16) var(--gap-64); }
+.lua-review-area { flex: 1; min-width: var(--gap-0); display: flex; justify-content: center; }
+.lua-review-content { width: 100%; max-width: calc(var(--size-360) * 2); display: flex; flex-direction: column; gap: var(--gap-16); }
+.lua-review-heading { display: flex; flex-direction: column; gap: var(--gap-4); }
+.lua-review-title { margin: var(--gap-0); color: var(--color-text-primary); }
+.lua-review-meta { margin: var(--gap-0); color: var(--color-text-secondary); }
+.lua-review-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-12); }
+.lua-views-block { display: flex; flex-direction: column; gap: var(--gap-40); padding-block-end: var(--gap-16); }
+.lua-views { display: flex; justify-content: center; gap: var(--gap-16); }
+.lua-view { flex: 1; min-width: var(--gap-0); aspect-ratio: 229 / 345; display: grid; place-items: center; padding: var(--gap-0); border: none; border-radius: var(--radius-container-xl); overflow: hidden; background: var(--lua-fill-control); }
+.lua-view > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lua-view-empty { color: var(--color-text-tertiary); }
+.lua-view--layout { aspect-ratio: 3 / 2; }
+.lua-reference { display: flex; flex-direction: column; align-items: center; gap: var(--gap-12); width: 100%; }
+.lua-view--reference { flex: none; width: min(100%, var(--size-480)); aspect-ratio: 1; cursor: zoom-in; outline: none; }
+.lua-reference-source { margin: var(--gap-0); color: var(--color-text-secondary); }
+.lua-reference-label { margin-inline-end: var(--gap-8); color: var(--color-text-primary); font-weight: var(--type-weight-medium); }
+.lua-reference-date { margin-inline-start: var(--gap-16); color: var(--color-text-tertiary); }
+.lua-votes { display: flex; justify-content: center; gap: var(--gap-12); }
+.lua-vote { width: var(--size-64); height: var(--size-64); display: grid; place-items: center; border: var(--stroke-default) solid var(--color-stroke-default); border-radius: var(--radius-control-full); outline: none; background: var(--color-surface-default); font-size: var(--type-size-28); line-height: var(--type-line-height-32); cursor: pointer; }
+.lua-vote[data-hovered] { background: var(--lua-fill-control); }
+.lua-vote[data-selected] { border-color: var(--lua-content-primary); background: var(--lua-content-primary); }
+.lua-details { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-24) var(--gap-40); padding-block-start: var(--gap-8); }
+.lua-details-group { display: flex; flex-direction: column; gap: var(--gap-8); }
+.lua-details-title { margin: var(--gap-0); color: var(--color-text-primary); }
+.lua-description-list { margin: var(--gap-0); display: flex; flex-direction: column; }
+.lua-description-item { display: grid; grid-template-columns: var(--size-128) 1fr; gap: var(--gap-16); padding: var(--gap-8) var(--gap-12); border-radius: var(--radius-container-s); }
+.lua-description-item:nth-child(odd) { background: var(--lua-fill-control); }
+.lua-description-item > dt { color: var(--color-text-secondary); }
+.lua-description-item > dd { margin: var(--gap-0); color: var(--color-text-primary); }
+
+/* AI Copilot: a Pane in the page colour with Stroke/Subtle, never white */
+.lua-pane { position: sticky; top: var(--size-64); flex: none; width: calc(var(--size-320) + var(--size-80)); height: calc(100vh - var(--size-64) - var(--gap-16)); display: flex; flex-direction: column; gap: var(--gap-12); padding: var(--gap-12) var(--gap-16) var(--gap-16); border: var(--stroke-default) solid var(--color-stroke-subtle); border-radius: var(--radius-container-m); background: var(--color-surface-default); }
+.lua-pane-header { display: flex; align-items: center; justify-content: space-between; min-height: var(--size-40); }
+.lua-pane-title { margin: var(--gap-0); color: var(--color-text-primary); }
+.lua-messages { flex: 1; min-height: var(--gap-0); display: flex; flex-direction: column; gap: var(--gap-8); overflow-y: auto; }
+.lua-message-row { display: flex; }
+.lua-message-row.is-mine { justify-content: flex-end; }
+.lua-message { max-width: 85%; margin: var(--gap-0); padding: var(--gap-10) var(--gap-14); border-radius: var(--radius-container-l); background: var(--lua-fill-control); color: var(--color-text-primary); }
+.lua-message-row.is-mine .lua-message { background: var(--lua-content-primary); color: var(--color-text-oninverse-default); }
+.lua-pane-note { margin: var(--gap-0); color: var(--color-text-secondary); }
+.lua-composer { display: flex; align-items: center; gap: var(--gap-8); }
+.lua-composer-attach { border: var(--stroke-default) solid var(--color-stroke-default); }
+.lua-composer-field { flex: 1; min-width: var(--gap-0); display: flex; align-items: center; gap: var(--gap-8); min-height: var(--size-44); padding: var(--gap-6) var(--gap-6) var(--gap-6) var(--gap-16); border-radius: var(--radius-control-full); background: var(--lua-fill-control); }
+.lua-composer-field:focus-within { box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default), 0 0 0 calc(var(--stroke-strong) * 2) var(--color-text-primary); }
+.lua-composer-input { flex: 1; min-width: var(--gap-0); border: none; outline: none; background: transparent; color: var(--color-text-primary); }
+.lua-composer-input::placeholder { color: var(--color-text-tertiary); }
+.lua-composer-send { flex: none; width: var(--size-32); height: var(--size-32); display: grid; place-items: center; border: none; outline: none; border-radius: var(--radius-control-full); background: var(--lua-content-primary); color: var(--color-text-oninverse-default); cursor: pointer; }
+.lua-composer-send[data-disabled] { background: var(--lua-fill-disabled); color: var(--lua-content-disabled); cursor: default; }
+
+/* Reference photos dialog */
+.lua-modal--l { max-width: calc(var(--size-320) * 2); }
+.lua-dialog--photos { gap: var(--gap-8); padding: var(--gap-16) var(--gap-16) var(--gap-24); }
+.lua-gallery { display: flex; flex-direction: column; align-items: center; gap: var(--gap-12); }
+.lua-gallery-photo { display: block; width: min(100%, calc(var(--size-320) + var(--size-80))); max-height: 60vh; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--radius-container-m); background: var(--lua-fill-control); }
+.lua-gallery-thumbnails { display: flex; gap: var(--gap-8); }
+.lua-gallery-thumbnail { width: var(--size-48); height: var(--size-72); padding: var(--gap-0); border: none; outline: none; border-radius: var(--radius-container-s); overflow: hidden; opacity: 0.6; cursor: pointer; }
+.lua-gallery-thumbnail > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lua-gallery-thumbnail:is(.is-current, [data-hovered]) { opacity: 1; }
+.lua-gallery-thumbnail.is-current { box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default), 0 0 0 calc(var(--stroke-strong) * 2) var(--color-text-primary); }
+.lua-gallery-caption { margin: var(--gap-0); color: var(--color-text-secondary); }
+
+@media (max-width: 1099px) {
+  .lua-pane { position: fixed; inset: var(--gap-8); top: var(--gap-8); z-index: 10; width: auto; height: auto; }
+}
+@media (max-width: 767px) {
+  .lua-details { grid-template-columns: 1fr; }
+  .lua-review-body { padding-block-end: var(--gap-96); }
+  .lua-pane { bottom: var(--gap-72); }
+}

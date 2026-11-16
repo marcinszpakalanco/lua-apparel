@@ -6,6 +6,7 @@ import { ConceptGrid } from './lua/ConceptGrid.jsx';
 const SCREENS = {
   'sign-in': ({ go }) => <SignIn onContinue={() => go('grid')} />, // Figma 1.0 Default
   grid: ({ go }) => <ConceptGrid onSignOut={() => go('sign-in')} />, // Figma 5.0 Default (opens through 5.1 Loading)
+  review: ({ go }) => <ConceptGrid initialReview onSignOut={() => go('sign-in')} />, // Figma 7.0 Default: review mode of the first concept
   'grid-loading': ({ go }) => <ConceptGrid isLoading onSignOut={() => go('sign-in')} />, // Figma 5.1 Loading, held
 };
 

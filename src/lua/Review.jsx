@@ -1,0 +1,231 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Button as AriaButton, Dialog, Heading, Input, Modal, ModalOverlay, TextField, ToggleButton, ToggleButtonGroup,
+} from 'react-aria-components';
+import { Tooltip } from '../serenity/Tooltip.jsx';
+import { IconArrowLeft, IconArrowUp, IconChevronLeft, IconChevronRight, IconClose, IconPlus, IconSparkles } from './icons.jsx';
+import { image } from './data.js';
+
+const cx = (...a) => a.filter(Boolean).join(' ');
+const asset = (name) => `${import.meta.env.BASE_URL}review/${name}.jpg`;
+const focusRing = ({ isFocusVisible }) => isFocusVisible && 'effect-focus-neutral';
+
+// Sample details (Figma 7.0). Every concept shows the same details in the prototype.
+const DETAILS = [
+  ['Production', [['Human hours', '3.5 h'], ['Cut pieces', '9'], ['Assembly guide', '12 steps']]],
+  ['Cost', [['Materials', '$38'], ['Fully loaded', '$74'], ['Suggested price', '$189']]],
+  ['Fabrics', [['Main fabric', 'Linen, 190 g/m²'], ['Fabric length', '2.4 m at 150 cm'], ['Oil-based', 'None']]],
+  ['Fit', [['Best for', 'Women, 25 to 45'], ['Sizes', 'XS, S, M, L']]],
+];
+const VOTES = [['down', '👎', 'Vote down'], ['meh', '😐', 'Vote meh'], ['up', '👍', 'Vote up']];
+const PHOTOS = ['photo-1', 'photo-2', 'photo-3'];
+const SOURCE = 'instagram.com/p/DCx4mQ2tL9a';
+const MESSAGES = [
+  { from: 'me', text: 'Make the sleeves shorter' },
+  { from: 'ai', text: 'Updated to v2: shorter sleeves.' },
+  { from: 'me', text: 'Try it in natural linen' },
+  { from: 'ai', text: 'Updated to v3: natural linen.' },
+];
+
+function Segmented({ label, value, onChange, options }) {
+  return (
+    <ToggleButtonGroup aria-label={label} selectionMode="single" disallowEmptySelection selectedKeys={[value]} onSelectionChange={(keys) => onChange([...keys][0] ?? value)} className="lua-toggle-group">
+      {options.map(([id, text, hint]) => (
+        <Tooltip key={id} label={hint}>
+          <ToggleButton id={id} className={(state) => cx('lua-toggle text-label-small motion-feedback-hover', focusRing(state))}>{text}</ToggleButton>
+        </Tooltip>
+      ))}
+    </ToggleButtonGroup>
+  );
+}
+
+function IconButton({ label, keys, shortcut, placement = 'bottom', className, children, ...props }) {
+  return (
+    <Tooltip label={label} keys={keys} placement={placement}>
+      <AriaButton aria-label={label} aria-keyshortcuts={shortcut} {...props} className={(state) => cx('lua-icon-button lua-icon-button--m motion-feedback-press', className, focusRing(state))}>
+        {children}
+      </AriaButton>
+    </Tooltip>
+  );
+}
+
+// 7.6 Reference photos: one large photo, thumbnails of the other photos of the post.
+function ReferencePhotos({ isOpen, onClose }) {
+  const [index, setIndex] = useState(0);
+  return (
+    <ModalOverlay isOpen={isOpen} onOpenChange={(open) => { if (!open) { onClose(); setIndex(0); } }} isDismissable className="lua-scrim motion-enter-scrim motion-exit-scrim">
+      <Modal className="lua-modal lua-modal--l effect-elevation-dialog motion-enter-dialog motion-exit-dialog">
+        <Dialog className="lua-dialog lua-dialog--photos">
+          <div className="lua-dialog-header">
+            <Heading slot="title" className="text-subtitle-small lua-dialog-title">Reference</Heading>
+            <Tooltip label="Close">
+              <AriaButton aria-label="Close" onPress={onClose} className={(state) => cx('lua-icon-button motion-feedback-press', focusRing(state))}><IconClose /></AriaButton>
+            </Tooltip>
+          </div>
+          <div className="lua-gallery">
+            <img key={index} className="lua-gallery-photo motion-enter-fade" src={asset(PHOTOS[index])} alt={`Reference photo ${index + 1} of ${PHOTOS.length}`} />
+            <div className="lua-gallery-thumbnails">
+              {PHOTOS.map((photo, i) => (
+                <Tooltip key={photo} label={`Show photo ${i + 1}`}>
+                  <AriaButton aria-label={`Photo ${i + 1}`} aria-current={i === index ? 'true' : undefined} onPress={() => setIndex(i)} className={(state) => cx('lua-gallery-thumbnail motion-feedback-press', i === index && 'is-current', focusRing(state))}>
+                    <img src={asset(photo)} alt="" />
+                  </AriaButton>
+                </Tooltip>
+              ))}
+            </div>
+            <p className="text-body-medium lua-gallery-caption">{index + 1} of {PHOTOS.length} · {SOURCE}</p>
+          </div>
+        </Dialog>
+      </Modal>
+    </ModalOverlay>
+  );
+}
+
+// 7.1 AI Copilot: a Pane in the page colour with a subtle stroke. Feedback as text; the reply is canned in the prototype.
+function Copilot({ onClose }) {
+  const [messages, setMessages] = useState(MESSAGES);
+  const [draft, setDraft] = useState('');
+  const list = useRef(null);
+  const timer = useRef(null);
+  useEffect(() => { if (list.current) list.current.scrollTop = list.current.scrollHeight; }, [messages]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const send = () => {
+    const text = draft.trim();
+    if (!text) return;
+    setMessages((all) => [...all, { from: 'me', text }]);
+    setDraft('');
+    timer.current = window.setTimeout(() => setMessages((all) => [...all, { from: 'ai', text: 'Got it. The next version will show up here when it is ready.' }]), 1200);
+  };
+  return (
+    <aside className="lua-pane motion-enter-sheet" data-motion-edge="end" aria-label="AI Copilot">
+      <div className="lua-pane-header">
+        <Heading level={2} className="text-label-strong-small lua-pane-title">AI Copilot</Heading>
+        <IconButton label="Close AI Copilot" onPress={onClose} className="lua-icon-button--s"><IconClose /></IconButton>
+      </div>
+      <div className="lua-messages" ref={list} role="log" aria-label="Conversation">
+        {messages.map((message, i) => (
+          <div key={i} className={cx('lua-message-row', message.from === 'me' && 'is-mine')}>
+            <p className={cx('lua-message text-body-large', i >= MESSAGES.length && 'motion-enter-fade')}>{message.text}</p>
+          </div>
+        ))}
+      </div>
+      <p className="text-body-medium lua-pane-note">Feedback is anonymous. Only the admin sees who wrote it.</p>
+      <form className="lua-composer" onSubmit={(event) => { event.preventDefault(); send(); }}>
+        <IconButton label="Attach an image" placement="top" className="lua-icon-button--s lua-composer-attach"><IconPlus /></IconButton>
+        <TextField aria-label="Feedback" value={draft} onChange={setDraft} className="lua-composer-field">
+          <Input placeholder="Give feedback" className="lua-composer-input text-body-large" />
+          <Tooltip label="Send feedback" keys={['↵']}>
+            <AriaButton type="submit" aria-label="Send feedback" isDisabled={!draft.trim()} className={(state) => cx('lua-composer-send motion-feedback-press', focusRing(state))}><IconArrowUp /></AriaButton>
+          </Tooltip>
+        </TextField>
+      </form>
+    </aside>
+  );
+}
+
+// Review mode (Figma 7.0 to 7.11): one concept at a time, in one column of at most 720 px.
+export function Review({ concept, position, total, direction, vote, onVote, onBack, onPrevious, onNext }) {
+  const [version, setVersion] = useState('v3');
+  const [view, setView] = useState('tri-view');
+  const [isCopilotOpen, setCopilotOpen] = useState(false);
+  const [isGalleryOpen, setGalleryOpen] = useState(false);
+
+  // A new concept starts at its newest version and the tri-view.
+  useEffect(() => { setVersion('v3'); setView('tri-view'); }, [concept.id]);
+
+  // Shift + Arrow Left / Right, and K / J: previous and next concept.
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.target.closest('input, textarea, [contenteditable]') || event.metaKey || event.ctrlKey || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if ((event.shiftKey && event.key === 'ArrowLeft') || (!event.shiftKey && key === 'k')) { event.preventDefault(); onPrevious(); }
+      if ((event.shiftKey && event.key === 'ArrowRight') || (!event.shiftKey && key === 'j')) { event.preventDefault(); onNext(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onPrevious, onNext]);
+
+  // Only the sample concept has a generated tri-view; the others show their own image in the front slot.
+  const hasTriView = concept.image === '00';
+  const gender = concept.gender === 'men' ? 'Men' : concept.gender === 'unisex' ? 'Unisex' : 'Women';
+
+  return (
+    <main className="lua-main lua-review">
+      <header className="lua-review-bar">
+        <IconButton label="Back to concepts" keys={['Esc']} shortcut="Escape" onPress={onBack}><IconArrowLeft /></IconButton>
+        <div className="lua-review-bar-trailing">
+          <span className="text-body-medium lua-review-counter" role="status">Concept {position.toLocaleString('en-US')} of {total.toLocaleString('en-US')}</span>
+          <div className="lua-review-actions">
+            <IconButton label="Previous concept" keys={['⇧', '←']} shortcut="Shift+ArrowLeft" isDisabled={position <= 1} onPress={onPrevious}><IconChevronLeft /></IconButton>
+            <IconButton label="Next concept" keys={['⇧', '→']} shortcut="Shift+ArrowRight" isDisabled={position >= total} onPress={onNext}><IconChevronRight /></IconButton>
+            <IconButton label={isCopilotOpen ? 'Close AI Copilot' : 'Open AI Copilot'} aria-expanded={isCopilotOpen} onPress={() => setCopilotOpen((open) => !open)} className={isCopilotOpen ? 'is-current' : undefined}><IconSparkles /></IconButton>
+          </div>
+        </div>
+      </header>
+
+      <div className="lua-review-body">
+        <div className="lua-review-area">
+          <div className="lua-review-content motion-navigate-axis" key={concept.id} data-motion-direction={direction === 'back' ? 'back' : undefined}>
+            <div className="lua-review-heading">
+              <Heading level={1} className="text-subtitle-large lua-review-title">{concept.name}</Heading>
+              <p className="text-body-medium lua-review-meta">{gender} · Everyday · Model: Any</p>
+            </div>
+
+            <div className="lua-review-controls">
+              <Segmented label="Version" value={version} onChange={setVersion} options={[['v1', 'v1', 'Show the first version'], ['v2', 'v2', 'Show the second version'], ['v3', 'v3', 'Show the newest version']]} />
+              <Segmented label="View" value={view} onChange={setView} options={[['tri-view', 'Tri-view', 'Front, side and back'], ['layout', 'Layout', 'Cut pieces laid flat'], ['reference', 'Reference', 'The photo this concept came from']]} />
+            </div>
+
+            <div className="lua-views-block">
+              <div className="lua-views motion-enter-fade" key={`${view}-${version}`}>
+                {view === 'tri-view' && ['front', 'side', 'back'].map((side) => (
+                  <div className="lua-view" key={side}>
+                    {hasTriView
+                      ? <img src={asset(`${version}-${side}`)} alt={`${concept.name}, ${version}, ${side}`} />
+                      : side === 'front' ? <img src={image(concept.image)} alt={`${concept.name}, front`} /> : <span className="text-body-medium lua-view-empty">{side === 'side' ? 'Side' : 'Back'}</span>}
+                  </div>
+                ))}
+                {view === 'layout' && <div className="lua-view lua-view--layout"><img src={asset('layout')} alt={`Cut pieces of ${concept.name}`} /></div>}
+                {view === 'reference' && (
+                  <div className="lua-reference">
+                    <Tooltip label="Show all photos of the post">
+                      <AriaButton aria-label="Reference photo" onPress={() => setGalleryOpen(true)} className={(state) => cx('lua-view lua-view--reference', focusRing(state))}>
+                        <img src={asset('reference-square')} alt="" />
+                      </AriaButton>
+                    </Tooltip>
+                    <p className="text-body-medium lua-reference-source"><span className="lua-reference-label">Source</span> {SOURCE} <span className="lua-reference-date">Added Nov 14, 2026</span></p>
+                  </div>
+                )}
+              </div>
+
+              <div className="lua-votes" role="group" aria-label="Vote">
+                {VOTES.map(([id, emoji, label]) => (
+                  <Tooltip key={id} label={vote === id ? 'Remove your vote' : label}>
+                    <ToggleButton aria-label={label} isSelected={vote === id} onChange={(selected) => onVote(selected ? id : null)} className={(state) => cx('lua-vote motion-feedback-press', focusRing(state))}>
+                      <span aria-hidden="true">{emoji}</span>
+                    </ToggleButton>
+                  </Tooltip>
+                ))}
+              </div>
+            </div>
+
+            <div className="lua-details">
+              {DETAILS.map(([title, rows]) => (
+                <section className="lua-details-group" key={title}>
+                  <Heading level={2} className="text-label-strong-small lua-details-title">{title}</Heading>
+                  <dl className="lua-description-list">
+                    {rows.map(([term, description]) => (
+                      <div className="lua-description-item text-body-medium" key={term}><dt>{term}</dt><dd>{description}</dd></div>
+                    ))}
+                  </dl>
+                </section>
+              ))}
+            </div>
+          </div>
+        </div>
+        {isCopilotOpen && <Copilot onClose={() => setCopilotOpen(false)} />}
+      </div>
+      <ReferencePhotos isOpen={isGalleryOpen} onClose={() => setGalleryOpen(false)} />
+    </main>
+  );
+}
