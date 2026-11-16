@@ -18,3 +18,13 @@ Screens (`?screen=<id>`): `sign-in`, `grid`, `grid-loading`.
 - `src/styles/tokens.css` and `src/styles/motion.css` come from the Serenity plugin and are never edited by hand; `src/styles/lua.css` holds the local Lua tokens and the screens.
 
 Every push to `main` deploys to Vercel.
+
+## Prototype notes
+
+Live: https://lua-apparel.vercel.app (Vercel project `lua-apparel`, production branch `main`). The link is public, with `noindex`.
+
+- **Sign in** (`?screen=sign-in`): "Continue with Google" shows a pending state for 0.7 s and opens the grid; nobody is signed in. The collage is five strips tilted 8 degrees to the right that loop vertically, neighbours in opposite directions. Each column has its own speed in px per second (`SPEED` in `src/lua/SignIn.jsx`: 5, 18, 12, 8, 15); the loop duration is computed from the strip height, so no two columns move at the same pace. The strips stand still under reduced motion. The panel colour is `--lua-surface-collage` (#EBE3D8).
+- **Concept grid** (`?screen=grid`, loading held at `?screen=grid-loading`): skeletons for 0.9 s, then 120 concepts (the 30 samples four times, each round in another order, see `src/lua/data.js`). The All / Women / Men filter and the search work; "Add", "Newest" and the cards do nothing yet.
+- **Grid entrance** (`src/lua/useScrollReveal.js`, GSAP ScrollTrigger): a card rises 24 px and fades in; first screen 600 ms with 65 ms between cards, on scroll 550 ms with 70 ms; a cascade never takes longer than 0.8 s; each card animates once; easing `cubic-bezier(0, 0, 0, 1)`. A batch is ordered by position because the masonry columns are separate in the DOM. Hover and keyboard focus zoom the image to 104.5% over 450 ms and darken the name. These values follow the designer's grid animation spec and sit outside the Serenity motion tokens on purpose.
+- **Images**: `public/concepts`, 30 JPGs about 500 px wide, exported from the Figma screen 5.0.
+- **Not done**: the Serenity QA (axe, screenshots at 1440, 768 and 390, token lint) has not been run; Light only.
