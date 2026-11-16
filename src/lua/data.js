@@ -1,5 +1,5 @@
-// Sample concepts of the prototype: the 30 tiles of the Figma screen 5.0 (images generated with Figma AI), in the order of its rows.
-export const CONCEPTS = [
+// The 30 sample concepts of the Figma screen 5.0 (images generated with Figma AI), in the order of its rows.
+export const SAMPLES = [
   {
     "id": "00",
     "name": "Linen wrap dress",
@@ -213,3 +213,13 @@ export const CONCEPTS = [
 ];
 
 export const image = (id) => `${import.meta.env.BASE_URL}concepts/${id}.jpg`;
+
+// The grid shows 120 concepts so it really scrolls: the 30 samples four times, each round in another order.
+// A repeated concept keeps its sample image and name; only its id differs.
+const ROUNDS = 4;
+export const CONCEPTS = Array.from({ length: ROUNDS }, (_, round) =>
+  SAMPLES.map((_, i) => {
+    const sample = round === 0 ? SAMPLES[i] : SAMPLES[(i * 7 + round * 11) % SAMPLES.length];
+    return { ...sample, id: `${sample.id}-${round + 1}`, image: sample.id };
+  }),
+).flat();

@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { Heading } from 'react-aria-components';
 import { Button } from '../serenity/Button.jsx';
 import { Logo, IconGoogle } from './icons.jsx';
-import { CONCEPTS, image } from './data.js';
+import { SAMPLES, image } from './data.js';
 
-const byId = Object.fromEntries(CONCEPTS.map((c) => [c.id, c]));
+const byId = Object.fromEntries(SAMPLES.map((c) => [c.id, c]));
 
 // The collage of the Figma screen 1.0: five columns that use all 30 concept images, with a concept card in each.
 // Every column runs as an endless vertical strip (Loop/Marquee): neighbours run in opposite directions and at different speeds.
@@ -17,7 +17,7 @@ const CARDS = [
 ];
 const SPEED = [5.2, 7.0, 4.4, 6.2, 5.6]; // multiples of Duration/Loop/Marquee, one per column: a very slow ambient drift
 const COLLAGE = CARDS.map((card, c) => {
-  const tiles = CONCEPTS.filter((_, i) => i % CARDS.length === c).map((concept) => concept.id);
+  const tiles = SAMPLES.filter((_, i) => i % CARDS.length === c).map((concept) => concept.id);
   tiles.splice(card.after, 0, card);
   return { tiles, speed: SPEED[c], direction: c % 2 === 0 ? 'up' : 'down' };
 });

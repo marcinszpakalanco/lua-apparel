@@ -48,7 +48,7 @@ function ConceptCard({ concept }) {
   return (
     <Link className={({ isFocusVisible }) => cx('lua-card', isFocusVisible && 'is-focus-visible')} onPress={() => {}}>
       <span className="lua-card-cover" style={{ aspectRatio: `${concept.width} / ${concept.height}` }}>
-        <img src={image(concept.id)} alt="" loading="lazy" decoding="async" />
+        <img src={image(concept.image)} alt="" loading="lazy" decoding="async" />
       </span>
       <span className="text-label-strong-small lua-card-name">{concept.name}</span>
     </Link>
