@@ -201,12 +201,12 @@
 .lua-review-counter { color: var(--color-text-tertiary); }
 .lua-review-body { display: flex; align-items: flex-start; gap: var(--gap-24); padding: var(--gap-0) var(--gap-16) var(--gap-64); }
 .lua-review-area { flex: 1; min-width: var(--gap-0); display: flex; justify-content: center; }
-.lua-review-content { width: 100%; max-width: calc(var(--size-360) * 2); display: flex; flex-direction: column; gap: var(--gap-16); }
-.lua-review-heading { display: flex; flex-direction: column; gap: var(--gap-4); }
+.lua-review-content { width: 100%; max-width: calc(var(--size-360) * 2); display: flex; flex-direction: column; gap: var(--gap-44); }
+.lua-review-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-16); }
+.lua-review-name { display: flex; flex-direction: column; gap: var(--gap-4); min-width: var(--gap-0); }
 .lua-review-title { margin: var(--gap-0); color: var(--color-text-primary); }
 .lua-review-meta { margin: var(--gap-0); color: var(--color-text-secondary); }
-.lua-review-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-12); }
-.lua-views-block { display: flex; flex-direction: column; gap: var(--gap-40); padding-block-end: var(--gap-16); }
+.lua-views-block { display: flex; flex-direction: column; gap: var(--gap-40); }
 .lua-views { display: flex; justify-content: center; gap: var(--gap-16); }
 .lua-view { flex: 1; min-width: var(--gap-0); aspect-ratio: 229 / 345; display: grid; place-items: center; padding: var(--gap-0); border: none; border-radius: var(--radius-container-xl); overflow: hidden; background: var(--lua-fill-control); }
 .lua-view > img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -221,7 +221,12 @@
 .lua-vote { width: var(--size-64); height: var(--size-64); display: grid; place-items: center; border: var(--stroke-default) solid var(--color-stroke-default); border-radius: var(--radius-control-full); outline: none; background: var(--color-surface-default); font-size: var(--type-size-28); line-height: var(--type-line-height-32); cursor: pointer; }
 .lua-vote[data-hovered] { background: var(--lua-fill-control); }
 .lua-vote[data-selected] { border-color: var(--lua-content-primary); background: var(--lua-content-primary); }
-.lua-details { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-24) var(--gap-40); padding-block-start: var(--gap-8); }
+.lua-details { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-24) var(--gap-40); }
+.lua-history { display: flex; flex-direction: column; gap: var(--gap-8); }
+.lua-history-list { list-style: none; margin: var(--gap-0); padding: var(--gap-0); display: flex; flex-direction: column; gap: var(--gap-2); }
+.lua-history-item { display: flex; flex-direction: column; padding: var(--gap-10) var(--gap-12); }
+.lua-history-change { color: var(--color-text-primary); }
+.lua-history-context { color: var(--color-text-tertiary); }
 .lua-details-group { display: flex; flex-direction: column; gap: var(--gap-8); }
 .lua-details-title { margin: var(--gap-0); color: var(--color-text-primary); }
 .lua-description-list { margin: var(--gap-0); display: flex; flex-direction: column; }

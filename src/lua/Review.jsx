@@ -17,6 +17,12 @@ const DETAILS = [
   ['Fabrics', [['Main fabric', 'Linen, 190 g/m²'], ['Fabric length', '2.4 m at 150 cm'], ['Oil-based', 'None']]],
   ['Fit', [['Best for', 'Women, 25 to 45'], ['Sizes', 'XS, S, M, L']]],
 ];
+// History (Figma 7.0): when and what changed, newest first. It replaced the version switch.
+const HISTORY = [
+  ['Fabric changed to natural linen', '2:14pm Nov 16, 2026 · From feedback in AI Copilot: “Try it in natural linen”'],
+  ['Sleeves shortened', '11:02am Nov 15, 2026 · From feedback in AI Copilot: “Make the sleeves shorter”'],
+  ['Concept created from the reference', '4:37pm Nov 14, 2026 · Tri-view generated from instagram.com/p/DCx4mQ2tL9a'],
+];
 const VOTES = [['down', '👎', 'Vote down'], ['meh', '😐', 'Vote meh'], ['up', '👍', 'Vote up']];
 const PHOTOS = ['photo-1', 'photo-2', 'photo-3'];
 const SOURCE = 'instagram.com/p/DCx4mQ2tL9a';
@@ -125,13 +131,12 @@ function Copilot({ onClose }) {
 
 // Review mode (Figma 7.0 to 7.11): one concept at a time, in one column of at most 720 px.
 export function Review({ concept, position, total, direction, vote, onVote, onBack, onPrevious, onNext }) {
-  const [version, setVersion] = useState('v3');
   const [view, setView] = useState('tri-view');
   const [isCopilotOpen, setCopilotOpen] = useState(false);
   const [isGalleryOpen, setGalleryOpen] = useState(false);
 
-  // A new concept starts at its newest version and the tri-view.
-  useEffect(() => { setVersion('v3'); setView('tri-view'); }, [concept.id]);
+  // A new concept starts at the tri-view.
+  useEffect(() => { setView('tri-view'); }, [concept.id]);
 
   // Shift + Arrow Left / Right, and K / J: previous and next concept.
   useEffect(() => {
@@ -167,21 +172,19 @@ export function Review({ concept, position, total, direction, vote, onVote, onBa
         <div className="lua-review-area">
           <div className="lua-review-content motion-navigate-axis" key={concept.id} data-motion-direction={direction === 'back' ? 'back' : undefined}>
             <div className="lua-review-heading">
-              <Heading level={1} className="text-subtitle-large lua-review-title">{concept.name}</Heading>
-              <p className="text-body-medium lua-review-meta">{gender} · Everyday · Model: Any</p>
-            </div>
-
-            <div className="lua-review-controls">
-              <Segmented label="Version" value={version} onChange={setVersion} options={[['v1', 'v1', 'Show the first version'], ['v2', 'v2', 'Show the second version'], ['v3', 'v3', 'Show the newest version']]} />
+              <div className="lua-review-name">
+                <Heading level={1} className="text-subtitle-large lua-review-title">{concept.name}</Heading>
+                <p className="text-body-medium lua-review-meta">{gender} · Everyday · Model: Any</p>
+              </div>
               <Segmented label="View" value={view} onChange={setView} options={[['tri-view', 'Tri-view', 'Front, side and back'], ['layout', 'Layout', 'Cut pieces laid flat'], ['reference', 'Reference', 'The photo this concept came from']]} />
             </div>
 
             <div className="lua-views-block">
-              <div className="lua-views motion-enter-fade" key={`${view}-${version}`}>
+              <div className="lua-views motion-enter-fade" key={view}>
                 {view === 'tri-view' && ['front', 'side', 'back'].map((side) => (
                   <div className="lua-view" key={side}>
                     {hasTriView
-                      ? <img src={asset(`${version}-${side}`)} alt={`${concept.name}, ${version}, ${side}`} />
+                      ? <img src={asset(`v3-${side}`)} alt={`${concept.name}, ${side}`} />
                       : side === 'front' ? <img src={image(concept.image)} alt={`${concept.name}, front`} /> : <span className="text-body-medium lua-view-empty">{side === 'side' ? 'Side' : 'Back'}</span>}
                   </div>
                 ))}
@@ -212,7 +215,7 @@ export function Review({ concept, position, total, direction, vote, onVote, onBa
             <div className="lua-details">
               {DETAILS.map(([title, rows]) => (
                 <section className="lua-details-group" key={title}>
-                  <Heading level={2} className="text-label-strong-small lua-details-title">{title}</Heading>
+                  <Heading level={2} className="text-subtitle-small lua-details-title">{title}</Heading>
                   <dl className="lua-description-list">
                     {rows.map(([term, description]) => (
                       <div className="lua-description-item text-body-medium" key={term}><dt>{term}</dt><dd>{description}</dd></div>
@@ -221,6 +224,18 @@ export function Review({ concept, position, total, direction, vote, onVote, onBa
                 </section>
               ))}
             </div>
+
+            <section className="lua-history">
+              <Heading level={2} className="text-subtitle-small lua-details-title">History</Heading>
+              <ul className="lua-history-list">
+                {HISTORY.map(([change, context]) => (
+                  <li className="lua-history-item" key={change}>
+                    <span className="text-body-large lua-history-change">{change}</span>
+                    <span className="text-body-medium lua-history-context">{context}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </div>
         </div>
         {isCopilotOpen && <Copilot onClose={() => setCopilotOpen(false)} />}
