@@ -6,6 +6,7 @@
   --lua-content-primary: #2b2721;  /* Lua / Content/Primary: primary text, primary icons, the solid button */
   --lua-fill-disabled: #e6e2da;    /* Lua / Fill/Disabled */
   --lua-content-disabled: #a8a195; /* Lua / Content/Disabled */
+  --lua-surface-collage: #ebe3d8;  /* the collage panel of Sign in: #DECDB9 at 40% over Surface/Page, as in Figma */
 }
 :root:not([data-theme="dark"]) {
   --color-surface-default: var(--lua-surface-page);
@@ -29,18 +30,29 @@
 .lua-signin-subline { margin: var(--gap-0); color: var(--color-text-secondary); }
 .lua-signin-actions { display: flex; flex-direction: column; gap: var(--gap-12); }
 .lua-signin-button { width: 100%; }
-.lua-signin-legal { margin: var(--gap-0); color: var(--color-text-tertiary); }
+.lua-signin-legal { margin: var(--gap-0); color: var(--color-text-tertiary); text-align: center; }
+.lua-signin-legal-link { color: var(--color-text-primary); text-decoration: underline; }
 .lua-signin-covers { display: none; }
 @media (max-width: 767px) { .lua-signin-title { font-size: var(--type-size-32); line-height: var(--type-line-height-40); } }
 @media (min-width: 1024px) {
   .lua-signin { grid-template-columns: 1fr 1fr; }
-  .lua-signin-covers { display: block; margin: var(--gap-8); border-radius: var(--radius-container-xl); overflow: hidden; height: calc(100vh - var(--gap-16)); position: sticky; top: var(--gap-8); }
+  .lua-signin-covers { display: block; margin: var(--gap-8); border-radius: var(--radius-container-xl); overflow: hidden; background: var(--lua-surface-collage); height: calc(100vh - var(--gap-16)); position: sticky; top: var(--gap-8); }
 }
-.lua-collage { position: absolute; top: 50%; left: 50%; display: flex; gap: var(--gap-16); transform: translate(-50%, -50%) rotate(8deg); }
-.lua-collage-column { display: flex; flex-direction: column; gap: var(--gap-16); width: calc(var(--size-160) + var(--size-80)); padding-block-start: var(--lua-collage-offset); }
+/* The collage: five strips, rotated 8 degrees, on the panel colour. Each strip holds its tiles twice and loops by half its height
+   (Loop/Marquee: Duration/Loop/Marquee times the speed of the column, Easing/Loop; neighbours run in opposite directions).
+   The columns fade in one after another (Enter/Fade with Duration/Stagger). Reduced motion: the strips stand still. */
+.lua-collage { position: absolute; top: 50%; left: 50%; display: flex; gap: var(--gap-16); height: 190%; transform: translate(-50%, -50%) rotate(8deg); }
+.lua-collage-column { width: calc(var(--size-160) + var(--size-80)); animation: motion-enter-fade var(--motion-duration-page) var(--motion-easing-enter) both; animation-delay: calc(var(--motion-duration-stagger) * 2 * var(--lua-collage-index)); }
+.lua-collage-strip { display: flex; flex-direction: column; will-change: transform; animation: lua-collage-loop calc(var(--motion-duration-loop-marquee) * var(--lua-collage-speed)) var(--motion-easing-loop) infinite; }
+.lua-collage-strip[data-direction="down"] { animation-direction: reverse; }
+.lua-collage-group { display: flex; flex-direction: column; gap: var(--gap-16); padding-block-end: var(--gap-16); }
+@keyframes lua-collage-loop { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@media (prefers-reduced-motion: reduce) { .lua-collage-strip { animation: none; } }
 .lua-collage-cover { border-radius: var(--radius-container-l); overflow: hidden; background: var(--lua-fill-control); }
 .lua-collage-cover > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .lua-collage-card { display: flex; flex-direction: column; gap: var(--gap-8); padding: var(--gap-16); border-radius: var(--radius-container-l); background: var(--color-surface-raised); }
+.lua-collage-card--cover { padding: var(--gap-12); }
+.lua-collage-card-image { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-container-s); }
 .lua-collage-meta { color: var(--color-text-secondary); }
 .lua-collage-title { color: var(--color-text-primary); }
 
