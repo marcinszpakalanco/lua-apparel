@@ -15,7 +15,7 @@ const CARDS = [
   { after: 1, meta: 'Women · Everyday', title: 'Cropped denim jacket', cover: '13' },
   { after: 2, meta: 'Men · Everyday', title: 'Cotton poplin shirt' },
 ];
-const SPEED = [2.6, 3.4, 2.2, 3.0, 2.4]; // multiples of Duration/Loop/Marquee: a slow ambient drift
+const SPEED = [5.2, 7.0, 4.4, 6.2, 5.6]; // multiples of Duration/Loop/Marquee, one per column: a very slow ambient drift
 const COLLAGE = CARDS.map((card, c) => {
   const tiles = CONCEPTS.filter((_, i) => i % CARDS.length === c).map((concept) => concept.id);
   tiles.splice(card.after, 0, card);
