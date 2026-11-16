@@ -209,7 +209,7 @@
 .lua-review-meta { margin: var(--gap-0); color: var(--color-text-secondary); }
 .lua-views-block { display: flex; flex-direction: column; gap: var(--gap-40); }
 .lua-views { display: flex; justify-content: center; gap: var(--gap-16); }
-.lua-view { flex: 1; min-width: var(--gap-0); aspect-ratio: 229 / 345; display: grid; place-items: center; padding: var(--gap-0); border: none; border-radius: var(--radius-container-xl); overflow: hidden; background: var(--lua-fill-control); }
+.lua-view { flex: 1; min-width: var(--gap-0); aspect-ratio: 688 / 1035; display: grid; place-items: center; padding: var(--gap-0); border: none; border-radius: var(--radius-container-xl); overflow: hidden; background: var(--lua-fill-control); }
 .lua-view > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .lua-view-empty { color: var(--color-text-tertiary); }
 .lua-view--layout { aspect-ratio: 3 / 2; }
