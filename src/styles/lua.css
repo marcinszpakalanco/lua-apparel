@@ -39,11 +39,12 @@
   .lua-signin-covers { display: block; margin: var(--gap-8); border-radius: var(--radius-container-xl); overflow: hidden; background: var(--lua-surface-collage); height: calc(100vh - var(--gap-16)); position: sticky; top: var(--gap-8); }
 }
 /* The collage: five strips, rotated 8 degrees, on the panel colour. Each strip holds its tiles twice and loops by half its height
-   (Loop/Marquee: Duration/Loop/Marquee times the speed of the column, Easing/Loop; neighbours run in opposite directions).
+   (Loop/Marquee with Easing/Loop; the duration is set per column from its height and its speed in px per second, so every
+   column moves at its own speed; neighbours run in opposite directions).
    The columns fade in one after another (Enter/Fade with Duration/Stagger). Reduced motion: the strips stand still. */
 .lua-collage { position: absolute; top: 50%; left: 50%; display: flex; gap: var(--gap-16); height: 190%; transform: translate(-50%, -50%) rotate(8deg); }
 .lua-collage-column { width: calc(var(--size-160) + var(--size-80)); animation: motion-enter-fade var(--motion-duration-page) var(--motion-easing-enter) both; animation-delay: calc(var(--motion-duration-stagger) * 2 * var(--lua-collage-index)); }
-.lua-collage-strip { display: flex; flex-direction: column; will-change: transform; animation: lua-collage-loop calc(var(--motion-duration-loop-marquee) * var(--lua-collage-speed)) var(--motion-easing-loop) infinite; }
+.lua-collage-strip { display: flex; flex-direction: column; will-change: transform; animation: lua-collage-loop var(--motion-duration-loop-marquee) var(--motion-easing-loop) infinite; }
 .lua-collage-strip[data-direction="down"] { animation-direction: reverse; }
 .lua-collage-group { display: flex; flex-direction: column; gap: var(--gap-16); padding-block-end: var(--gap-16); }
 @keyframes lua-collage-loop { from { transform: translateY(0); } to { transform: translateY(-50%); } }

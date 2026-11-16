@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Heading } from 'react-aria-components';
 import { Button } from '../serenity/Button.jsx';
 import { Logo, IconGoogle } from './icons.jsx';
@@ -15,12 +15,39 @@ const CARDS = [
   { after: 1, meta: 'Women · Everyday', title: 'Cropped denim jacket', cover: '13' },
   { after: 2, meta: 'Men · Everyday', title: 'Cotton poplin shirt' },
 ];
-const SPEED = [5.2, 7.0, 4.4, 6.2, 5.6]; // multiples of Duration/Loop/Marquee, one per column: a very slow ambient drift
+const SPEED = [5, 18, 12, 8, 15]; // px per second, clearly different in every column: a slow ambient drift
 const COLLAGE = CARDS.map((card, c) => {
   const tiles = SAMPLES.filter((_, i) => i % CARDS.length === c).map((concept) => concept.id);
   tiles.splice(card.after, 0, card);
   return { tiles, speed: SPEED[c], direction: c % 2 === 0 ? 'up' : 'down' };
 });
+
+// One strip of the collage. Its loop duration comes from its measured height, so the column moves at exactly its own speed
+// whatever the height of its tiles (the same duration on strips of different heights reads as the same speed).
+function CollageColumn({ column, index }) {
+  const group = useRef(null);
+  const [duration, setDuration] = useState(null);
+  useLayoutEffect(() => {
+    const el = group.current;
+    if (!el) return undefined;
+    const measure = () => setDuration(el.offsetHeight / column.speed);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [column.speed]);
+  return (
+    <div className="lua-collage-column" style={{ '--lua-collage-index': index }}>
+      <div className="lua-collage-strip" data-direction={column.direction} style={duration ? { animationDuration: `${duration}s` } : { animationPlayState: 'paused' }}>
+        {[0, 1].map((copy) => (
+          <div className="lua-collage-group" key={copy} ref={copy === 0 ? group : undefined}>
+            {column.tiles.map((tile, j) => <CollageTile key={j} tile={tile} />)}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function CollageTile({ tile }) {
   if (typeof tile === 'string') {
@@ -70,17 +97,7 @@ export function SignIn({ onContinue }) {
       </div>
       <div className="lua-signin-covers" aria-hidden="true">
         <div className="lua-collage">
-          {COLLAGE.map((column, i) => (
-            <div className="lua-collage-column" key={i} style={{ '--lua-collage-index': i, '--lua-collage-speed': column.speed }}>
-              <div className="lua-collage-strip" data-direction={column.direction}>
-                {[0, 1].map((copy) => (
-                  <div className="lua-collage-group" key={copy}>
-                    {column.tiles.map((tile, j) => <CollageTile key={j} tile={tile} />)}
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
+          {COLLAGE.map((column, i) => <CollageColumn key={i} column={column} index={i} />)}
         </div>
       </div>
     </main>
