@@ -1,0 +1,24 @@
+{
+  "name": "lua-apparel",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "qa": "node qa/qa.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.13.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-aria-components": "^1.5.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@vitejs/plugin-react": "^4.3.3",
+    "playwright": "^1.48.0",
+    "vite": "^5.4.10"
+  }
+}

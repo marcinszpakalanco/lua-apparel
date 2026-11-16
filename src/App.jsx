@@ -1,0 +1,17 @@
+import React, { useState } from 'react';
+import { SignIn } from './lua/SignIn.jsx';
+import { ConceptGrid } from './lua/ConceptGrid.jsx';
+
+// The screen map of the prototype: one entry per screen and state, its id is what ?screen= opens.
+const SCREENS = {
+  'sign-in': ({ go }) => <SignIn onContinue={() => go('grid')} />, // Figma 1.0 Default
+  grid: ({ go }) => <ConceptGrid onSignOut={() => go('sign-in')} />, // Figma 5.0 Default (opens through 5.1 Loading)
+  'grid-loading': ({ go }) => <ConceptGrid isLoading onSignOut={() => go('sign-in')} />, // Figma 5.1 Loading, held
+};
+
+export function App({ initial }) {
+  const [screen, setScreen] = useState(SCREENS[initial] ? initial : 'sign-in');
+  const Screen = SCREENS[screen];
+  const go = (id) => { window.scrollTo(0, 0); setScreen(id); };
+  return <Screen key={screen} go={go} />;
+}
