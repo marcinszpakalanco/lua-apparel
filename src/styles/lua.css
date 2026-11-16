@@ -88,7 +88,7 @@
 .lua-toolbar-trailing { display: flex; align-items: center; gap: var(--gap-16); }
 /* ToggleButtonGroup as in Serenity and in Figma: no track behind the buttons; the selected one is a raised white pill */
 .lua-toggle-group { display: inline-flex; gap: var(--gap-0); padding: var(--gap-2); border-radius: var(--radius-control-full); }
-.lua-toggle { height: var(--size-32); padding-inline: var(--gap-8); border: none; outline: none; border-radius: var(--radius-control-full); background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+.lua-toggle { height: var(--size-32); min-width: var(--size-48); padding-inline: var(--gap-8); border: none; outline: none; border-radius: var(--radius-control-full); background: transparent; color: var(--color-text-secondary); cursor: pointer; }
 .lua-toggle[data-hovered] { color: var(--color-text-primary); }
 .lua-toggle[data-selected] { background: var(--color-surface-raised); color: var(--color-text-primary); }
 .lua-count { color: var(--color-text-secondary); }
