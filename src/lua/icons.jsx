@@ -43,3 +43,14 @@ export const Logo = () => (
     <path fillRule="evenodd" clipRule="evenodd" d={SYMBOL} fill="currentColor" />
   </svg>
 );
+
+export const IconClose = () => <Stroke d="M12 4L4 12M4 4L12 12" />;
+
+const Stroke15 = ({ d, size, box }) => (
+  <svg width={size} height={size} viewBox={`0 0 ${box} ${box}`} fill="none" aria-hidden="true" focusable="false">
+    <path d={d} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+export const IconUpload = () => <Stroke15 size={24} box={24} d="M4 15.5V17.88C4 19.77 4.47 20.25 6.38 20.25H17.62C19.52 20.25 20 19.77 20 17.88V15.5M12 15V3.75M16.5 8.25L12 3.75L7.5 8.25" />;
+export const IconFile = () => <Stroke15 size={20} box={20} d="M12.0001 2.83333V5.08333C12.0001 5.775 12.5584 6.33333 13.2501 6.33333H15.5001M7.91675 2.5H11.4084C11.5751 2.5 11.7334 2.56667 11.8501 2.68333L15.6501 6.48333C15.7667 6.6 15.8334 6.75833 15.8334 6.925V13.75C15.8334 16.75 15.0834 17.5 12.0834 17.5H7.91675C4.91675 17.5 4.16675 16.75 4.16675 13.75V6.25C4.16675 3.25 4.91675 2.5 7.91675 2.5Z" />;
+export const IconCheckCircle = () => <Stroke15 size={20} box={20} d="M6.45833 10.175L8.93333 12.55L13.5417 7.7M17.5 10C17.5 14.1417 14.1417 17.5 10 17.5C5.85833 17.5 2.5 14.1417 2.5 10C2.5 5.85833 5.85833 2.5 10 2.5C14.1417 2.5 17.5 5.85833 17.5 10Z" />;

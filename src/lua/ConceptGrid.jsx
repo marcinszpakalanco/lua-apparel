@@ -1,8 +1,10 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Button as AriaButton, Input, Link, SearchField, ToggleButton, ToggleButtonGroup, Tooltip, TooltipTrigger } from 'react-aria-components';
-import { Button } from '../serenity/Button.jsx';
-import { IconHome, IconFollowing, IconUser, IconNotifications, IconPlus, IconSort, IconChevronDown, LogoSymbol } from './icons.jsx';
-import { CONCEPTS, image } from './data.js';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Button as AriaButton, Input, Link, SearchField, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { Tooltip } from '../serenity/Tooltip.jsx';
+import { AddFlow } from './AddFlow.jsx';
+import { Toast } from './Toast.jsx';
+import { IconHome, IconFollowing, IconUser, IconNotifications, IconSort, IconChevronDown, LogoSymbol } from './icons.jsx';
+import { CONCEPTS, SAMPLES, image } from './data.js';
 import { useScrollReveal } from './useScrollReveal.js';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
@@ -56,9 +58,9 @@ function ConceptCard({ concept }) {
 }
 
 // Local ConceptCard, isLoading=true: placeholder in Lua / Fill/Control and a Skeleton in place of the name (Loop/Shimmer).
-function ConceptCardSkeleton({ concept }) {
+function ConceptCardSkeleton({ concept, label }) {
   return (
-    <div className="lua-card lua-card--loading motion-loop-shimmer" aria-hidden="true">
+    <div className="lua-card lua-card--loading motion-loop-shimmer" aria-hidden={label ? undefined : 'true'} role={label ? 'img' : undefined} aria-label={label}>
       <span className="lua-card-cover" data-motion-part="skeleton" style={{ aspectRatio: `${concept.width} / ${concept.height}` }} />
       <span className="lua-skeleton lua-skeleton--name" data-motion-part="skeleton" />
     </div>
@@ -69,8 +71,50 @@ export function ConceptGrid({ isLoading: holdLoading = false, onSignOut }) {
   const [isLoading, setLoading] = useState(true);
   const [gender, setGender] = useState('all');
   const [query, setQuery] = useState('');
+  const [added, setAdded] = useState([]); // concepts added in this session, newest first; they sit on top of the first column
+  const [toast, setToast] = useState(null);
+  const [hasNotification, setNotification] = useState(false);
   const gridRef = useRef(null);
+  const timers = useRef([]);
   const columns = useColumns(gridRef);
+
+  useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
+  const later = (fn, ms) => { timers.current.push(window.setTimeout(fn, ms)); };
+  const dismissToast = useCallback(() => setToast(null), []);
+
+  // 6.4 Generating, then 6.5 Concept added. The prototype generates nothing: after a few seconds the placeholder turns into a sample concept.
+  const addReference = () => {
+    const sample = SAMPLES.find((concept) => concept.id === '03');
+    const id = `added-${Date.now()}`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setAdded((list) => [{ ...sample, id, image: sample.id, name: 'Street look trench', isGenerating: true }, ...list]);
+    setToast({ id: `${id}-generating`, tone: 'neutral', label: 'Generating the tri-view', description: 'This takes about a minute.' });
+    later(() => {
+      setAdded((list) => list.map((concept) => (concept.id === id ? { ...concept, isGenerating: false } : concept)));
+      setToast({
+        id: `${id}-added`,
+        tone: 'success',
+        label: 'Concept added',
+        timeout: 8000,
+        action: {
+          label: 'View',
+          hint: 'Show the new concept',
+          onPress: () => {
+            setToast(null);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            const card = gridRef.current && gridRef.current.querySelector(`[data-added="${id}"] .lua-card`);
+            if (card) card.focus({ preventScroll: true });
+          },
+        },
+      });
+    }, 5000);
+  };
+
+  // 6.8 Import started: a toast now, a notification when the outfits are ready.
+  const importProfiles = (count) => {
+    setToast({ id: `import-${Date.now()}`, tone: 'neutral', label: count === 1 ? 'Importing 1 profile' : `Importing ${count} profiles`, description: "We'll notify you when the outfits are ready.", timeout: 8000 });
+    later(() => setNotification(true), 9000);
+  };
 
   // The prototype has no backend: the grid opens through the Loading state (Figma 5.1), then shows the concepts.
   useEffect(() => {
@@ -84,6 +128,8 @@ export function ConceptGrid({ isLoading: holdLoading = false, onSignOut }) {
     return CONCEPTS.filter((c) => (gender === 'all' || c.gender === gender || c.gender === 'unisex') && (!q || c.name.toLowerCase().includes(q)));
   }, [gender, query]);
 
+  const visibleAdded = query.trim() || gender === 'men' ? [] : added;
+  const total = items.length + visibleAdded.filter((concept) => !concept.isGenerating).length;
   const shown = isLoading ? CONCEPTS.slice(0, 15) : items;
   const layout = useMemo(() => distribute(shown, columns), [shown, columns]);
 
@@ -97,25 +143,24 @@ export function ConceptGrid({ isLoading: holdLoading = false, onSignOut }) {
         <ul className="lua-rail-list">
           {NAV.map(({ id, label, Icon }) => (
             <li key={id}>
-              <TooltipTrigger delay={400}>
+              <Tooltip label={label} placement="end">
                 <AriaButton
                   aria-label={label}
                   aria-current={id === 'home' ? 'page' : undefined}
                   className={({ isFocusVisible }) => cx('lua-rail-item motion-feedback-press', id === 'home' && 'is-current', isFocusVisible && 'effect-focus-neutral')}
                 >
                   <Icon />
+                  {id === 'notifications' && hasNotification && <span className="lua-rail-badge motion-enter-pop" />}
                 </AriaButton>
-                <Tooltip placement="right" offset={8} className="lua-tooltip text-caption-medium motion-enter-fade">{label}</Tooltip>
-              </TooltipTrigger>
+              </Tooltip>
             </li>
           ))}
         </ul>
-        <TooltipTrigger delay={400}>
-          <AriaButton aria-label="Account: sign out" onPress={onSignOut} className={({ isFocusVisible }) => cx('lua-rail-account motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}>
-            <IconUser />
+        <Tooltip label="Account" placement="end">
+          <AriaButton aria-label="Account" onPress={onSignOut} className={({ isFocusVisible }) => cx('lua-rail-account motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}>
+            <img className="lua-avatar" src={`${import.meta.env.BASE_URL}people/avatar.jpg`} alt="" />
           </AriaButton>
-          <Tooltip placement="right" offset={8} className="lua-tooltip text-caption-medium motion-enter-fade">Sign out</Tooltip>
-        </TooltipTrigger>
+        </Tooltip>
       </nav>
 
       <main className="lua-main">
@@ -123,44 +168,53 @@ export function ConceptGrid({ isLoading: holdLoading = false, onSignOut }) {
           <SearchField aria-label="Search concepts" value={query} onChange={setQuery} className="lua-search">
             <Input placeholder="Search concepts" className={({ isFocusVisible }) => cx('lua-search-input text-body-medium motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')} />
           </SearchField>
-          <Button variant="solid" tone="primary" className="lua-add">
-            <IconPlus />
-            Add
-          </Button>
+          <div className="lua-topbar-trailing"><AddFlow onAddReference={addReference} onImportProfiles={importProfiles} /></div>
         </header>
 
         <div className="lua-toolbar">
           <ToggleButtonGroup aria-label="Collection" selectionMode="single" disallowEmptySelection selectedKeys={[gender]} onSelectionChange={(keys) => setGender([...keys][0] ?? 'all')} className="lua-toggle-group">
-            {[['all', 'All'], ['women', 'Women'], ['men', 'Men']].map(([id, label]) => (
-              <ToggleButton key={id} id={id} className={({ isFocusVisible }) => cx('lua-toggle text-label-small motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>{label}</ToggleButton>
+            {[['all', 'All', 'Show every concept'], ['women', 'Women', 'Show womenswear only'], ['men', 'Men', 'Show menswear only']].map(([id, label, hint]) => (
+              <Tooltip key={id} label={hint}>
+                <ToggleButton id={id} className={({ isFocusVisible }) => cx('lua-toggle text-label-small motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>{label}</ToggleButton>
+              </Tooltip>
             ))}
           </ToggleButtonGroup>
           <div className="lua-toolbar-trailing">
             {isLoading ? (
               <span className="motion-loop-shimmer" aria-hidden="true"><span className="lua-skeleton lua-skeleton--count" data-motion-part="skeleton" /></span>
             ) : (
-              <span className="text-body-medium lua-count" role="status">{items.length === 1 ? '1 concept' : `${items.length} concepts`}</span>
+              <span className="text-body-medium lua-count" role="status">{total === 1 ? '1 concept' : `${total} concepts`}</span>
             )}
-            <AriaButton className={({ isFocusVisible }) => cx('lua-sort text-label-small motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
-              <IconSort />
-              Newest
-              <IconChevronDown />
-            </AriaButton>
+            <Tooltip label="Change the order of concepts">
+              <AriaButton className={({ isFocusVisible }) => cx('lua-sort text-label-small motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
+                <IconSort />
+                Newest
+                <IconChevronDown />
+              </AriaButton>
+            </Tooltip>
           </div>
         </div>
 
         <section className="lua-grid" ref={gridRef} aria-label="Concepts" aria-busy={isLoading}>
-          {!isLoading && items.length === 0 ? (
+          {!isLoading && total === 0 ? (
             <p className="text-body-medium lua-empty">No concepts match. Try another search or filter.</p>
           ) : (
             layout.map((column, i) => (
               <div className="lua-grid-column" key={i}>
+                {i === 0 && !isLoading && visibleAdded.map((concept) => (
+                  <div className="lua-card-slot motion-enter-item" key={concept.id}>
+                    {concept.isGenerating
+                      ? <ConceptCardSkeleton concept={concept} label="Generating the tri-view" />
+                      : <div className="motion-enter-fade" data-added={concept.id}><ConceptCard concept={concept} /></div>}
+                  </div>
+                ))}
                 {column.map((concept) => (isLoading ? <ConceptCardSkeleton key={concept.id} concept={concept} /> : <ConceptCard key={concept.id} concept={concept} />))}
               </div>
             ))
           )}
         </section>
       </main>
+      <Toast toast={toast} onDismiss={dismissToast} />
     </div>
   );
 }
