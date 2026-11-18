@@ -3,6 +3,7 @@
 :root {
   --lua-surface-page: #f4f2ed;     /* Lua / Surface/Page: the one background of the product, overlays included */
   --lua-fill-control: #ece9e4;     /* Lua / Fill/Control: controls and loading placeholders on the page */
+  --lua-fill-on-media: #00000047; /* the source pill on the reference photo, as set in Figma 7.5; the same in Light and Dark */
   --lua-content-primary: #2b2721;  /* Lua / Content/Primary: primary text, primary icons, the solid button */
   --lua-fill-disabled: #e6e2da;    /* Lua / Fill/Disabled */
   --lua-content-disabled: #a8a195; /* Lua / Content/Disabled */
@@ -214,15 +215,15 @@
 .lua-review-meta { margin: var(--gap-0); color: var(--color-text-secondary); }
 .lua-views-block { display: flex; flex-direction: column; gap: var(--gap-40); }
 .lua-views { display: flex; justify-content: center; gap: var(--gap-16); }
-.lua-view { flex: 1; min-width: var(--gap-0); aspect-ratio: 688 / 1035; display: grid; place-items: center; padding: var(--gap-0); border: none; border-radius: var(--radius-container-xl); overflow: hidden; background: var(--lua-fill-control); }
+.lua-view { flex: 1; min-width: var(--gap-0); height: var(--size-480); display: grid; place-items: center; padding: var(--gap-0); border: none; border-radius: var(--radius-container-xl); overflow: hidden; background: var(--lua-fill-control); }
 .lua-view > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .lua-view-empty { color: var(--color-text-tertiary); }
-.lua-view--layout { aspect-ratio: 3 / 2; }
-.lua-reference { display: flex; flex-direction: column; align-items: center; gap: var(--gap-16); width: 100%; }
-.lua-view--reference { flex: none; width: min(100%, var(--size-480)); aspect-ratio: 1; cursor: zoom-in; outline: none; }
-.lua-reference-source { margin: var(--gap-0); color: var(--color-text-secondary); }
-.lua-reference-label { margin-inline-end: var(--gap-8); color: var(--color-text-primary); font-weight: var(--type-weight-medium); }
-.lua-reference-date { margin-inline-start: var(--gap-8); color: var(--color-text-tertiary); }
+/* One height for Tri-view, Layout and Reference (Figma 7.0, 7.4, 7.5), so nothing below moves when the view switches */
+.lua-reference { position: relative; flex: none; width: min(100%, var(--size-480)); height: var(--size-480); display: flex; }
+.lua-view--reference { flex: 1; cursor: zoom-in; outline: none; }
+.lua-reference-source { position: absolute; left: 50%; bottom: var(--gap-12); transform: translateX(-50%); max-width: calc(100% - var(--gap-24)); margin: var(--gap-0); padding: var(--gap-6) var(--gap-12); border-radius: var(--radius-control-full); background: var(--lua-fill-on-media); color: var(--color-text-staticwhite-default); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.lua-reference-label { margin-inline-end: var(--gap-8); color: var(--color-text-staticwhite-subtle); font-weight: var(--type-weight-medium); }
+.lua-reference-date { margin-inline-start: var(--gap-8); }
 .lua-votes { display: flex; justify-content: center; gap: var(--gap-12); }
 .lua-vote { width: var(--size-64); height: var(--size-64); display: grid; place-items: center; border: var(--stroke-default) solid var(--color-stroke-subtle); border-radius: var(--radius-control-full); outline: none; background: transparent; font-size: var(--type-size-28); line-height: var(--type-line-height-32); cursor: pointer; }
 .lua-vote[data-hovered] { background: var(--lua-fill-control); }
@@ -230,7 +231,7 @@
 .lua-details { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-24) var(--gap-40); }
 .lua-history { display: flex; flex-direction: column; gap: var(--gap-8); }
 .lua-history-list { list-style: none; margin: var(--gap-0); padding: var(--gap-0); display: flex; flex-direction: column; gap: var(--gap-2); }
-.lua-history-item { display: flex; flex-direction: column; padding: var(--gap-8) var(--gap-12); }
+.lua-history-item { display: flex; flex-direction: column; padding: var(--gap-8) var(--gap-0); }
 .lua-history-change { color: var(--color-text-primary); }
 .lua-history-context { color: var(--color-text-tertiary); }
 .lua-details-group { display: flex; flex-direction: column; gap: var(--gap-8); }
@@ -277,6 +278,10 @@
 }
 @media (max-width: 767px) {
   .lua-details { grid-template-columns: 1fr; }
+  .lua-view { height: auto; aspect-ratio: 688 / 1035; }
+  .lua-view--layout { aspect-ratio: 3 / 2; }
+  .lua-reference { height: auto; aspect-ratio: 1; }
+  .lua-view--reference { aspect-ratio: 1; }
   .lua-review-body { padding-block-end: var(--gap-96); }
   .lua-pane { bottom: var(--gap-72); }
 }
