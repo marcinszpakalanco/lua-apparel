@@ -207,7 +207,7 @@
 .lua-review-bar-trailing { display: flex; align-items: center; gap: var(--gap-16); }
 .lua-review-actions { display: flex; gap: var(--gap-8); }
 .lua-review-counter { color: var(--color-text-tertiary); }
-.lua-review-body { display: flex; align-items: flex-start; gap: var(--gap-24); padding: var(--gap-0) var(--gap-16) var(--gap-64); }
+.lua-review-body { display: flex; align-items: flex-start; gap: var(--gap-24); padding: var(--gap-0) var(--gap-16) var(--gap-64); overflow-x: clip; }
 .lua-review-area { flex: 1; min-width: var(--gap-0); display: flex; justify-content: center; }
 .lua-review-content { width: 100%; max-width: calc(var(--size-360) * 2); display: flex; flex-direction: column; gap: var(--gap-44); }
 .lua-review-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-16); }
