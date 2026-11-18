@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Button as AriaButton, Dialog, Heading, Input, Modal, ModalOverlay, TextField, ToggleButton, ToggleButtonGroup,
+  Button as AriaButton, Dialog, Heading, Input, Modal, ModalOverlay, TextArea, TextField, ToggleButton, ToggleButtonGroup,
 } from 'react-aria-components';
 import { Tooltip } from '../serenity/Tooltip.jsx';
-import { IconArrowLeft, IconArrowUp, IconChevronLeft, IconChevronRight, IconClose, IconPlus, IconSparkles } from './icons.jsx';
+import { IconArrowLeft, IconArrowUp, IconChevronLeft, IconChevronRight, IconClose, IconPlus, IconSparkles, IconUser } from './icons.jsx';
 import { image } from './data.js';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
@@ -22,6 +22,23 @@ const HISTORY = [
   ['Fabric changed to natural linen', '2:14pm Nov 16, 2026 · From feedback in AI Copilot: “Try it in natural linen”'],
   ['Sleeves shortened', '11:02am Nov 15, 2026 · From feedback in AI Copilot: “Make the sleeves shorter”'],
   ['Concept created from the reference', '4:37pm Nov 14, 2026 · Tri-view generated from instagram.com/p/DCx4mQ2tL9a'],
+];
+// More details (Figma 7.14 to 7.17): long values show a summary in the row; the row opens the full content in a Dialog.
+const MORE = [
+  { id: 'assembly', title: 'Assembly guide', summary: '12 steps', note: '12 steps · 3 h 30 min in total',
+    rows: [['1. Cut the panels', null, '25 min'], ['2. Stay-stitch the neckline', null, '10 min'], ['3. Sew the shoulder seams', null, '15 min'], ['4. Attach the neck facing', null, '20 min'], ['5. Sew the sleeves', null, '15 min'], ['6. Set in the sleeves', null, '30 min'], ['7. Sew the side seams', null, '20 min'], ['8. Hem the sleeves', null, '15 min'], ['9. Make the belt', null, '15 min'], ['10. Attach the belt loops', null, '10 min'], ['11. Hem the dress', null, '20 min'], ['12. Press and finish', null, '15 min']] },
+  { id: 'manufacturers', title: 'Manufacturers', summary: '3, from 50 pieces',
+    rows: [['Atelier Norte', 'Porto, Portugal · lead time 4 weeks', 'from 50 pieces'], ['Lino Works', 'Vilnius, Lithuania · lead time 5 weeks', 'from 100 pieces'], ['Sete Fios', 'Guimarães, Portugal · lead time 6 weeks', 'from 200 pieces']] },
+  { id: 'bom', title: 'Bill of materials', summary: '9 items',
+    rows: [['Linen, 190 g/m²', '2.4 m', '$26'], ['Cotton thread', '120 m', '$2'], ['Cotton interfacing', '0.2 m', '$1'], ['Linen tape', '0.3 m', '$1'], ['Care label', '1 piece', '$1'], ['Size label', '1 piece', '$1'], ['Hang tag', '1 piece', '$2'], ['Garment bag', '1 piece', '$3'], ['Carton share', '1 piece', '$1']] },
+  { id: 'materials', title: 'Materials and sources', summary: '5, 1 oil-based',
+    rows: [['Linen, 190 g/m²', 'Main fabric · 2.4 m · mill in Lithuania', 'Natural'], ['Cotton thread', 'Seams and hems · 120 m', 'Natural'], ['Cotton interfacing', 'Neck facing · 0.2 m', 'Natural'], ['Linen tape', 'Belt loops · 0.3 m', 'Natural'], ['Polyester care label', '1 piece · replace with a cotton label', 'Oil-based']] },
+];
+// Comments from other people (Figma 7.12): anonymous for everyone but the admin; newest first.
+const COMMENTS = [
+  ['The belt looks too long in the side view.', '10:40am'],
+  ['Natural linen works. Could we see it in a darker tone?', '10:02am'],
+  ['Love the wrap, but the sleeves still read a bit boxy.', '9:14am'],
 ];
 const VOTES = [['down', '👎', 'Vote down'], ['meh', '😐', 'Vote meh'], ['up', '👍', 'Vote up']];
 const PHOTOS = ['photo-1', 'photo-2', 'photo-3'];
@@ -87,6 +104,72 @@ function ReferencePhotos({ isOpen, onClose }) {
   );
 }
 
+// 7.15 to 7.17: the full content of one long value, in the narrowest Modal.
+function DetailDialog({ detail, onClose }) {
+  return (
+    <ModalOverlay isOpen={!!detail} onOpenChange={(open) => { if (!open) onClose(); }} isDismissable className="lua-scrim motion-enter-scrim motion-exit-scrim">
+      <Modal className="lua-modal lua-modal--s effect-elevation-dialog motion-enter-dialog motion-exit-dialog">
+        {detail && (
+          <Dialog className="lua-dialog lua-dialog--photos">
+            <Heading slot="title" className="text-subtitle-small lua-dialog-title">{detail.title}</Heading>
+            <span className="lua-dialog-corner">
+              <Tooltip label="Close">
+                <AriaButton aria-label="Close" onPress={onClose} className={(state) => cx('lua-icon-button motion-feedback-press', focusRing(state))}><IconClose /></AriaButton>
+              </Tooltip>
+            </span>
+            {detail.note && <p className="text-body-medium lua-more-note">{detail.note}</p>}
+            <ul className="lua-more-list">
+              {detail.rows.map(([label, description, value]) => (
+                <li className="lua-more-row" key={label}>
+                  <span className="lua-more-text">
+                    <span className="text-body-large lua-history-change">{label}</span>
+                    {description && <span className="text-body-medium lua-history-context">{description}</span>}
+                  </span>
+                  <span className="text-body-large lua-more-value">{value}</span>
+                </li>
+              ))}
+            </ul>
+          </Dialog>
+        )}
+      </Modal>
+    </ModalOverlay>
+  );
+}
+
+// 7.12 Comments: a field with the send button inside (it shows once there is text), the note under it, then the comments.
+function Comments() {
+  const [comments, setComments] = useState(COMMENTS);
+  const [draft, setDraft] = useState('');
+  const send = () => { const text = draft.trim(); if (!text) return; setComments((all) => [[text, 'Just now'], ...all]); setDraft(''); };
+  return (
+    <section className="lua-history lua-comments">
+      <Heading level={2} className="text-subtitle-small lua-details-title">Comments</Heading>
+      <form className="lua-comment-form" onSubmit={(event) => { event.preventDefault(); send(); }}>
+        <TextField aria-label="Add a comment" value={draft} onChange={setDraft} className="lua-comment-field">
+          <TextArea placeholder="Add a comment" rows={2} className={(state) => cx('lua-comment-input text-body-medium', focusRing(state))} />
+          {draft.trim() && (
+            <Tooltip label="Send comment">
+              <AriaButton type="submit" aria-label="Send comment" className={(state) => cx('lua-composer-send lua-comment-send motion-enter-pop motion-feedback-press', focusRing(state))}><IconArrowUp /></AriaButton>
+            </Tooltip>
+          )}
+        </TextField>
+      </form>
+      <p className="text-body-small lua-comment-note">Comments are anonymous. Only the admin sees who wrote them.</p>
+      <ul className="lua-history-list">
+        {comments.map(([text, time], i) => (
+          <li className={cx('lua-comment', i === 0 && comments.length > COMMENTS.length && 'motion-enter-fade')} key={text + time}>
+            <span className="lua-comment-avatar" aria-hidden="true"><IconUser /></span>
+            <span className="lua-more-text">
+              <span className="lua-comment-head"><span className="text-body-large lua-history-change">Anonymous</span><span className="text-body-small lua-history-context">{time}</span></span>
+              <span className="text-body-medium lua-history-context">{text}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 // 7.1 AI Copilot: a Pane in the page colour with a subtle stroke. Feedback as text; the reply is canned in the prototype.
 function Copilot({ onClose }) {
   const [messages, setMessages] = useState(MESSAGES);
@@ -115,7 +198,6 @@ function Copilot({ onClose }) {
           </div>
         ))}
       </div>
-      <p className="text-body-medium lua-pane-note">Feedback is anonymous. Only the admin sees who wrote it.</p>
       <form className="lua-composer" onSubmit={(event) => { event.preventDefault(); send(); }}>
         <IconButton label="Attach an image" placement="top" className="lua-icon-button--s lua-composer-attach"><IconPlus /></IconButton>
         <TextField aria-label="Feedback" value={draft} onChange={setDraft} className="lua-composer-field">
@@ -127,6 +209,7 @@ function Copilot({ onClose }) {
           )}
         </TextField>
       </form>
+      <p className="text-body-small lua-pane-note">Feedback is anonymous. Only the admin sees who wrote it.</p>
     </aside>
   );
 }
@@ -136,6 +219,7 @@ export function Review({ concept, position, total, direction, vote, onVote, onBa
   const [view, setView] = useState('tri-view');
   const [isCopilotOpen, setCopilotOpen] = useState(false);
   const [isGalleryOpen, setGalleryOpen] = useState(false);
+  const [detail, setDetail] = useState(null);
 
   // A new concept starts at the tri-view.
   useEffect(() => { setView('tri-view'); }, [concept.id]);
@@ -161,7 +245,6 @@ export function Review({ concept, position, total, direction, vote, onVote, onBa
       <header className="lua-review-bar">
         <IconButton label="Back to concepts" keys={['Esc']} shortcut="Escape" onPress={onBack}><IconArrowLeft /></IconButton>
         <div className="lua-review-bar-trailing">
-          <span className="text-body-medium lua-review-counter" role="status">Concept {position.toLocaleString('en-US')} of {total.toLocaleString('en-US')}</span>
           <div className="lua-review-actions">
             <IconButton className="lua-icon-button--outlined" label="Previous concept" keys={['⇧', '←']} shortcut="Shift+ArrowLeft" isDisabled={position <= 1} onPress={onPrevious}><IconChevronLeft /></IconButton>
             <IconButton className="lua-icon-button--outlined" label="Next concept" keys={['⇧', '→']} shortcut="Shift+ArrowRight" isDisabled={position >= total} onPress={onNext}><IconChevronRight /></IconButton>
@@ -228,6 +311,21 @@ export function Review({ concept, position, total, direction, vote, onVote, onBa
             </div>
 
             <section className="lua-history">
+              <Heading level={2} className="text-subtitle-small lua-details-title">More details</Heading>
+              <ul className="lua-history-list">
+                {MORE.map((item) => (
+                  <li key={item.id}>
+                    <AriaButton onPress={() => setDetail(item)} className={(state) => cx('lua-more-button motion-feedback-hover', focusRing(state))}>
+                      <span className="text-body-large lua-history-change">{item.title}</span>
+                      <span className="text-body-large lua-more-value">{item.summary}</span>
+                      <IconChevronRight />
+                    </AriaButton>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="lua-history">
               <Heading level={2} className="text-subtitle-small lua-details-title">History</Heading>
               <ul className="lua-history-list">
                 {HISTORY.map(([change, context]) => (
@@ -238,11 +336,14 @@ export function Review({ concept, position, total, direction, vote, onVote, onBa
                 ))}
               </ul>
             </section>
+
+            <Comments />
           </div>
         </div>
         {isCopilotOpen && <Copilot onClose={() => setCopilotOpen(false)} />}
       </div>
       <ReferencePhotos isOpen={isGalleryOpen} onClose={() => setGalleryOpen(false)} />
+      <DetailDialog detail={detail} onClose={() => setDetail(null)} />
     </main>
   );
 }
