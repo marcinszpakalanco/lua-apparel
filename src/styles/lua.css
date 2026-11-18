@@ -181,7 +181,8 @@
 .lua-textarea { min-height: var(--size-80); resize: vertical; font-family: var(--type-family-body); }
 
 /* Toast, variant solid, at the bottom centre */
-.lua-toast-region { position: fixed; inset: auto 0 var(--gap-24) 0; z-index: 30; display: flex; justify-content: center; padding-inline: var(--gap-16); pointer-events: none; }
+/* SR-071: a Toast sits at the top, centred, Gap/40 from the top on desktop and at 768, Gap/16 at 390 */
+.lua-toast-region { position: fixed; inset: var(--gap-40) 0 auto 0; z-index: 30; display: flex; justify-content: center; padding-inline: var(--gap-16); pointer-events: none; }
 .lua-toast { pointer-events: auto; display: flex; align-items: center; gap: var(--gap-12); padding: var(--gap-12); border-radius: var(--radius-container-m); background: var(--color-surface-inverse); color: var(--color-text-staticwhite-default); }
 .lua-toast-icon { display: grid; color: var(--color-icon-oncontrast-success); }
 .lua-toast-content { display: flex; flex-direction: column; gap: var(--gap-2); padding-inline-start: var(--gap-0); }
@@ -191,7 +192,7 @@
 .lua-toast-dismiss { width: var(--size-32); height: var(--size-32); display: grid; place-items: center; border-radius: var(--radius-container-s); }
 :is(.lua-toast-action, .lua-toast-dismiss)[data-hovered] { background: color-mix(in srgb, var(--color-text-staticwhite-default) 12%, transparent); }
 :is(.lua-toast-action, .lua-toast-dismiss)[data-pressed] { background: color-mix(in srgb, var(--color-text-staticwhite-default) 20%, transparent); }
-@media (max-width: 767px) { .lua-toast-region { bottom: var(--gap-80); } }
+@media (max-width: 767px) { .lua-toast-region { top: var(--gap-16); } }
 
 .srn-keyboard { display: inline-flex; gap: var(--gap-2); }
 .srn-keyboard-symbol { font: inherit; color: var(--color-text-inverse-subtle); }

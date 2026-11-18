@@ -6,7 +6,7 @@ import { IconCheckCircle, IconClose } from './icons.jsx';
 const cx = (...a) => a.filter(Boolean).join(' ');
 
 // Serenity Toast, variant solid: tone neutral (label and description) or success (icon, label and an action), always dismissible.
-// One toast at a time at the bottom centre; a new one replaces the old. Enter/Toast and Exit/Toast.
+// One toast at a time at the top centre (SR-071); a new one replaces the old. Enter/Toast and Exit/Toast travel from and to the top edge.
 export function Toast({ toast, onDismiss }) {
   const [shown, setShown] = useState(toast);
   const [isExiting, setExiting] = useState(false);
