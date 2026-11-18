@@ -26,7 +26,7 @@
 .lua-signin { min-height: 100vh; display: grid; grid-template-columns: 1fr; }
 .lua-signin-side { display: flex; flex-direction: column; min-height: 100vh; }
 .lua-signin-header { height: var(--size-72); padding-inline: var(--gap-24); display: flex; align-items: center; color: var(--color-icon-primary); }
-.lua-signin-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--gap-32); width: 100%; max-width: calc(var(--size-480) - var(--gap-40) + var(--gap-48)); margin-inline: auto; padding: var(--gap-24); padding-block-end: var(--gap-96); }
+.lua-signin-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--gap-32); width: 100%; max-width: calc(var(--size-480) - var(--gap-40) + var(--gap-48)); margin-inline: auto; padding: var(--gap-24); padding-block-end: calc(var(--size-72) + var(--gap-24)); } /* the block sits on the vertical centre of the screen: the bottom padding equals the header plus the top padding (SR-019) */
 .lua-signin-intro { display: flex; flex-direction: column; gap: var(--gap-12); }
 .lua-signin-title { margin: var(--gap-0); color: var(--color-text-primary); text-wrap: balance; }
 .lua-signin-subline { margin: var(--gap-0); color: var(--color-text-secondary); }
