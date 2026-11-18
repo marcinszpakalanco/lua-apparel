@@ -126,15 +126,11 @@
 .lua-skeleton--count { width: var(--size-96); height: var(--size-16); }
 
 @media (max-width: 767px) {
-  .lua-rail { position: fixed; inset: auto 0 0 0; z-index: 3; width: auto; height: auto; flex-direction: row; justify-content: center; gap: var(--gap-8); padding: var(--gap-8) var(--gap-16); background: var(--color-surface-default); border-block-start: var(--stroke-default) solid var(--color-stroke-subtle); }
-  .lua-rail-logo { display: none; }
-  .lua-rail-list { flex-direction: row; flex: none; gap: var(--gap-8); }
-  .lua-rail-item, .lua-rail-account { width: var(--size-44); height: var(--size-44); }
   .lua-topbar { grid-template-columns: 1fr auto; }
   .lua-search { grid-column: 1; width: 100%; }
   .lua-topbar-trailing { grid-column: 2; }
   .lua-count { display: none; }
-  .lua-grid { gap: var(--gap-12); padding-block-end: var(--gap-96); }
+  .lua-grid { gap: var(--gap-12); padding-block-end: var(--gap-80); }
   .lua-grid-column { gap: var(--gap-12); }
 }
 
@@ -275,14 +271,48 @@
 .lua-gallery-caption { margin: var(--gap-0); color: var(--color-text-secondary); }
 
 @media (max-width: 1099px) {
-  .lua-pane { position: fixed; inset: var(--gap-8); top: var(--gap-8); z-index: 10; width: auto; height: auto; }
+  .lua-pane { position: fixed; inset: var(--gap-16); z-index: 10; width: auto; height: auto; }
 }
 @media (max-width: 767px) {
   .lua-details { grid-template-columns: 1fr; }
-  .lua-view { height: auto; aspect-ratio: 688 / 1035; }
-  .lua-view--layout { aspect-ratio: 3 / 2; }
-  .lua-reference { height: auto; aspect-ratio: 1; }
-  .lua-view--reference { aspect-ratio: 1; }
-  .lua-review-body { padding-block-end: var(--gap-96); }
-  .lua-pane { bottom: var(--gap-72); }
+  /* 390: the name over the view switch; every view shares one height, the content width, so nothing below moves (Figma 7.0, 7.4, 7.5 at 390) */
+  .lua-review-heading { flex-direction: column; align-items: flex-start; }
+  .lua-views { --lua-view-size: calc(100vw - var(--gap-32)); height: var(--lua-view-size); justify-content: flex-start; align-items: center; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .lua-view { flex: 0 0 60%; height: 100%; scroll-snap-align: start; }
+  .lua-view--layout { flex: 0 0 100%; height: 100%; }
+  .lua-view--layout > img { object-fit: contain; }
+  .lua-reference { width: var(--lua-view-size); height: var(--lua-view-size); flex: none; }
+  .lua-reference-date { display: none; }
+}
+
+/* ---------- Below 1024 (SR-276; Figma 5.0, 5.2, 6.x and 7.x at 768 and 390) ----------
+   A top bar replaces the rail: menu, logo, search, notifications, account. The menu opens the navigation as a drawer from the start edge
+   (Enter/Sheet with Enter/Scrim). Add is a floating icon button at the bottom right; its menu opens above it. */
+.lua-mobilebar, .lua-rail-close, .lua-rail-label, .lua-drawer-scrim { display: none; }
+@media (max-width: 1023px) {
+  .lua-shell { flex-direction: column; }
+  .lua-mobilebar { position: sticky; top: var(--gap-0); z-index: 4; display: flex; align-items: center; gap: var(--gap-4); padding: var(--gap-8) var(--gap-4); background: var(--color-surface-default); }
+  .lua-mobilebar-button, .lua-mobilebar-logo, .lua-mobilebar-account { position: relative; flex: none; width: var(--size-44); height: var(--size-44); display: grid; place-items: center; padding: var(--gap-0); border: none; outline: none; border-radius: var(--radius-control-full); background: transparent; color: var(--color-icon-secondary); cursor: pointer; }
+  .lua-mobilebar-logo { color: var(--color-icon-primary); }
+  .lua-mobilebar-logo svg { height: var(--size-24); width: auto; }
+  .lua-mobilebar-button svg { width: var(--size-20); height: var(--size-20); }
+  .lua-mobilebar-spacer { flex: 1; }
+  :is(.lua-mobilebar-button, .lua-mobilebar-account)[data-hovered] { background: var(--color-fill-tertiary-hover); color: var(--color-icon-primary); }
+  .lua-drawer-scrim { display: block; position: fixed; inset: var(--gap-0); z-index: 20; background: var(--color-surface-scrim); }
+  .lua-rail { display: none; }
+  .lua-rail[data-open] { display: flex; position: fixed; inset: var(--gap-0) auto var(--gap-0) var(--gap-0); z-index: 21; width: min(var(--size-320), calc(100vw - var(--gap-48))); height: 100vh; align-items: stretch; background: var(--color-surface-default); }
+  .lua-rail-logo { align-self: flex-start; }
+  .lua-rail-close { display: grid; place-items: center; position: absolute; top: var(--gap-16); right: var(--gap-12); width: var(--size-48); height: var(--size-48); border: none; outline: none; border-radius: var(--radius-control-xl); background: transparent; color: var(--color-icon-secondary); cursor: pointer; }
+  .lua-rail-close svg { width: var(--size-20); height: var(--size-20); }
+  .lua-rail-item { width: 100%; display: flex; align-items: center; justify-content: flex-start; gap: var(--gap-12); padding-inline: var(--gap-12); }
+  .lua-rail-label { display: inline; }
+  .lua-rail-account { align-self: flex-start; }
+  .lua-topbar { display: contents; }
+  .lua-search { display: none; }
+  .lua-topbar[data-search-open] .lua-search { display: block; width: auto; margin: var(--gap-0) var(--gap-16) var(--gap-8); }
+  .lua-topbar-trailing { position: fixed; right: var(--gap-16); bottom: var(--gap-16); z-index: 5; }
+  .lua-add { width: var(--size-48); height: var(--size-48); padding: var(--gap-0); border-radius: var(--radius-control-full); justify-content: center; }
+  .lua-add svg { width: var(--size-20); height: var(--size-20); }
+  .lua-add-label { display: none; }
+  .lua-review-counter { display: none; }
 }

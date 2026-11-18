@@ -5,7 +5,7 @@ import { AddFlow } from './AddFlow.jsx';
 import { Toast } from './Toast.jsx';
 import { Review } from './Review.jsx';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { IconHome, IconFollowing, IconUser, IconNotifications, IconSort, IconChevronDown, LogoSymbol } from './icons.jsx';
+import { IconHome, IconFollowing, IconUser, IconNotifications, IconSort, IconChevronDown, IconMenu, IconSearch, IconClose, LogoSymbol } from './icons.jsx';
 import { CONCEPTS, SAMPLES, image } from './data.js';
 import { useScrollReveal } from './useScrollReveal.js';
 
@@ -79,6 +79,9 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   const [added, setAdded] = useState([]); // concepts added in this session, newest first; they sit on top of the first column
   const [toast, setToast] = useState(null);
   const [hasNotification, setNotification] = useState(false);
+  // Below 1024 px (SR-276): a top bar with the menu, the logo, search, notifications and the account; the menu opens the navigation as a drawer.
+  const [isNavOpen, setNavOpen] = useState(false);
+  const [isSearchOpen, setSearchOpen] = useState(false);
   const gridRef = useRef(null);
   const timers = useRef([]);
   const columns = useColumns(gridRef);
@@ -177,9 +180,24 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
 
   return (
     <div className="lua-shell motion-navigate-fade">
-      <nav className="lua-rail" aria-label="Main">
+      <header className="lua-mobilebar">
+        <AriaButton aria-label="Open navigation" aria-expanded={isNavOpen} onPress={() => setNavOpen(true)} className={({ isFocusVisible }) => cx('lua-mobilebar-button motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}><IconMenu /></AriaButton>
+        <AriaButton aria-label="Lua, home" onPress={goHome} className={({ isFocusVisible }) => cx('lua-mobilebar-logo motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}><LogoSymbol /></AriaButton>
+        <span className="lua-mobilebar-spacer" />
+        {!isReviewing && <AriaButton aria-label="Search" aria-expanded={isSearchOpen} onPress={() => setSearchOpen((open) => !open)} className={({ isFocusVisible }) => cx('lua-mobilebar-button motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}><IconSearch /></AriaButton>}
+        <AriaButton aria-label="Notifications" className={({ isFocusVisible }) => cx('lua-mobilebar-button motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}>
+          <IconNotifications />
+          {hasNotification && <span className="lua-rail-badge motion-enter-pop" />}
+        </AriaButton>
+        <AriaButton aria-label="Account" onPress={onSignOut} className={({ isFocusVisible }) => cx('lua-mobilebar-account motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}>
+          <img className="lua-avatar" src={`${import.meta.env.BASE_URL}people/avatar.jpg`} alt="" />
+        </AriaButton>
+      </header>
+      {isNavOpen && <div className="lua-drawer-scrim motion-enter-scrim" onClick={() => setNavOpen(false)} />}
+      <nav className={cx('lua-rail', isNavOpen && 'motion-enter-sheet')} aria-label="Main" data-open={isNavOpen || undefined} data-motion-edge="start" data-motion-size="l">
+        <AriaButton aria-label="Close navigation" onPress={() => setNavOpen(false)} className={({ isFocusVisible }) => cx('lua-rail-close motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}><IconClose /></AriaButton>
         <Tooltip label="Home" placement="end">
-          <AriaButton aria-label="Lua, home" onPress={goHome} className={({ isFocusVisible }) => cx('lua-rail-logo motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}><LogoSymbol /></AriaButton>
+          <AriaButton aria-label="Lua, home" onPress={() => { setNavOpen(false); goHome(); }} className={({ isFocusVisible }) => cx('lua-rail-logo motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}><LogoSymbol /></AriaButton>
         </Tooltip>
         <ul className="lua-rail-list">
           {NAV.map(({ id, label, Icon }) => (
@@ -188,10 +206,11 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
                 <AriaButton
                   aria-label={label}
                   aria-current={id === 'home' ? 'page' : undefined}
-                  onPress={id === 'home' ? goHome : undefined}
+                  onPress={() => { setNavOpen(false); if (id === 'home') goHome(); }}
                   className={({ isFocusVisible }) => cx('lua-rail-item motion-feedback-press', id === 'home' && 'is-current', isFocusVisible && 'effect-focus-neutral')}
                 >
                   <Icon />
+                  <span className="text-label-medium lua-rail-label">{label}</span>
                   {id === 'notifications' && hasNotification && <span className="lua-rail-badge motion-enter-pop" />}
                 </AriaButton>
               </Tooltip>
@@ -219,7 +238,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
         />
       )}
       <main className="lua-main" hidden={isReviewing}>
-        <header className="lua-topbar">
+        <header className="lua-topbar" data-search-open={isSearchOpen || undefined}>
           <SearchField aria-label="Search concepts" value={query} onChange={setQuery} className="lua-search">
             <Input placeholder="Search concepts" className={({ isFocusVisible }) => cx('lua-search-input text-body-medium motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')} />
           </SearchField>

@@ -136,7 +136,7 @@ export function AddFlow({ onAddReference, onImportProfiles }) {
         <Tooltip label="Add a reference or Instagram profiles" placement="bottom">
           <Button variant="solid" tone="primary" className="lua-add">
             <IconPlus />
-            Add
+            <span className="lua-add-label">Add</span>
           </Button>
         </Tooltip>
         <Popover placement="bottom end" offset={4} className="lua-popover effect-elevation-overlay motion-enter-pop motion-exit-pop">
