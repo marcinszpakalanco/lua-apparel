@@ -295,7 +295,9 @@
 @media (max-width: 767px) {
   .lua-details { grid-template-columns: 1fr; }
   /* 390: the name over the view switch; every view shares one height, the content width, so nothing below moves (Figma 7.0, 7.4, 7.5 at 390) */
-  .lua-review-heading { flex-direction: column; align-items: flex-start; }
+  .lua-review-heading { flex-direction: column; align-items: stretch; }
+  .lua-review-heading .lua-toggle-group { width: 100%; }
+  .lua-review-heading .lua-toggle { flex: 1; }
   .lua-views { --lua-view-size: calc(100vw - var(--gap-32)); height: var(--lua-view-size); justify-content: flex-start; align-items: center; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .lua-view { flex: 0 0 60%; height: 100%; scroll-snap-align: start; }
   .lua-view--layout { flex: 0 0 100%; height: 100%; }
