@@ -336,4 +336,6 @@
   .lua-add svg { width: var(--size-20); height: var(--size-20); }
   .lua-add-label { display: none; }
   .lua-review-counter { display: none; }
+  /* 768 (Figma 7.x at 768): the review column takes the width, 16 px from each edge */
+  .lua-review-content { max-width: none; }
 }
