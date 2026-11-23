@@ -23,8 +23,8 @@
 }
 
 /* ---------- Sign in (Figma 1.0 Default) ---------- */
-.lua-signin { min-height: 100vh; display: grid; grid-template-columns: 1fr; }
-.lua-signin-side { display: flex; flex-direction: column; min-height: 100vh; }
+.lua-signin { min-height: var(--lua-vh); display: grid; grid-template-columns: 1fr; }
+.lua-signin-side { display: flex; flex-direction: column; min-height: var(--lua-vh); }
 .lua-signin-header { height: var(--size-72); padding-inline: var(--gap-24); display: flex; align-items: center; color: var(--color-icon-primary); }
 .lua-signin-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--gap-32); width: 100%; max-width: calc(var(--size-480) - var(--gap-40) + var(--gap-48)); margin-inline: auto; padding: var(--gap-24); padding-block-end: calc(var(--size-72) + var(--gap-24)); } /* the block sits on the vertical centre of the screen: the bottom padding equals the header plus the top padding (SR-019) */
 .lua-signin-intro { display: flex; flex-direction: column; gap: var(--gap-12); }
@@ -37,7 +37,7 @@
 .lua-signin-covers { display: none; }
 /* Below 1024 (Figma 1.0 at 768 and 390): the logo, the collage over the content with a fade into the page, then the content at the bottom */
 @media (max-width: 1023px) {
-  .lua-signin { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: calc(var(--size-320) * 2); overflow: hidden; }
+  .lua-signin { display: flex; flex-direction: column; height: var(--lua-vh); height: var(--lua-vh); min-height: calc(var(--size-320) * 2); overflow: hidden; }
   .lua-signin-side { display: contents; }
   .lua-signin-header { order: 0; flex: none; }
   .lua-signin-covers { order: 1; display: block; position: relative; flex: 1; min-height: var(--gap-0); overflow: hidden; }
@@ -57,7 +57,7 @@
 }
 @media (min-width: 1024px) {
   .lua-signin { grid-template-columns: 1fr 1fr; }
-  .lua-signin-covers { display: block; margin: var(--gap-8); border-radius: var(--radius-container-xl); overflow: hidden; background: var(--lua-surface-collage); height: calc(100vh - var(--gap-16)); position: sticky; top: var(--gap-8); }
+  .lua-signin-covers { display: block; margin: var(--gap-8); border-radius: var(--radius-container-xl); overflow: hidden; background: var(--lua-surface-collage); height: calc(var(--lua-vh) - var(--gap-16)); position: sticky; top: var(--gap-8); }
 }
 /* The collage: five strips, rotated 8 degrees, on the panel colour. Each strip holds its tiles twice and loops by half its height
    (Loop/Marquee with Easing/Loop; the duration is set per column from its height and its speed in px per second, so every
@@ -79,8 +79,8 @@
 .lua-collage-title { color: var(--color-text-primary); }
 
 /* ---------- App shell (Figma 5.0): one background, a collapsed rail, no Pane ---------- */
-.lua-shell { display: flex; min-height: 100vh; }
-.lua-rail { position: sticky; top: var(--gap-0); align-self: flex-start; height: 100vh; width: var(--size-72); flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--gap-24); padding: var(--gap-16) var(--gap-12) var(--gap-12); }
+.lua-shell { display: flex; min-height: var(--lua-vh); }
+.lua-rail { position: sticky; top: var(--gap-0); align-self: flex-start; height: var(--lua-vh); width: var(--size-72); flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--gap-24); padding: var(--gap-16) var(--gap-12) var(--gap-12); }
 .lua-rail-logo { width: var(--size-48); height: var(--size-48); display: grid; place-items: center; padding: var(--gap-0); border: none; outline: none; border-radius: var(--radius-control-xl); background: transparent; color: var(--color-icon-primary); cursor: pointer; }
 .lua-rail-list { list-style: none; margin: var(--gap-0); padding: var(--gap-0); display: flex; flex-direction: column; gap: var(--gap-2); flex: 1; }
 .lua-rail-item, .lua-rail-account { width: var(--size-48); height: var(--size-48); display: grid; place-items: center; border: none; border-radius: var(--radius-control-xl); background: transparent; color: var(--color-icon-secondary); cursor: pointer; outline: none; }
@@ -123,7 +123,7 @@
 .lua-grid { display: flex; align-items: flex-start; gap: var(--gap-16); padding: var(--gap-4) var(--gap-16) var(--gap-64); }
 .lua-grid-column { flex: 1; min-width: var(--gap-0); display: flex; flex-direction: column; gap: var(--gap-16); }
 /* EmptyState (Figma 5.3 to 5.6): centred in the place of the grid, one viewport high with the shell */
-.lua-empty-state { flex: 1; min-height: calc(100vh - var(--size-160) - var(--size-64)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--gap-16); padding: var(--gap-16); text-align: center; }
+.lua-empty-state { flex: 1; min-height: calc(var(--lua-vh) - var(--size-160) - var(--size-64)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--gap-16); padding: var(--gap-16); text-align: center; }
 .lua-empty-icon { display: grid; place-items: center; color: var(--color-text-secondary); }
 .lua-empty-text { display: flex; flex-direction: column; gap: var(--gap-4); }
 .lua-empty-label { margin: var(--gap-0); color: var(--lua-content-primary); }
@@ -286,7 +286,7 @@
 .lua-description-item > dd { margin: var(--gap-0); color: var(--color-text-primary); }
 
 /* AI Copilot: a Pane in the page colour with Stroke/Subtle, never white */
-.lua-pane { position: sticky; top: var(--size-64); flex: none; width: calc(var(--size-320) + var(--size-80)); height: calc(100vh - var(--size-64) - var(--gap-16)); display: flex; flex-direction: column; gap: var(--gap-12); padding: var(--gap-12) var(--gap-16) var(--gap-16); border: var(--stroke-default) solid var(--color-stroke-subtle); border-radius: var(--radius-container-m); background: var(--color-surface-default); }
+.lua-pane { position: sticky; top: var(--size-64); flex: none; width: calc(var(--size-320) + var(--size-80)); height: calc(var(--lua-vh) - var(--size-64) - var(--gap-16)); display: flex; flex-direction: column; gap: var(--gap-12); padding: var(--gap-12) var(--gap-16) var(--gap-16); border: var(--stroke-default) solid var(--color-stroke-subtle); border-radius: var(--radius-container-m); background: var(--color-surface-default); }
 .lua-pane-header { display: flex; align-items: center; justify-content: space-between; min-height: var(--size-40); }
 .lua-pane-title { margin: var(--gap-0); color: var(--color-text-primary); }
 .lua-messages { flex: 1; min-height: var(--gap-0); display: flex; flex-direction: column; gap: var(--gap-8); overflow-y: auto; }
@@ -367,7 +367,7 @@
   :is(.lua-mobilebar-button, .lua-mobilebar-account)[data-hovered] { background: var(--color-fill-tertiary-hover); color: var(--color-icon-primary); }
   .lua-drawer-scrim { display: block; position: fixed; inset: var(--gap-0); z-index: 20; background: var(--color-surface-scrim); }
   .lua-rail { display: none; }
-  .lua-rail[data-open] { display: flex; position: fixed; inset: var(--gap-0) auto var(--gap-0) var(--gap-0); z-index: 21; width: min(var(--size-320), calc(100vw - var(--gap-48))); height: 100vh; align-items: stretch; background: var(--color-surface-default); }
+  .lua-rail[data-open] { display: flex; position: fixed; inset: var(--gap-0) auto var(--gap-0) var(--gap-0); z-index: 21; width: min(var(--size-320), calc(100vw - var(--gap-48))); height: var(--lua-vh); align-items: stretch; background: var(--color-surface-default); }
   .lua-rail-logo { align-self: flex-start; }
   .lua-rail-close { display: grid; place-items: center; position: absolute; top: var(--gap-16); right: var(--gap-12); width: var(--size-48); height: var(--size-48); border: none; outline: none; border-radius: var(--radius-control-xl); background: transparent; color: var(--color-icon-secondary); cursor: pointer; }
   .lua-rail-close svg { width: var(--size-20); height: var(--size-20); }
@@ -377,7 +377,8 @@
   .lua-topbar { display: contents; }
   .lua-search { display: none; }
   .lua-topbar[data-search-open] .lua-search { display: block; width: auto; margin: var(--gap-0) var(--gap-16) var(--gap-8); }
-  .lua-topbar-trailing { position: fixed; right: var(--gap-16); bottom: var(--gap-16); z-index: 5; }
+  .lua-topbar-trailing { position: fixed; right: var(--gap-16); bottom: calc(var(--gap-16) + var(--demo-bar-h)); z-index: 5; }
+  .lua-rail[data-open] { bottom: var(--demo-bar-h); }
   .lua-add { width: var(--size-48); height: var(--size-48); padding: var(--gap-0); border-radius: var(--radius-control-full); justify-content: center; }
   .lua-add svg { width: var(--size-20); height: var(--size-20); }
   .lua-add-label { display: none; }
@@ -394,3 +395,21 @@
 .lua-skeleton--row { width: 100%; height: var(--size-24); }
 .lua-details-group--loading { gap: var(--gap-12); }
 .lua-vote-placeholder { width: var(--size-64); height: var(--size-64); border-radius: var(--radius-control-full); background: var(--lua-fill-control); }
+
+/* Demo bar (prototype tool, not product UI; spec demo-bar.md). Serenity tokens only.
+   This prototype scrolls the window (the grid entrance and the scroll restore depend on it), so the bar is fixed to the bottom edge
+   and the app gets the viewport minus the bar through --lua-vh: nothing of the app sits under the bar. */
+:root { --demo-bar-h: var(--size-0); --lua-vh: 100vh; }
+html[data-demo-bar] { --demo-bar-h: calc(var(--component-height-control-l) + var(--gap-16)); --lua-vh: calc(100vh - var(--demo-bar-h)); }
+@supports (height: 100dvh) { :root { --lua-vh: 100dvh; } html[data-demo-bar] { --lua-vh: calc(100dvh - var(--demo-bar-h)); } }
+.srn-demo-root { background: var(--color-surface-sunken); }
+.srn-demo-stage { padding-block-end: var(--demo-bar-h); }
+.srn-demo-bar { position: fixed; inset: auto 0 0 0; z-index: 40; height: var(--demo-bar-h); display: flex; align-items: center; justify-content: space-between; gap: var(--gap-16); padding: var(--gap-8) var(--gap-16); overflow-x: auto; scrollbar-width: none; background: var(--color-surface-default); box-shadow: inset 0 var(--stroke-default) 0 var(--color-stroke-subtle); }
+.srn-demo-bar::-webkit-scrollbar { display: none; }
+.srn-tag-group { flex: none; display: flex; align-items: center; gap: var(--gap-8); margin-inline-start: auto; }
+.srn-tag { flex: none; display: inline-flex; align-items: center; height: var(--component-height-control-l); padding: var(--gap-0) var(--gap-8); border: none; border-radius: var(--radius-control-full); background: transparent; box-shadow: inset 0 0 0 var(--stroke-default) var(--color-stroke-subtle); color: var(--color-text-ontertiary-default); white-space: nowrap; cursor: pointer; font-family: var(--type-family-body); }
+.srn-tag:hover { background: var(--color-fill-tertiary-hover); }
+.srn-tag:active { background: var(--color-fill-tertiary-pressed); }
+.srn-tag[data-selected] { background: var(--color-fill-inverse-default); box-shadow: none; color: var(--color-text-oninverse-default); }
+.srn-tag[data-selected]:hover { background: var(--color-fill-inverse-hover); }
+.srn-tag:focus-visible { outline: none; box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default), 0 0 0 calc(var(--stroke-strong) * 2) var(--color-stroke-focus-neutral); }
