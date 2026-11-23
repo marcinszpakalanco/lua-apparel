@@ -1,10 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Button as AriaButton, Dialog, DropZone, FileTrigger, Heading, Input, Label, Link, Modal, ModalOverlay, Text, TextField, ToggleButton, ToggleButtonGroup,
+  Button as AriaButton, Dialog, DropZone, FileTrigger, Heading, Input, Label, Link, Menu, MenuItem, MenuTrigger, Modal, ModalOverlay, Popover, Text, TextField, ToggleButton, ToggleButtonGroup,
 } from 'react-aria-components';
 import { Tooltip } from '../serenity/Tooltip.jsx';
 import { Button } from '../serenity/Button.jsx';
-import { IconSort, IconChevronDown, IconArrowLeft, IconClose, IconUpload, IconInbox, IconAlertTriangle } from './icons.jsx';
+import { IconSort, IconChevronDown, IconArrowLeft, IconCheck, IconClose, IconUpload, IconInbox, IconAlertTriangle } from './icons.jsx';
+import { useScrollReveal } from './useScrollReveal.js';
 import { SAMPLES, image } from './data.js';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
@@ -37,15 +38,27 @@ const AVA = { id: 'ava', name: 'Ava', gender: 'women', rows: [['Height', '168 cm
 const line = (model) => model.rows.filter(([term]) => term !== 'Hips').map(([term, value], i) => (i < 2 ? value : `${term} ${value}`)).join(' · ');
 const SAMPLE_PHOTOS = [{ id: 'outfit-1', name: 'outfit-1.jpg', src: added('outfit-1.jpg') }, { id: 'winter-walk', name: 'winter-walk.jpg', src: added('winter-walk.jpg') }];
 
-function Sort({ hint }) {
+// The sort button and its menu, as on the concept grid (Figma 5.7).
+const SORTS = [['newest', 'Newest'], ['top', 'Top rated'], ['oldest', 'Oldest']];
+const order = (list, sort, top) => (sort === 'oldest' ? [...list].reverse() : sort === 'top' ? [...list].sort(top) : list);
+function Sort({ label, value, onChange }) {
   return (
-    <Tooltip label={hint}>
-      <AriaButton className={({ isFocusVisible }) => cx('lua-sort text-label-small motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
+    <MenuTrigger>
+      <AriaButton aria-label={`${label}: ${SORTS.find(([id]) => id === value)[1]}`} className={({ isFocusVisible }) => cx('lua-sort text-label-small motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
         <IconSort />
-        Newest
+        {SORTS.find(([id]) => id === value)[1]}
         <IconChevronDown />
       </AriaButton>
-    </Tooltip>
+      <Popover placement="bottom end" offset={4} className="lua-popover lua-sort-popover effect-elevation-overlay">
+        <Menu aria-label={label} className="lua-menu" selectionMode="single" disallowEmptySelection selectedKeys={[value]} onSelectionChange={(keys) => onChange([...keys][0] ?? 'newest')}>
+          {SORTS.map(([id, text]) => (
+            <MenuItem key={id} id={id} textValue={text} className="lua-menu-item lua-menu-item--check">
+              {({ isSelected }) => (<><span className="text-label-medium lua-menu-label">{text}</span>{isSelected && <IconCheck />}</>)}
+            </MenuItem>
+          ))}
+        </Menu>
+      </Popover>
+    </MenuTrigger>
   );
 }
 
@@ -65,8 +78,10 @@ function EmptyState({ icon, label, description, action, onAction, size = 'm' }) 
 
 // The concepts of a profile or of a model: the cards of the grid, in plain CSS columns (they open nothing in the prototype).
 function Outfits({ concepts }) {
+  const ref = useRef(null);
+  useScrollReveal(ref, '.lua-card', [concepts]);
   return (
-    <section className="lua-detail-grid" aria-label="Outfits">
+    <section className="lua-detail-grid" aria-label="Outfits" ref={ref}>
       {concepts.map((concept) => (
         <Link key={concept.id} className={({ isFocusVisible }) => cx('lua-card lua-detail-card', isFocusVisible && 'is-focus-visible')}>
           <span className="lua-card-cover" style={{ aspectRatio: `${concept.width} / ${concept.height}` }}><img src={image(concept.id)} alt="" loading="lazy" decoding="async" /></span>
@@ -90,7 +105,8 @@ function Back({ label, onPress }) {
 // Figma 8.1 Profile: the person's photo, handle and meta, then their outfits.
 function ProfilePage({ profile, onBack }) {
   const [gender, setGender] = useState('all');
-  const concepts = SAMPLES.filter((c) => gender === 'all' || c.gender === gender || c.gender === 'unisex');
+  const [sort, setSort] = useState('newest');
+  const concepts = useMemo(() => order(SAMPLES.filter((c) => gender === 'all' || c.gender === gender || c.gender === 'unisex'), sort, (a, b) => a.name.localeCompare(b.name)), [gender, sort]);
   return (
     <div className="lua-detail motion-enter-fade">
       <Back label="Back to profiles" onPress={onBack} />
@@ -107,7 +123,7 @@ function ProfilePage({ profile, onBack }) {
             <ToggleButton key={id} id={id} className={({ isFocusVisible, isSelected }) => cx('lua-toggle text-label-small motion-feedback-hover', isSelected && 'effect-elevation-raised', isFocusVisible && 'effect-focus-neutral')}>{label}</ToggleButton>
           ))}
         </ToggleButtonGroup>
-        <div className="lua-toolbar-trailing"><Sort hint="Change the order of outfits" /></div>
+        <div className="lua-toolbar-trailing"><Sort label="Order of outfits" value={sort} onChange={setSort} /></div>
       </div>
       <Outfits concepts={concepts} />
     </div>
@@ -116,7 +132,8 @@ function ProfilePage({ profile, onBack }) {
 
 // Figma 8.3 Model: the render, the measurements AI estimated, the reference photos, then the outfits on this model.
 function ModelPage({ model, onBack }) {
-  const concepts = SAMPLES.filter((c) => c.gender === model.gender || c.gender === 'unisex').slice(0, 18);
+  const [sort, setSort] = useState('newest');
+  const concepts = useMemo(() => order(SAMPLES.filter((c) => c.gender === model.gender || c.gender === 'unisex').slice(0, 18), sort, (a, b) => a.name.localeCompare(b.name)), [model.gender, sort]);
   return (
     <div className="lua-detail motion-enter-fade">
       <Back label="Back to models" onPress={onBack} />
@@ -150,7 +167,7 @@ function ModelPage({ model, onBack }) {
         <h2 className="text-subtitle-small lua-details-title">Outfits on {model.name}</h2>
         <div className="lua-toolbar-trailing">
           <span className="text-body-medium lua-count">{concepts.length} outfits</span>
-          <Sort hint="Change the order of outfits" />
+          <Sort label="Order of outfits" value={sort} onChange={setSort} />
         </div>
       </div>
       <Outfits concepts={concepts} />
@@ -230,6 +247,9 @@ export function Profiles({ tab, onTabChange, newModelRequest = 0, onToast, onAdd
   // The prototype loads nothing: the list opens through its loading state (Figma 8.10) for a moment.
   useEffect(() => { if (state === 'profiles-loading' || !isLoading) return undefined; const timer = window.setTimeout(() => setLoading(false), 700); return () => window.clearTimeout(timer); }, [state, isLoading]);
   useEffect(() => { if (newModelRequest > 0) setNewOpen(true); }, [newModelRequest]);
+  const [sort, setSort] = useState('newest');
+  const listRef = useRef(null);
+  useScrollReveal(listRef, '.lua-card', [tab, isLoading, held, models, sort, detail]);
 
   // Figma 8.6 Creating model, then 8.7 Model created. Nothing is generated: after a few seconds the placeholder becomes a sample model.
   const finish = (id, name) => {
@@ -254,7 +274,8 @@ export function Profiles({ tab, onTabChange, newModelRequest = 0, onToast, onAdd
   if (detail && detail.profile) return <ProfilePage profile={detail.profile} onBack={() => open(null)} />;
   if (detail && detail.model) return <ModelPage model={detail.model} onBack={() => open(null)} />;
 
-  const profiles = held === 'profiles-empty' || held === 'profiles-error' ? [] : PROFILES;
+  const profiles = held === 'profiles-empty' || held === 'profiles-error' ? [] : order(PROFILES, sort, (a, b) => b.outfits - a.outfits);
+  const shownModels = order(models, sort, () => 0);
   return (
     <>
       <div className="lua-toolbar">
@@ -266,14 +287,15 @@ export function Profiles({ tab, onTabChange, newModelRequest = 0, onToast, onAdd
             </ToggleButton>
           ))}
         </ToggleButtonGroup>
-        <div className="lua-toolbar-trailing"><Sort hint={tab === 'profiles' ? 'Change the order of profiles' : 'Change the order of models'} /></div>
+        <div className="lua-toolbar-trailing"><Sort label={tab === 'profiles' ? 'Order of profiles' : 'Order of models'} value={sort} onChange={setSort} /></div>
       </div>
+      <div ref={listRef}>
 
       {tab === 'profiles' ? (
         held === 'profiles-error' ? <section className="lua-grid"><EmptyState icon={<IconAlertTriangle size={24} />} label="We couldn't load profiles" description="Check your connection and try again." action="Try again" onAction={() => { setHeld(null); setLoading(true); }} /></section>
           : held === 'profiles-empty' ? <section className="lua-grid"><EmptyState size="l" icon={<IconInbox size={24} />} label="No profiles yet" description="Paste Instagram profile links to import every outfit." action="Add profiles" onAction={onAddProfiles} /></section>
             : (
-              <section className="lua-profiles motion-enter-fade" aria-label="Profiles" aria-busy={isLoading} key="profiles">
+              <section className="lua-profiles" aria-label="Profiles" aria-busy={isLoading} key="profiles">
                 {isLoading ? Array.from({ length: 8 }, (_, i) => (
                   <div className="lua-profile motion-loop-shimmer" aria-hidden="true" key={i}>
                     <div className="lua-profile-collage">{[0, 1, 2, 3].map((k) => <span className="lua-profile-cell" data-motion-part="skeleton" key={k} />)}</div>
@@ -281,8 +303,8 @@ export function Profiles({ tab, onTabChange, newModelRequest = 0, onToast, onAdd
                   </div>
                 )) : profiles.map((profile) => (
                   <Link className={({ isFocusVisible }) => cx('lua-profile lua-card', isFocusVisible && 'is-focus-visible')} key={profile.handle} onPress={() => open({ profile })}>
-                    <span className="lua-profile-collage lua-card-cover">
-                      {profile.images.map((id, k) => <img key={k} src={image(id)} alt="" loading="lazy" decoding="async" />)}
+                    <span className="lua-card-cover lua-profile-cover">
+                      <span className="lua-profile-collage">{profile.images.map((id, k) => <img key={k} src={image(id)} alt="" loading="lazy" decoding="async" />)}</span>
                     </span>
                     <span className="lua-profile-identity">
                       <img className="lua-profile-avatar" src={person(profile.avatar)} alt="" loading="lazy" decoding="async" />
@@ -298,8 +320,8 @@ export function Profiles({ tab, onTabChange, newModelRequest = 0, onToast, onAdd
       ) : models.length === 0 ? (
         <section className="lua-grid"><EmptyState size="l" icon={<IconInbox size={24} />} label="No models yet" description="Create a model from reference photos to see outfits on a real body." action="New model" onAction={() => setNewOpen(true)} /></section>
       ) : (
-        <section className="lua-models motion-enter-fade" aria-label="Models" key="models">
-          {models.map((model) => (model.isCreating ? (
+        <section className="lua-models" aria-label="Models" key="models">
+          {shownModels.map((model) => (model.isCreating ? (
             <div className="lua-model motion-enter-item" key={model.id} role="status" aria-label={model.hasFailed ? `${model.name} was not created` : `Creating ${model.name}`}>
               <span className={cx('lua-model-render lua-model-render--placeholder', !model.hasFailed && 'motion-loop-shimmer')} data-motion-part="skeleton" />
               <div className="lua-model-text">
@@ -320,6 +342,7 @@ export function Profiles({ tab, onTabChange, newModelRequest = 0, onToast, onAdd
           )))}
         </section>
       )}
+      </div>
       <NewModel isOpen={isNewOpen} onClose={() => setNewOpen(false)} onCreate={create} demo={state === 'models-new'} />
     </>
   );

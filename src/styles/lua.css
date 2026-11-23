@@ -505,3 +505,13 @@ html[data-demo-bar] { --demo-bar-h: calc(var(--component-height-control-l) + var
 .lua-view-scrim { z-index: 1; }
 .lua-menu-text { display: flex; flex-direction: column; min-width: var(--gap-0); }
 @media (max-width: 767px) { .lua-model-switch-prefix { display: none; } }
+/* Micro-interactions on the new cards: the whole collage zooms inside its frame, as a concept image does */
+.lua-profile-cover { display: block; aspect-ratio: 1; }
+.lua-profile-cover > .lua-profile-collage { width: 100%; height: 100%; border-radius: 0; transition: transform 450ms var(--motion-easing-enter); }
+.lua-profile-collage > img { transition: none; transform: none !important; }
+@media (hover: hover) { .lua-card:hover .lua-profile-collage { transform: scale(1.045); } .lua-card:hover .lua-model-name { color: var(--color-text-primary); } }
+.lua-card.is-focus-visible .lua-profile-collage { transform: scale(1.045); }
+.lua-card[data-pressed] .lua-profile-collage { transform: scale(1.02); }
+.lua-model-cover > .lua-model-render { border-radius: 0; }
+.lua-view-scrim { animation: motion-enter-fade var(--motion-duration-enter-s) var(--motion-easing-enter) both; }
+@media (prefers-reduced-motion: reduce) { .lua-profile-cover > .lua-profile-collage { transition: none; } .lua-card:hover .lua-profile-collage, .lua-card.is-focus-visible .lua-profile-collage, .lua-card[data-pressed] .lua-profile-collage { transform: none; } .lua-view-scrim { animation: none; } }
