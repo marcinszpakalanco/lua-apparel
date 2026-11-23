@@ -24,6 +24,8 @@ const SCREENS = {
   mine: ({ go }) => <ConceptGrid section="mine" onSignOut={() => go('sign-in')} />,
   'mine-empty': ({ go }) => <ConceptGrid section="mine" state="mine-empty" onSignOut={() => go('sign-in')} />,
   'access-denied': ({ go }) => <SignIn isDenied onContinue={() => go('grid')} />,
+  // Figma 6.7 to 6.9 Settings.
+  ...Object.fromEntries([['settings', 'account'], ['settings-notifications', 'notifications'], ['settings-personalization', 'personalization']].map(([id, part]) => [id, ({ go }) => <ConceptGrid settings={part} onSignOut={() => go('sign-in')} />])),
   'review-loading': ({ go }) => <ConceptGrid initialReview reviewLoading onSignOut={() => go('sign-in')} />, // Figma 4.17 Loading, held
 };
 

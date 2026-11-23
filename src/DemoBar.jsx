@@ -9,7 +9,7 @@ const cx = (...a) => a.filter(Boolean).join(' ');
 const STATES = [
   ['sign-in', 'Sign in'], ['grid-loading', 'Loading'], ['grid-empty', 'Empty'], ['grid-no-results', 'No results'], ['grid-no-matches', 'No matches'],
   ['grid-error', "Couldn't load"], ['add-link', 'Add a link'], ['add-images', 'Add images'], ['add-profiles', 'Add profiles'],
-  ['add-no-images', 'Link without images'], ['add-wrong-file', 'Wrong file'], ['grid-generation-failed', 'Generation failed'], ['review', 'Review'], ['review-loading', 'Review loading'], ['profiles', 'Profiles'], ['profile', 'Profile'], ['models', 'Models'], ['model', 'Model'], ['models-new', 'New model'], ['model-failed', 'Model failed'], ['profiles-empty', 'No profiles'], ['notifications', 'Notifications'], ['notifications-empty', 'No notifications'], ['mine', 'Mine'], ['access-denied', 'Access denied'],
+  ['add-no-images', 'Link without images'], ['add-wrong-file', 'Wrong file'], ['grid-generation-failed', 'Generation failed'], ['review', 'Review'], ['review-loading', 'Review loading'], ['profiles', 'Profiles'], ['profile', 'Profile'], ['models', 'Models'], ['model', 'Model'], ['models-new', 'New model'], ['model-failed', 'Model failed'], ['profiles-empty', 'No profiles'], ['notifications', 'Notifications'], ['notifications-empty', 'No notifications'], ['mine', 'Mine'], ['settings', 'Settings'], ['settings-notifications', 'Notification settings'], ['settings-personalization', 'Personalization'], ['access-denied', 'Access denied'],
 ];
 const DEFAULT_SCREEN = 'grid';
 

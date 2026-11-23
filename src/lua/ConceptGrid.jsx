@@ -7,6 +7,7 @@ import { Toast } from './Toast.jsx';
 import { Review } from './Review.jsx';
 import { Profiles } from './Profiles.jsx';
 import { AccountMenu, Notifications } from './Shell.jsx';
+import { Settings } from './Settings.jsx';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { IconHome, IconFollowing, IconUser, IconNotifications, IconSort, IconChevronDown, IconMenu, IconSearch, IconClose, IconInbox, IconFilter, IconAlertTriangle, IconCheck, IconPlus, LogoSymbol } from './icons.jsx';
 import { CONCEPTS, SAMPLES, image } from './data.js';
@@ -100,9 +101,10 @@ function EmptyState({ icon, label, description, action, onAction, size = 'm' }) 
 
 // state holds one of the grid states of Figma 2.3 to 2.6: 'empty', 'no-results', 'no-matches', 'error'. reviewLoading holds 4.17 Loading.
 // section: 'home' (the concept grid) or 'profiles' (Figma 5.0 Profiles and 5.2 Models); profilesTab picks the tab the Profiles page opens on.
-export function ConceptGrid({ isLoading: holdLoading = false, initialReview = false, state = null, reviewLoading = false, section: initialSection = 'home', profilesTab: initialProfilesTab = 'profiles', profilesState = null, shellState = null, onSignOut }) {
+export function ConceptGrid({ isLoading: holdLoading = false, initialReview = false, state = null, reviewLoading = false, section: initialSection = 'home', profilesTab: initialProfilesTab = 'profiles', profilesState = null, shellState = null, settings: initialSettings = null, onSignOut }) {
   const [mineTab, setMineTab] = useState('added');
   const [section, setSection] = useState(initialSection);
+  const [settings, setSettings] = useState(initialSettings); // Figma 6.7 to 6.10: the settings section open, or null
   const [profilesTab, setProfilesTab] = useState(initialProfilesTab);
   const [newModelRequest, setNewModelRequest] = useState(0);
   const [held, setHeld] = useState(state);
@@ -257,6 +259,8 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   // New data, a new filter or another column count: the cards enter again. Skeletons do not animate in.
   useScrollReveal(gridRef, '.lua-card:not(.lua-card--loading)', [isLoading, items, columns, section]);
 
+  if (settings) return <Settings section={settings} onBack={() => { setSettings(null); window.scrollTo(0, 0); }} onSignOut={onSignOut} />;
+
   return (
     <div className="lua-shell motion-navigate-fade">
       <header className="lua-mobilebar">
@@ -268,7 +272,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
           <IconNotifications />
           {hasNotification && <span className="lua-rail-badge motion-enter-pop" />}
         </AriaButton>
-        <AccountMenu className="lua-mobilebar-account" placement="bottom end" onSignOut={onSignOut} onToast={setToast} />
+        <AccountMenu className="lua-mobilebar-account" placement="bottom end" onSignOut={onSignOut} onSettings={() => { setNavOpen(false); setSettings('account'); window.scrollTo(0, 0); }} />
       </header>
       {isNavOpen && <div className="lua-drawer-scrim motion-enter-scrim" onClick={() => setNavOpen(false)} />}
       <nav className={cx('lua-rail', isNavOpen && 'motion-enter-sheet')} aria-label="Main" data-open={isNavOpen || undefined} data-motion-edge="start" data-motion-size="l">
@@ -294,7 +298,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
             </li>
           ))}
         </ul>
-        <AccountMenu className="lua-rail-account" placement="end bottom" onSignOut={onSignOut} onToast={setToast} />
+        <AccountMenu className="lua-rail-account" placement="end bottom" onSignOut={onSignOut} onSettings={() => { setNavOpen(false); setSettings('account'); window.scrollTo(0, 0); }} />
       </nav>
 
       {isReviewing && (

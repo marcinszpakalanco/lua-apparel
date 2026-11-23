@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Button as AriaButton, Menu, MenuItem, MenuTrigger, Popover, Separator, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { Button } from '../serenity/Button.jsx';
 import { IconUser, IconInbox, IconAlertTriangle } from './icons.jsx';
+import { ACCOUNT } from './Settings.jsx';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
 // Figma 6.2 Account menu: the person from the Google account, Settings and Sign out.
-export function AccountMenu({ className, placement = 'end bottom', onSignOut, onToast }) {
+export function AccountMenu({ className, placement = 'end bottom', onSignOut, onSettings }) {
   return (
     <MenuTrigger>
       <AriaButton aria-label="Account" className={({ isFocusVisible }) => cx(className, 'motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}>
@@ -14,10 +15,10 @@ export function AccountMenu({ className, placement = 'end bottom', onSignOut, on
       </AriaButton>
       <Popover placement={placement} offset={8} className="lua-popover lua-sort-popover lua-account-popover effect-elevation-overlay">
         <div className="lua-account-identity">
-          <span className="text-label-medium lua-menu-label">Marcin Szpak</span>
-          <span className="text-body-small lua-menu-description">marcin@lua.com</span>
+          <span className="text-label-medium lua-menu-label">{ACCOUNT.name}</span>
+          <span className="text-body-small lua-menu-description">{ACCOUNT.email}</span>
         </div>
-        <Menu aria-label="Account" className="lua-menu" onAction={(key) => { if (key === 'sign-out') onSignOut(); if (key === 'settings') onToast({ id: `settings-${Date.now()}`, tone: 'neutral', label: 'Settings are not in the prototype yet', timeout: 5000 }); }}>
+        <Menu aria-label="Account" className="lua-menu" onAction={(key) => { if (key === 'sign-out') onSignOut(); if (key === 'settings') onSettings(); }}>
           <MenuItem id="settings" className="lua-menu-item"><span className="text-label-medium lua-menu-label">Settings</span></MenuItem>
           <MenuItem id="sign-out" className="lua-menu-item"><span className="text-label-medium lua-menu-label">Sign out</span></MenuItem>
         </Menu>
