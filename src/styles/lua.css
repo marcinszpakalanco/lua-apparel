@@ -461,7 +461,7 @@ html[data-demo-bar] { --demo-bar-h: calc(var(--component-height-control-l) + var
 .lua-detail-back { padding: var(--gap-4) var(--gap-4) var(--gap-0); }
 .lua-detail-header { display: flex; align-items: center; gap: var(--gap-16); padding: var(--gap-4) var(--gap-16) var(--gap-8); }
 .lua-detail-avatar { width: var(--size-80); height: var(--size-80); flex: none; border-radius: var(--radius-control-full); object-fit: cover; background: var(--lua-fill-control); }
-.lua-detail-avatar--render { object-position: 50% 3%; }
+.lua-detail-avatar--render { display: block; background-size: 320% auto; background-position: 50% 5%; background-repeat: no-repeat; } /* the head of the render */
 .lua-detail-text { min-width: var(--gap-0); display: flex; flex-direction: column; gap: var(--gap-4); }
 .lua-detail-title { margin: var(--gap-0); color: var(--color-text-primary); overflow-wrap: anywhere; }
 .lua-detail-meta { margin: var(--gap-0); color: var(--color-text-secondary); overflow-wrap: anywhere; }

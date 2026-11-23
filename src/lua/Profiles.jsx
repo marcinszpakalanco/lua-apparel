@@ -108,8 +108,10 @@ function ProfilePage({ profile, onBack }) {
   const [sort, setSort] = useState('newest');
   const concepts = useMemo(() => order(SAMPLES.filter((c) => gender === 'all' || c.gender === gender || c.gender === 'unisex'), sort, (a, b) => a.name.localeCompare(b.name)), [gender, sort]);
   return (
+    <>
+    {/* outside the animated block, so it can sit over the top bar on desktop */}
+    <Back label="Back to profiles" onPress={onBack} />
     <div className="lua-detail motion-enter-fade">
-      <Back label="Back to profiles" onPress={onBack} />
       <header className="lua-detail-header">
         <img className="lua-detail-avatar" src={person(profile.avatar)} alt="" />
         <div className="lua-detail-text">
@@ -127,6 +129,7 @@ function ProfilePage({ profile, onBack }) {
       </div>
       <Outfits concepts={concepts} />
     </div>
+    </>
   );
 }
 
@@ -135,10 +138,11 @@ function ModelPage({ model, onBack }) {
   const [sort, setSort] = useState('newest');
   const concepts = useMemo(() => order(SAMPLES.filter((c) => c.gender === model.gender || c.gender === 'unisex').slice(0, 18), sort, (a, b) => a.name.localeCompare(b.name)), [model.gender, sort]);
   return (
+    <>
+    <Back label="Back to models" onPress={onBack} />
     <div className="lua-detail motion-enter-fade">
-      <Back label="Back to models" onPress={onBack} />
       <header className="lua-detail-header">
-        <img className="lua-detail-avatar lua-detail-avatar--render" src={person(`model-${model.id}`)} alt="" />
+        <span className="lua-detail-avatar lua-detail-avatar--render" style={{ backgroundImage: `url(${person(`model-${model.id}`)})` }} />
         <div className="lua-detail-text">
           <h1 className="text-subtitle-large lua-detail-title">{model.name}</h1>
           <p className="text-body-medium lua-detail-meta">Model · Created Nov 20, 2026 · 2 reference photos</p>
@@ -172,6 +176,7 @@ function ModelPage({ model, onBack }) {
       </div>
       <Outfits concepts={concepts} />
     </div>
+    </>
   );
 }
 
