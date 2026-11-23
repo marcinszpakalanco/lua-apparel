@@ -35,7 +35,26 @@
 .lua-signin-legal { margin: var(--gap-0); color: var(--color-text-tertiary); text-align: center; }
 .lua-signin-legal-link { color: var(--color-text-primary); text-decoration: underline; }
 .lua-signin-covers { display: none; }
-@media (max-width: 767px) { .lua-signin-title { font-size: var(--type-size-32); line-height: var(--type-line-height-40); } }
+/* Below 1024 (Figma 1.0 at 768 and 390): the logo, the collage over the content with a fade into the page, then the content at the bottom */
+@media (max-width: 1023px) {
+  .lua-signin { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: calc(var(--size-320) * 2); overflow: hidden; }
+  .lua-signin-side { display: contents; }
+  .lua-signin-header { order: 0; flex: none; }
+  .lua-signin-covers { order: 1; display: block; position: relative; flex: 1; min-height: var(--gap-0); overflow: hidden; }
+  .lua-signin-covers::after { content: ""; position: absolute; inset: auto 0 0 0; height: calc(var(--size-128) + var(--size-12)); background: linear-gradient(to bottom, transparent, var(--lua-surface-page)); pointer-events: none; }
+  .lua-signin-content { order: 2; flex: none; justify-content: flex-start; max-width: var(--size-480); padding: var(--gap-0) var(--gap-0) var(--gap-48); }
+  .lua-signin-title { font-size: var(--type-size-28); line-height: var(--type-line-height-36); }
+  .lua-signin-legal { font-size: var(--type-size-14); line-height: var(--type-line-height-20); }
+  .lua-collage { --lua-collage-scale: 1; height: calc(190% / var(--lua-collage-scale)); transform: translate(-50%, -50%) rotate(8deg) scale(var(--lua-collage-scale)); }
+  .lua-collage-column { width: calc(var(--size-160) + var(--size-40)); }
+}
+@media (max-width: 767px) {
+  .lua-signin-header { padding-inline: var(--gap-16); }
+  .lua-signin-covers::before { content: ""; position: absolute; inset: 0 0 auto 0; height: var(--size-64); background: linear-gradient(to top, transparent, var(--lua-surface-page)); pointer-events: none; z-index: 1; }
+  .lua-signin-content { max-width: none; padding: var(--gap-0) var(--gap-24) var(--gap-16); }
+  .lua-signin-title { font-size: var(--type-size-32); line-height: var(--type-line-height-40); }
+  .lua-collage { --lua-collage-scale: 0.43; }
+}
 @media (min-width: 1024px) {
   .lua-signin { grid-template-columns: 1fr 1fr; }
   .lua-signin-covers { display: block; margin: var(--gap-8); border-radius: var(--radius-container-xl); overflow: hidden; background: var(--lua-surface-collage); height: calc(100vh - var(--gap-16)); position: sticky; top: var(--gap-8); }
