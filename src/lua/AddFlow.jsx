@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Button as AriaButton, Dialog, DropZone, FileTrigger, Heading, Input, Label, Menu, MenuItem, MenuTrigger, Modal, ModalOverlay,
   Popover, Text, TextArea, TextField,
@@ -127,8 +127,10 @@ function ImportProfilesDialog({ isOpen, onClose, onSubmit }) {
 
 // The "Add" button of the top bar and everything it opens (Figma 6.0 to 6.8).
 // onAddReference and onImportProfiles hand the result to the grid, which shows the placeholder tile and the toasts.
-export function AddFlow({ onAddReference, onImportProfiles }) {
+export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0 }) {
   const [dialog, setDialog] = useState(null);
+  // The empty grid's "Add reference" opens the same dialog (Figma 5.3 Empty).
+  useEffect(() => { if (referenceRequest > 0) setDialog('reference'); }, [referenceRequest]);
 
   return (
     <>

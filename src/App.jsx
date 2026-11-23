@@ -8,6 +8,11 @@ const SCREENS = {
   grid: ({ go }) => <ConceptGrid onSignOut={() => go('sign-in')} />, // Figma 5.0 Default (opens through 5.1 Loading)
   review: ({ go }) => <ConceptGrid initialReview onSignOut={() => go('sign-in')} />, // Figma 7.0 Default: review mode of the first concept
   'grid-loading': ({ go }) => <ConceptGrid isLoading onSignOut={() => go('sign-in')} />, // Figma 5.1 Loading, held
+  'grid-empty': ({ go }) => <ConceptGrid state="empty" onSignOut={() => go('sign-in')} />, // Figma 5.3 Empty
+  'grid-no-results': ({ go }) => <ConceptGrid state="no-results" onSignOut={() => go('sign-in')} />, // Figma 5.4 No results
+  'grid-no-matches': ({ go }) => <ConceptGrid state="no-matches" onSignOut={() => go('sign-in')} />, // Figma 5.5 No matches
+  'grid-error': ({ go }) => <ConceptGrid state="error" onSignOut={() => go('sign-in')} />, // Figma 5.6 Couldn't load
+  'review-loading': ({ go }) => <ConceptGrid initialReview reviewLoading onSignOut={() => go('sign-in')} />, // Figma 7.19 Loading, held
 };
 
 export function App({ initial }) {

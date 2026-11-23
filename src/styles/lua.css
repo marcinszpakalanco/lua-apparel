@@ -103,7 +103,12 @@
 /* ---------- Concept grid: masonry columns of ConceptCard ---------- */
 .lua-grid { display: flex; align-items: flex-start; gap: var(--gap-16); padding: var(--gap-4) var(--gap-16) var(--gap-64); }
 .lua-grid-column { flex: 1; min-width: var(--gap-0); display: flex; flex-direction: column; gap: var(--gap-16); }
-.lua-empty { margin: var(--gap-48) auto; color: var(--color-text-secondary); }
+/* EmptyState (Figma 5.3 to 5.6): centred in the place of the grid, one viewport high with the shell */
+.lua-empty-state { flex: 1; min-height: calc(100vh - var(--size-160) - var(--size-64)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--gap-16); padding: var(--gap-16); text-align: center; }
+.lua-empty-icon { display: grid; place-items: center; color: var(--color-text-secondary); }
+.lua-empty-text { display: flex; flex-direction: column; gap: var(--gap-4); }
+.lua-empty-label { margin: var(--gap-0); color: var(--lua-content-primary); }
+.lua-empty-description { margin: var(--gap-0); color: var(--color-text-secondary); }
 
 .lua-card { display: flex; flex-direction: column; gap: var(--gap-8); color: inherit; text-decoration: none; outline: none; cursor: pointer; }
 .lua-card-cover { display: block; width: 100%; border-radius: var(--radius-container-xl); overflow: hidden; background: var(--lua-fill-control); }
@@ -339,3 +344,12 @@
   /* 768 (Figma 7.x at 768): the review column takes the width, 16 px from each edge */
   .lua-review-content { max-width: none; }
 }
+
+/* Review: 7.19 Loading */
+.lua-review-name--loading { gap: var(--gap-8); }
+.lua-skeleton--title { width: var(--size-160); height: var(--size-36); }
+.lua-skeleton--meta { width: var(--size-128); height: var(--size-16); }
+.lua-skeleton--heading { width: var(--size-96); height: var(--size-20); }
+.lua-skeleton--row { width: 100%; height: var(--size-24); }
+.lua-details-group--loading { gap: var(--gap-12); }
+.lua-vote-placeholder { width: var(--size-64); height: var(--size-64); border-radius: var(--radius-control-full); background: var(--lua-fill-control); }

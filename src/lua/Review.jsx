@@ -215,7 +215,33 @@ function Copilot({ onClose }) {
 }
 
 // Review mode (Figma 7.0 to 7.11): one concept at a time, in one column of at most 720 px.
-export function Review({ concept, position, total, direction, vote, onVote, onBack, onPrevious, onNext }) {
+const Skeleton = ({ className }) => <span className={cx('motion-loop-shimmer lua-skeleton', className)} data-motion-part="skeleton" />;
+
+// 7.19 Loading: Skeleton in place of the name and the tables, placeholders in Fill/Control in place of the views and the votes.
+function ReviewLoading() {
+  return (
+    <div className="lua-review-content" aria-busy="true" aria-label="Loading the concept">
+      <div className="lua-review-heading">
+        <div className="lua-review-name lua-review-name--loading"><Skeleton className="lua-skeleton--title" /><Skeleton className="lua-skeleton--meta" /></div>
+        <Segmented label="View" value="tri-view" onChange={() => {}} options={[['tri-view', 'Tri-view', 'Front, side and back'], ['layout', 'Layout', 'Cut pieces laid flat'], ['reference', 'Reference', 'The photo this concept came from']]} />
+      </div>
+      <div className="lua-views-block">
+        <div className="lua-views">{[0, 1, 2].map((i) => <div className="lua-view" key={i} />)}</div>
+        <div className="lua-votes" aria-hidden="true">{[0, 1, 2].map((i) => <span className="lua-vote-placeholder" key={i} />)}</div>
+      </div>
+      <div className="lua-details" aria-hidden="true">
+        {[0, 1, 2, 3].map((group) => (
+          <div className="lua-details-group lua-details-group--loading" key={group}>
+            <Skeleton className="lua-skeleton--heading" />
+            {[0, 1, 2].map((row) => <Skeleton className="lua-skeleton--row" key={row} />)}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function Review({ concept, position, total, direction, isLoading = false, vote, onVote, onBack, onPrevious, onNext }) {
   const [view, setView] = useState('tri-view');
   const [isCopilotOpen, setCopilotOpen] = useState(false);
   const [isGalleryOpen, setGalleryOpen] = useState(false);
@@ -255,6 +281,7 @@ export function Review({ concept, position, total, direction, vote, onVote, onBa
 
       <div className="lua-review-body">
         <div className="lua-review-area">
+          {isLoading ? <ReviewLoading /> : (
           <div className="lua-review-content motion-navigate-axis" key={concept.id} data-motion-direction={direction === 'back' ? 'back' : undefined}>
             <div className="lua-review-heading">
               <div className="lua-review-name">
@@ -339,6 +366,7 @@ export function Review({ concept, position, total, direction, vote, onVote, onBa
 
             <Comments />
           </div>
+          )}
         </div>
         {isCopilotOpen && <Copilot onClose={() => setCopilotOpen(false)} />}
       </div>

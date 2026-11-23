@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Button as AriaButton, Input, Link, SearchField, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { Tooltip } from '../serenity/Tooltip.jsx';
+import { Button } from '../serenity/Button.jsx';
 import { AddFlow } from './AddFlow.jsx';
 import { Toast } from './Toast.jsx';
 import { Review } from './Review.jsx';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { IconHome, IconFollowing, IconUser, IconNotifications, IconSort, IconChevronDown, IconMenu, IconSearch, IconClose, LogoSymbol } from './icons.jsx';
+import { IconHome, IconFollowing, IconUser, IconNotifications, IconSort, IconChevronDown, IconMenu, IconSearch, IconClose, IconInbox, IconFilter, IconAlertTriangle, LogoSymbol } from './icons.jsx';
 import { CONCEPTS, SAMPLES, image } from './data.js';
 import { useScrollReveal } from './useScrollReveal.js';
 
@@ -69,13 +70,31 @@ function ConceptCardSkeleton({ concept, label }) {
   );
 }
 
-export function ConceptGrid({ isLoading: holdLoading = false, initialReview = false, onSignOut }) {
-  const [isLoading, setLoading] = useState(!initialReview);
+// Serenity EmptyState (Figma 5.3 to 5.6): an icon, one line of what happened, one line of what to do and one action. Words from chapter 16.
+function EmptyState({ icon, label, description, action, onAction, size = 'm' }) {
+  return (
+    <div className="lua-empty-state motion-enter-fade" role="status">
+      <span className="lua-empty-icon">{icon}</span>
+      <div className="lua-empty-text">
+        <h2 className={size === 'l' ? 'text-subtitle-small lua-empty-label' : 'text-subtitle-xsmall lua-empty-label'}>{label}</h2>
+        <p className="text-body-medium lua-empty-description">{description}</p>
+      </div>
+      <Button variant="outlined" tone="secondary" onPress={onAction}>{action}</Button>
+    </div>
+  );
+}
+
+// state holds one of the grid states of Figma 5.3 to 5.6: 'empty', 'no-results', 'no-matches', 'error'. reviewLoading holds 7.19 Loading.
+export function ConceptGrid({ isLoading: holdLoading = false, initialReview = false, state = null, reviewLoading = false, onSignOut }) {
+  const [held, setHeld] = useState(state);
+  const [referenceRequest, setReferenceRequest] = useState(0);
+  const [isReviewLoading, setReviewLoading] = useState(reviewLoading);
+  const [isLoading, setLoading] = useState(!initialReview && !state);
   const [review, setReview] = useState(initialReview ? { id: CONCEPTS[0].id, direction: 'forward' } : null); // the concept open in review mode
   const [votes, setVotes] = useState({});
   const gridScroll = useRef(0);
-  const [gender, setGender] = useState('all');
-  const [query, setQuery] = useState('');
+  const [gender, setGender] = useState(state === 'no-matches' ? 'men' : 'all');
+  const [query, setQuery] = useState(state === 'no-results' ? 'linen suit' : '');
   const [added, setAdded] = useState([]); // concepts added in this session, newest first; they sit on top of the first column
   const [toast, setToast] = useState(null);
   const [hasNotification, setNotification] = useState(false);
@@ -126,15 +145,16 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
 
   // The prototype has no backend: the grid opens through the Loading state (Figma 5.1), then shows the concepts.
   useEffect(() => {
-    if (holdLoading) return undefined;
+    if (holdLoading || !isLoading) return undefined;
     const timer = window.setTimeout(() => setLoading(false), 900);
     return () => window.clearTimeout(timer);
-  }, [holdLoading]);
+  }, [holdLoading, isLoading]);
 
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
+    if (held === 'empty' || held === 'error' || held === 'no-matches') return [];
     return CONCEPTS.filter((c) => (gender === 'all' || c.gender === gender || c.gender === 'unisex') && (!q || c.name.toLowerCase().includes(q)));
-  }, [gender, query]);
+  }, [gender, query, held]);
 
   const visibleAdded = query.trim() || gender === 'men' ? [] : added;
   const total = items.length + visibleAdded.filter((concept) => !concept.isGenerating).length;
@@ -145,7 +165,8 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   const sequence = useMemo(() => [...visibleAdded.filter((concept) => !concept.isGenerating), ...items], [visibleAdded, items]);
   const reviewIndex = review ? Math.max(0, sequence.findIndex((concept) => concept.id === review.id)) : -1;
   const reviewConcept = review ? sequence[reviewIndex] : null;
-  const openReview = (concept) => { gridScroll.current = window.scrollY; setReview({ id: concept.id, direction: 'forward' }); window.scrollTo(0, 0); };
+  // A concept opens through its loading state (Figma 7.19) for a moment; the prototype loads nothing.
+  const openReview = (concept) => { gridScroll.current = window.scrollY; setReview({ id: concept.id, direction: 'forward' }); setReviewLoading(true); later(() => setReviewLoading(false), 600); window.scrollTo(0, 0); };
   const step = useCallback((offset) => {
     setReview((current) => {
       if (!current) return current;
@@ -160,7 +181,11 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   const closeReview = useCallback(() => setReview(null), []);
   const isReviewing = Boolean(reviewConcept);
   // The logo and Home always lead to the start of the grid: no review, no filter, no search, the top of the page.
-  const goHome = () => { gridScroll.current = 0; setReview(null); setGender('all'); setQuery(''); window.scrollTo(0, 0); };
+  const goHome = () => { gridScroll.current = 0; setReview(null); setGender('all'); setQuery(''); setHeld(null); window.scrollTo(0, 0); };
+  // Which empty state the grid shows when it has nothing to list (SR-237).
+  const isEmpty = !isLoading && total === 0 && visibleAdded.length === 0;
+  const emptyKind = held === 'error' ? 'error' : held === 'empty' ? 'first' : query.trim() ? 'search' : 'filter';
+  const retry = () => { setHeld(null); setLoading(true); };
 
   // Back in the grid: the scroll position it was left at, and the triggers measured again (the grid was hidden).
   useLayoutEffect(() => {
@@ -230,6 +255,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
           position={reviewIndex + 1}
           total={sequence.length}
           direction={review.direction}
+          isLoading={isReviewLoading}
           vote={votes[reviewConcept.id] ?? null}
           onVote={(vote) => setVotes((all) => ({ ...all, [reviewConcept.id]: vote }))}
           onBack={closeReview}
@@ -242,7 +268,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
           <SearchField aria-label="Search concepts" value={query} onChange={setQuery} className="lua-search">
             <Input placeholder="Search concepts" className={({ isFocusVisible }) => cx('lua-search-input text-body-medium motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')} />
           </SearchField>
-          <div className="lua-topbar-trailing"><AddFlow onAddReference={addReference} onImportProfiles={importProfiles} /></div>
+          <div className="lua-topbar-trailing"><AddFlow onAddReference={addReference} onImportProfiles={importProfiles} referenceRequest={referenceRequest} /></div>
         </header>
 
         <div className="lua-toolbar">
@@ -256,7 +282,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
           <div className="lua-toolbar-trailing">
             {isLoading ? (
               <span className="motion-loop-shimmer" aria-hidden="true"><span className="lua-skeleton lua-skeleton--count" data-motion-part="skeleton" /></span>
-            ) : (
+            ) : isEmpty && (emptyKind === 'first' || emptyKind === 'error') ? null : (
               <span className="text-body-medium lua-count" role="status">{total === 1 ? '1 concept' : `${total} concepts`}</span>
             )}
             <Tooltip label="Change the order of concepts">
@@ -270,8 +296,11 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
         </div>
 
         <section className="lua-grid" ref={gridRef} aria-label="Concepts" aria-busy={isLoading}>
-          {!isLoading && total === 0 ? (
-            <p className="text-body-medium lua-empty">No concepts match. Try another search or filter.</p>
+          {isEmpty ? (
+            emptyKind === 'error' ? <EmptyState icon={<IconAlertTriangle size={24} />} label="We couldn't load concepts" description="Check your connection and try again." action="Try again" onAction={retry} />
+              : emptyKind === 'first' ? <EmptyState size="l" icon={<IconInbox size={24} />} label="No concepts yet" description="Add your first reference to see it here." action="Add reference" onAction={() => setReferenceRequest((n) => n + 1)} />
+                : emptyKind === 'search' ? <EmptyState icon={<IconSearch size={24} />} label={`No results for "${query.trim()}"`} description="Check the spelling or try another word." action="Clear search" onAction={() => setQuery('')} />
+                  : <EmptyState icon={<IconFilter size={24} />} label="No concepts match these filters" description="Change or clear the filters to see more." action="Clear filters" onAction={() => { setHeld(null); setGender('all'); }} />
           ) : (
             layout.map((column, i) => (
               <div className="lua-grid-column" key={i}>
