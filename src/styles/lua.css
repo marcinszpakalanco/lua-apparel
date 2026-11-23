@@ -516,3 +516,10 @@ html[data-demo-bar] { --demo-bar-h: calc(var(--component-height-control-l) + var
 .lua-model-cover > .lua-model-render { border-radius: 0; }
 .lua-view-scrim { animation: motion-enter-fade var(--motion-duration-enter-s) var(--motion-easing-enter) both; }
 @media (prefers-reduced-motion: reduce) { .lua-profile-cover > .lua-profile-collage { transition: none; } .lua-card:hover .lua-profile-collage, .lua-card.is-focus-visible .lua-profile-collage, .lua-card[data-pressed] .lua-profile-collage { transform: none; } .lua-view-scrim { animation: none; } }
+/* Review at 390 (Figma 4.0.b): the model button sits in the name row, the view switch below takes the full width */
+@media (max-width: 767px) {
+  .lua-review-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--gap-8); }
+  .lua-review-controls { display: contents; }
+  .lua-review-controls > .lua-sort { grid-column: 2; grid-row: 1; align-self: start; }
+  .lua-review-heading .lua-toggle-group { grid-column: 1 / -1; }
+}
