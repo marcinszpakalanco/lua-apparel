@@ -95,7 +95,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   const gridScroll = useRef(0);
   const [gender, setGender] = useState(state === 'no-matches' ? 'men' : 'all');
   const [query, setQuery] = useState(state === 'no-results' ? 'linen suit' : '');
-  const [added, setAdded] = useState([]); // concepts added in this session, newest first; they sit on top of the first column
+  const [added, setAdded] = useState([]); // concepts added in this session, newest first; they sit on top of the columns, side by side
   const [toast, setToast] = useState(null);
   const [hasNotification, setNotification] = useState(false);
   // Below 1024 px (SR-276): a top bar with the menu, the logo, search, notifications and the account; the menu opens the navigation as a drawer.
@@ -319,7 +319,8 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
           ) : (
             layout.map((column, i) => (
               <div className="lua-grid-column" key={i}>
-                {i === 0 && !isLoading && visibleAdded.map((concept) => (
+                {/* New concepts sit side by side: one on top of each column, from the first column on. */}
+                {!isLoading && visibleAdded.filter((_, k) => k % layout.length === i).map((concept) => (
                   <div className="lua-card-slot motion-enter-item" key={concept.id}>
                     {concept.isGenerating
                       ? <ConceptCardSkeleton concept={concept} label="Generating the tri-view" />
