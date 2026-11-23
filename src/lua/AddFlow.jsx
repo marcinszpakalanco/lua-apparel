@@ -184,7 +184,7 @@ export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0
                 )}
 
                 {files.length > 0 && (
-                  <div className="lua-tiles">
+                  <div className={cx('lua-tiles', files.length === 1 && 'lua-tiles--single')}>
                     {files.map((f) => <Tile key={f.id} src={f.src} label={f.name} isPending={f.isPending} isSelected={f.isSelected} onChange={(isSelected) => setFiles((all) => all.map((x) => (x.id === f.id ? { ...x, isSelected } : x)))} />)}
                   </div>
                 )}
@@ -208,7 +208,7 @@ export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0
             {step === 'looking' && (
               <div className="lua-dialog-content">
                 <p className="text-body-medium lua-add-note" role="status">We're finding the outfits in your {chosen.length === 1 ? 'image' : `${chosen.length} images`}. This takes a few seconds.</p>
-                <div className="lua-tiles">{chosen.map((c, i) => <Tile key={i} src={c.src} label={c.name} isPending />)}</div>
+                <div className={cx('lua-tiles', chosen.length === 1 && 'lua-tiles--single')}>{chosen.map((c, i) => <Tile key={i} src={c.src} label={c.name} isPending />)}</div>
               </div>
             )}
 
