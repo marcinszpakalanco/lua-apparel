@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Button as AriaButton, Input, Link, SearchField, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { Button as AriaButton, Input, Link, Menu, MenuItem, MenuTrigger, Popover, SearchField, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { Tooltip } from '../serenity/Tooltip.jsx';
 import { Button } from '../serenity/Button.jsx';
 import { AddFlow } from './AddFlow.jsx';
@@ -7,7 +7,7 @@ import { Toast } from './Toast.jsx';
 import { Review } from './Review.jsx';
 import { Profiles } from './Profiles.jsx';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { IconHome, IconFollowing, IconUser, IconNotifications, IconSort, IconChevronDown, IconMenu, IconSearch, IconClose, IconInbox, IconFilter, IconAlertTriangle, LogoSymbol } from './icons.jsx';
+import { IconHome, IconFollowing, IconUser, IconNotifications, IconSort, IconChevronDown, IconMenu, IconSearch, IconClose, IconInbox, IconFilter, IconAlertTriangle, IconCheck, LogoSymbol } from './icons.jsx';
 import { CONCEPTS, SAMPLES, image } from './data.js';
 import { useScrollReveal } from './useScrollReveal.js';
 
@@ -18,6 +18,18 @@ const NAV = [
   { id: 'profiles', label: 'Profiles', Icon: IconFollowing },
   { id: 'mine', label: 'Mine', Icon: IconUser },
   { id: 'notifications', label: 'Notifications', Icon: IconNotifications },
+];
+
+// Figma 5.7 Sort menu.
+const SORTS = [['newest', 'Newest'], ['top', 'Top rated'], ['oldest', 'Oldest']];
+// The prototype has no votes: a stable number per concept stands in for its upvotes.
+const score = (concept) => [...String(concept.id)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 997, 7);
+// Figma 5.8 to 5.10: the filters are suggestions under the Search field. The list of types is a sample; the type comes from the name.
+const typeOf = (name) => (/swim|bikini/i.test(name) ? 'Swimwear' : /coat|jacket|overshirt/i.test(name) ? 'Outerwear' : /blazer|pleated trousers|blouse|oxford|poplin|shirt dress/i.test(name) ? 'Formal' : /tote|handbag/i.test(name) ? 'Bags' : /loafers/i.test(name) ? 'Shoes' : /belt$/i.test(name) ? 'Belts' : 'Everyday');
+const SUGGESTIONS = [
+  ...['Everyday', 'Formal', 'Swimwear', 'Outerwear', 'Bags', 'Shoes', 'Belts'].map((label) => ({ label, kind: 'Type', test: (concept) => typeOf(concept.name) === label })),
+  { label: 'Mia', kind: 'Model', test: (concept) => concept.gender !== 'men' },
+  { label: 'Leo', kind: 'Model', test: (concept) => concept.gender !== 'women' },
 ];
 
 // The number of masonry columns follows the width of the grid (5 at 1440, as in Figma).
@@ -98,6 +110,9 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   const gridScroll = useRef(0);
   const [gender, setGender] = useState(state === 'no-matches' ? 'men' : 'all');
   const [query, setQuery] = useState(state === 'no-results' ? 'linen suit' : '');
+  const [sort, setSort] = useState('newest');
+  const [isSuggesting, setSuggesting] = useState(false);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [added, setAdded] = useState([]); // concepts added in this session, newest first; they sit on top of the columns, side by side
   const [toast, setToast] = useState(null);
   const [hasNotification, setNotification] = useState(false);
@@ -171,8 +186,21 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
     const q = query.trim().toLowerCase();
     if (held === 'empty' || held === 'error' || held === 'no-matches') return [];
     // (generation-failed keeps the grid as it is)
-    return CONCEPTS.filter((c) => (gender === 'all' || c.gender === gender || c.gender === 'unisex') && (!q || c.name.toLowerCase().includes(q)));
-  }, [gender, query, held]);
+    // A query that is exactly a suggestion is that filter; anything else searches the names.
+    const filter = SUGGESTIONS.find((suggestion) => suggestion.label.toLowerCase() === q);
+    const list = CONCEPTS.filter((c) => (gender === 'all' || c.gender === gender || c.gender === 'unisex') && (!q || (filter ? filter.test(c) : c.name.toLowerCase().includes(q))));
+    return sort === 'oldest' ? [...list].reverse() : sort === 'top' ? [...list].sort((a, b) => score(b) - score(a)) : list;
+  }, [gender, query, held, sort]);
+  const typed = query.trim().toLowerCase();
+  const suggestions = isSuggesting && section === 'home' ? SUGGESTIONS.filter((suggestion) => !typed || (suggestion.label.toLowerCase().includes(typed) && suggestion.label.toLowerCase() !== typed)) : [];
+  const pickSuggestion = (suggestion) => { setQuery(suggestion.label); setSuggesting(false); setActiveSuggestion(-1); if (document.activeElement) document.activeElement.blur(); };
+  const onSearchKey = (event) => {
+    if (!suggestions.length) return;
+    if (event.key === 'ArrowDown') { event.preventDefault(); setActiveSuggestion((i) => (i + 1) % suggestions.length); }
+    if (event.key === 'ArrowUp') { event.preventDefault(); setActiveSuggestion((i) => (i <= 0 ? suggestions.length - 1 : i - 1)); }
+    if (event.key === 'Enter' && activeSuggestion >= 0) { event.preventDefault(); pickSuggestion(suggestions[activeSuggestion]); }
+    if (event.key === 'Escape') setSuggesting(false);
+  };
 
   const visibleAdded = query.trim() || gender === 'men' ? [] : added;
   const total = items.length + visibleAdded.filter((concept) => !concept.isGenerating).length;
@@ -284,8 +312,18 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
       )}
       <main className="lua-main" hidden={isReviewing}>
         <header className="lua-topbar" data-search-open={isSearchOpen || undefined}>
-          <SearchField aria-label={section === 'profiles' ? 'Search profiles' : 'Search concepts'} value={query} onChange={setQuery} className="lua-search">
-            <Input placeholder={section === 'profiles' ? 'Search profiles' : 'Search concepts'} className={({ isFocusVisible }) => cx('lua-search-input text-body-medium motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')} />
+          <SearchField aria-label={section === 'profiles' ? 'Search profiles' : 'Search concepts'} value={query} onChange={(value) => { setQuery(value); setSuggesting(true); setActiveSuggestion(-1); }} className="lua-search">
+            <Input placeholder={section === 'profiles' ? 'Search profiles' : 'Search concepts'} aria-autocomplete="list" aria-controls="lua-suggestions" aria-expanded={suggestions.length > 0} aria-activedescendant={activeSuggestion >= 0 ? `lua-suggestion-${activeSuggestion}` : undefined} onFocus={() => setSuggesting(true)} onBlur={() => setSuggesting(false)} onKeyDown={onSearchKey} className={({ isFocusVisible }) => cx('lua-search-input text-body-medium motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')} />
+            {suggestions.length > 0 && (
+              <ul className="lua-suggestions lua-menu effect-elevation-overlay motion-enter-fade" role="listbox" id="lua-suggestions" aria-label="Filters">
+                {suggestions.map((suggestion, k) => (
+                  <li key={suggestion.label} id={`lua-suggestion-${k}`} role="option" aria-selected={k === activeSuggestion} data-focused={k === activeSuggestion || undefined} className="lua-menu-item" onMouseDown={(event) => event.preventDefault()} onClick={() => pickSuggestion(suggestion)}>
+                    <span className="text-label-medium lua-menu-label">{suggestion.label}</span>
+                    <span className="text-body-small lua-menu-description">{suggestion.kind}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </SearchField>
           <div className="lua-topbar-trailing"><AddFlow onAddReference={addReference} onImportProfiles={importProfiles} referenceRequest={referenceRequest} demo={state && state.startsWith('add-') ? state.slice(4) : null} /></div>
         </header>
@@ -305,13 +343,22 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
             ) : isEmpty && (emptyKind === 'first' || emptyKind === 'error') ? null : (
               <span className="text-body-medium lua-count" role="status">{total === 1 ? '1 concept' : `${total} concepts`}</span>
             )}
-            <Tooltip label="Change the order of concepts">
-              <AriaButton className={({ isFocusVisible }) => cx('lua-sort text-label-small motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
+            <MenuTrigger>
+              <AriaButton aria-label={`Order of concepts: ${SORTS.find(([id]) => id === sort)[1]}`} className={({ isFocusVisible }) => cx('lua-sort text-label-small motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
                 <IconSort />
-                Newest
+                {SORTS.find(([id]) => id === sort)[1]}
                 <IconChevronDown />
               </AriaButton>
-            </Tooltip>
+              <Popover placement="bottom end" offset={4} className="lua-popover lua-sort-popover effect-elevation-overlay">
+                <Menu aria-label="Order of concepts" className="lua-menu" selectionMode="single" disallowEmptySelection selectedKeys={[sort]} onSelectionChange={(keys) => setSort([...keys][0] ?? 'newest')}>
+                  {SORTS.map(([id, label]) => (
+                    <MenuItem key={id} id={id} textValue={label} className="lua-menu-item lua-menu-item--check">
+                      {({ isSelected }) => (<><span className="text-label-medium lua-menu-label">{label}</span>{isSelected && <IconCheck />}</>)}
+                    </MenuItem>
+                  ))}
+                </Menu>
+              </Popover>
+            </MenuTrigger>
           </div>
         </div>
 

@@ -108,6 +108,13 @@
 .lua-search-input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .lua-search-input[data-hovered] { background: color-mix(in srgb, var(--lua-fill-control) 92%, var(--lua-content-primary)); }
 .lua-topbar-trailing { grid-column: 3; justify-self: end; }
+/* Figma 5.8 to 5.10: filter suggestions under the Search field */
+.lua-search { position: relative; }
+.lua-suggestions { position: absolute; top: calc(100% + var(--gap-4)); left: var(--gap-0); right: var(--gap-0); z-index: 5; margin: var(--gap-0); max-height: 60vh; overflow: auto; list-style: none; border: var(--stroke-default) solid var(--color-stroke-subtle); border-radius: var(--radius-container-m); background: var(--color-surface-default); }
+.lua-suggestions .lua-menu-item:hover { background: var(--lua-fill-control); }
+/* Figma 5.7 Sort menu */
+.lua-sort-popover { width: calc(var(--size-160) + var(--size-16)); border: var(--stroke-default) solid var(--color-stroke-subtle); }
+.lua-menu-item--check { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--gap-8); color: var(--color-icon-primary); }
 
 .lua-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-16); padding: var(--gap-12) var(--gap-16); }
 .lua-toolbar-trailing { display: flex; align-items: center; gap: var(--gap-16); }
