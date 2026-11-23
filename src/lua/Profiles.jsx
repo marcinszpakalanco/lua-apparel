@@ -141,10 +141,10 @@ function ModelPage({ model, onBack }) {
     <>
     <Back label="Back to models" onPress={onBack} />
     <div className="lua-detail motion-enter-fade">
-      <header className="lua-detail-header">
+      <header className="lua-detail-header lua-detail-header--profile">
         <span className="lua-detail-avatar lua-detail-avatar--render" style={{ backgroundImage: `url(${person(`model-${model.id}`)})` }} />
         <div className="lua-detail-text">
-          <h1 className="text-subtitle-large lua-detail-title">{model.name}</h1>
+          <h1 className="text-title-small lua-detail-title">{model.name}</h1>
           <p className="text-body-medium lua-detail-meta">Model · Created Nov 20, 2026 · 2 reference photos</p>
         </div>
       </header>
