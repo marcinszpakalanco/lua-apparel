@@ -226,8 +226,8 @@ function ReviewLoading() {
         <Segmented label="View" value="tri-view" onChange={() => {}} options={[['tri-view', 'Tri-view', 'Front, side and back'], ['layout', 'Layout', 'Cut pieces laid flat'], ['reference', 'Reference', 'The photo this concept came from']]} />
       </div>
       <div className="lua-views-block">
-        <div className="lua-views">{[0, 1, 2].map((i) => <div className="lua-view" key={i} />)}</div>
-        <div className="lua-votes" aria-hidden="true">{[0, 1, 2].map((i) => <span className="lua-vote-placeholder" key={i} />)}</div>
+        <div className="lua-views">{[0, 1, 2].map((i) => <div className="lua-view motion-loop-shimmer" data-motion-part="skeleton" key={i} />)}</div>
+        <div className="lua-votes" aria-hidden="true">{[0, 1, 2].map((i) => <span className="lua-vote-placeholder motion-loop-shimmer" data-motion-part="skeleton" key={i} />)}</div>
       </div>
       <div className="lua-details" aria-hidden="true">
         {[0, 1, 2, 3].map((group) => (
