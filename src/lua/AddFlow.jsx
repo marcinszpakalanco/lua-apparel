@@ -6,7 +6,7 @@ import { Button } from '../serenity/Button.jsx';
 import { Tooltip } from '../serenity/Tooltip.jsx';
 import { ProgressBarCircle } from '../serenity/ProgressBarCircle.jsx';
 import { IconCheck, IconClose, IconFile, IconPlus, IconUpload } from './icons.jsx';
-import { SAMPLES, image } from './data.js';
+import { image } from './data.js';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -17,7 +17,9 @@ const plural = (n, one, many) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
 const PROFILE = /instagram\.com\/(?!p\/|reel\/|explore\/)[\w.]+\/?$/i;
 const NO_IMAGES = /example\.com|\/about\/?$/i;
 const FOUND = ['00', '02', '21', '01']; // the sample images a link "holds"
-const OUTFITS = ['24', '05', '17']; // the sample outfits "found" in one photo
+const asset = (name) => `${import.meta.env.BASE_URL}add/${name}`;
+// The reference photo of the mock-up (two people on a crossing) and the two outfits "found" in it.
+const OUTFITS = [{ id: 'outfit-1', src: asset('outfit-1.jpg'), name: 'Puffer jacket, scarf and wide trousers' }, { id: 'outfit-2', src: asset('outfit-2.jpg'), name: 'Leather jacket, hoodie and jeans' }];
 
 // Local Tile: image (Figma Components): the image with a Checkbox; isPending shows a scrim and a progress indicator instead.
 function Tile({ src, label, isSelected, onChange, isPending }) {
@@ -41,7 +43,7 @@ function Tile({ src, label, isSelected, onChange, isPending }) {
 // a field for any links and a drop zone for images; a link shows the images it holds, a profile link imports the profile.
 // demo (from ?screen=add-<demo>, set by the demo bar) opens the dialog and puts sample input in, as if the presenter had pasted
 // a link or chosen files: link, images, profiles, outfits, no-images, wrong-file. From there the flow runs as usual.
-const DEMO_FILES = [['03', 'street-look-trench.jpg'], ['11', 'linen-set-front.jpg'], ['13', 'denim-jacket.png']];
+const DEMO_FILES = [['winter-walk.jpg', 'winter-walk.jpg']];
 
 export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0, demo = null }) {
   const [isOpen, setOpen] = useState(false);
@@ -89,7 +91,7 @@ export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0
 
   // Sample images stand in for files from the presenter's disk.
   const takeSamples = (count) => {
-    const added = DEMO_FILES.slice(0, count).map(([id, name]) => ({ id: `demo-${id}`, name, src: image(id), isPending: true, isSelected: true }));
+    const added = DEMO_FILES.slice(0, count).map(([file, name]) => ({ id: `demo-${file}`, name, src: asset(file), isPending: true, isSelected: true }));
     setFiles((all) => [...all, ...added]);
     later(() => setFiles((all) => all.map((f) => (added.some((a) => a.id === f.id) ? { ...f, isPending: false } : f))), 1100);
   };
@@ -100,8 +102,7 @@ export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0
       if (demo === 'link') setLinks('instagram.com/p/DCx4mQ2tL9a');
       if (demo === 'profiles') setLinks('instagram.com/annelauremais\ninstagram.com/leandramcohen\ninstagram.com/taylorlashae');
       if (demo === 'no-images') setLinks('example.com/about');
-      if (demo === 'images') takeSamples(3);
-      if (demo === 'outfits') takeSamples(1);
+      if (demo === 'images' || demo === 'outfits') takeSamples(1);
       if (demo === 'wrong-file') { takeSamples(1); setRejected([{ id: 'demo-rejected', name: 'lookbook-scan.tiff' }]); }
     }, 900);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -117,7 +118,7 @@ export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0
     // 6.6 Looking for outfits: the chosen images stay as loading tiles. One photo with several outfits asks which to keep (6.7).
     setStep('looking');
     later(() => {
-      if (chosen.length === 1) { setOutfits(OUTFITS.map((id) => ({ id, isSelected: true }))); setStep('outfits'); return; }
+      if (chosen.length === 1) { setOutfits(OUTFITS.map((outfit) => ({ ...outfit, isSelected: true }))); setStep('outfits'); return; }
       onAddReference(chosen.length); close();
     }, 1500);
   };
@@ -215,7 +216,7 @@ export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0
               <div className="lua-dialog-content">
                 <p className="text-body-medium lua-add-note" role="status">{plural(outfits.length, 'outfit', 'outfits')} found in {chosen[0] ? chosen[0].name : 'the image'}. Each one becomes a concept.</p>
                 <div className="lua-tiles">
-                  {outfits.map((o) => <Tile key={o.id} src={image(o.id)} label={(SAMPLES.find((s) => s.id === o.id) || {}).name || 'Outfit'} isSelected={o.isSelected} onChange={(isSelected) => setOutfits((all) => all.map((x) => (x.id === o.id ? { ...x, isSelected } : x)))} />)}
+                  {outfits.map((o) => <Tile key={o.id} src={o.src} label={o.name} isSelected={o.isSelected} onChange={(isSelected) => setOutfits((all) => all.map((x) => (x.id === o.id ? { ...x, isSelected } : x)))} />)}
                 </div>
               </div>
             )}
