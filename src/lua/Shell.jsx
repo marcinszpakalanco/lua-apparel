@@ -14,7 +14,7 @@ export function AccountMenu({ className, placement = 'end bottom', onSignOut, on
       <AriaButton aria-label="Account" className={({ isFocusVisible }) => cx(className, 'motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}>
         <img className="lua-avatar" src={`${import.meta.env.BASE_URL}people/avatar.jpg`} alt="" />
       </AriaButton>
-      <Popover placement={placement} offset={8} className="lua-popover lua-sort-popover lua-account-popover effect-elevation-overlay">
+      <Popover placement={placement} offset={8} className="lua-popover motion-enter-pop motion-exit-pop lua-sort-popover lua-account-popover effect-elevation-overlay">
         <div className="lua-account-identity">
           <span className="text-label-medium lua-menu-label">{ACCOUNT.name}</span>
           <span className="text-body-small lua-menu-description">{ACCOUNT.email}</span>

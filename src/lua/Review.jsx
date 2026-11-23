@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AnimatedLabel } from './Motion.jsx';
 import { ToggleIndicator } from './ToggleIndicator.jsx';
 import {
   Button as AriaButton, Dialog, Heading, Input, Menu, MenuItem, MenuTrigger, Modal, ModalOverlay, Popover, TextArea, TextField, ToggleButton, ToggleButtonGroup,
@@ -306,14 +307,14 @@ export function Review({ concept, position, total, direction, isLoading = false,
               <div className="lua-review-controls">
                 <MenuTrigger>
                   <AriaButton aria-label={`Model: ${refitting || model}`} className={(state) => cx('lua-sort text-label-small motion-feedback-hover', focusRing(state))}>
-                    <span className="lua-model-switch-prefix">Model: </span>{refitting || model}
-                    <IconChevronDown />
+                    <span className="lua-model-switch-prefix">Model: </span><AnimatedLabel>{refitting || model}</AnimatedLabel>
+                    <span className="lua-chevron motion-feedback-rotate"><IconChevronDown /></span>
                   </AriaButton>
-                  <Popover placement="bottom end" offset={4} className="lua-popover lua-sort-popover effect-elevation-overlay">
+                  <Popover placement="bottom end" offset={4} className="lua-popover motion-enter-pop motion-exit-pop lua-sort-popover effect-elevation-overlay">
                     <Menu aria-label="Model" className="lua-menu" selectionMode="single" disallowEmptySelection selectedKeys={[refitting || model]} onSelectionChange={(keys) => refit([...keys][0] ?? 'Original')}>
                       {[['Original', 'As in the reference photo'], ['Mia', 'Women · 174 cm'], ['Leo', 'Men · 186 cm']].map(([name, hint]) => (
                         <MenuItem key={name} id={name} textValue={name} className="lua-menu-item lua-menu-item--check">
-                          {({ isSelected }) => (<><span className="lua-menu-text"><span className="text-label-medium lua-menu-label">{name}</span><span className="text-body-small lua-menu-description">{hint}</span></span>{isSelected && <IconCheck />}</>)}
+                          {({ isSelected }) => (<><span className="lua-menu-text"><span className="text-label-medium lua-menu-label">{name}</span><span className="text-body-small lua-menu-description">{hint}</span></span><span className="lua-menu-check motion-feedback-select" data-selected={isSelected || undefined}><span data-motion-part="mark"><IconCheck /></span></span></>)}
                         </MenuItem>
                       ))}
                     </Menu>
@@ -375,10 +376,10 @@ export function Review({ concept, position, total, direction, isLoading = false,
               <ul className="lua-history-list">
                 {MORE.map((item) => (
                   <li key={item.id}>
-                    <AriaButton onPress={() => setDetail(item)} className={(state) => cx('lua-more-button motion-feedback-hover', focusRing(state))}>
+                    <AriaButton onPress={() => setDetail(item)} className={(state) => cx('lua-more-button motion-feedback-hover motion-feedback-nudge', focusRing(state))}>
                       <span className="text-body-large lua-history-change">{item.title}</span>
                       <span className="text-body-large lua-more-value">{item.summary}</span>
-                      <IconChevronRight />
+                      <span className="lua-chevron" data-motion-part="nudge"><IconChevronRight /></span>
                     </AriaButton>
                   </li>
                 ))}

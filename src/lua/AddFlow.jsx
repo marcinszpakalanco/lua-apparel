@@ -38,7 +38,7 @@ function Tile({ src, label, isSelected, onChange, isPending }) {
   return (
     <Checkbox isSelected={isSelected} onChange={onChange} aria-label={label} className={({ isFocusVisible }) => cx('lua-tile motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}>
       <img src={src} alt="" />
-      <span className="lua-tile-box" aria-hidden="true">{isSelected && <IconCheck />}</span>
+      <span className="lua-tile-box motion-feedback-select" data-selected={isSelected || undefined} aria-hidden="true"><span data-motion-part="mark"><IconCheck /></span></span>
     </Checkbox>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatedNumber } from './Motion.jsx';
 import { ToggleIndicator } from './ToggleIndicator.jsx';
 import {
   Button as AriaButton, Dialog, DropZone, FileTrigger, Heading, Input, Label, Link, Menu, MenuItem, MenuTrigger, Modal, ModalOverlay, Popover, Text, TextField, ToggleButton, ToggleButtonGroup,
@@ -48,13 +49,13 @@ function Sort({ label, value, onChange }) {
       <AriaButton aria-label={`${label}: ${SORTS.find(([id]) => id === value)[1]}`} className={({ isFocusVisible }) => cx('lua-sort text-label-small motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
         <IconSort />
         {SORTS.find(([id]) => id === value)[1]}
-        <IconChevronDown />
+        <span className="lua-chevron motion-feedback-rotate"><IconChevronDown /></span>
       </AriaButton>
-      <Popover placement="bottom end" offset={4} className="lua-popover lua-sort-popover effect-elevation-overlay">
+      <Popover placement="bottom end" offset={4} className="lua-popover motion-enter-pop motion-exit-pop lua-sort-popover effect-elevation-overlay">
         <Menu aria-label={label} className="lua-menu" selectionMode="single" disallowEmptySelection selectedKeys={[value]} onSelectionChange={(keys) => onChange([...keys][0] ?? 'newest')}>
           {SORTS.map(([id, text]) => (
             <MenuItem key={id} id={id} textValue={text} className="lua-menu-item lua-menu-item--check">
-              {({ isSelected }) => (<><span className="text-label-medium lua-menu-label">{text}</span>{isSelected && <IconCheck />}</>)}
+              {({ isSelected }) => (<><span className="text-label-medium lua-menu-label">{text}</span><span className="lua-menu-check motion-feedback-select" data-selected={isSelected || undefined}><span data-motion-part="mark"><IconCheck /></span></span></>)}
             </MenuItem>
           ))}
         </Menu>
@@ -171,7 +172,7 @@ function ModelPage({ model, onBack }) {
       <div className="lua-toolbar">
         <h2 className="text-subtitle-small lua-details-title">Outfits on {model.name}</h2>
         <div className="lua-toolbar-trailing">
-          <span className="text-body-medium lua-count">{concepts.length} outfits</span>
+          <span className="text-body-medium lua-count"><AnimatedNumber value={concepts.length} /> outfits</span>
           <Sort label="Order of outfits" value={sort} onChange={setSort} />
         </div>
       </div>

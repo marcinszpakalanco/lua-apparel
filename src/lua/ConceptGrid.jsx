@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { AnimatedNumber, useScrollLift } from './Motion.jsx';
 import { ToggleIndicator } from './ToggleIndicator.jsx';
 import { Button as AriaButton, Input, Link, Menu, MenuItem, MenuTrigger, Popover, SearchField, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { Tooltip } from '../serenity/Tooltip.jsx';
@@ -104,6 +105,8 @@ function EmptyState({ icon, label, description, action, onAction, size = 'm' }) 
 // section: 'home' (the concept grid) or 'profiles' (Figma 5.0 Profiles and 5.2 Models); profilesTab picks the tab the Profiles page opens on.
 export function ConceptGrid({ isLoading: holdLoading = false, initialReview = false, state = null, reviewLoading = false, section: initialSection = 'home', profilesTab: initialProfilesTab = 'profiles', profilesState = null, shellState = null, settings: initialSettings = null, onSignOut }) {
   const [mineTab, setMineTab] = useState('added');
+  const mobilebarRef = useRef(null);
+  const topbarRef = useRef(null);
   const [section, setSection] = useState(initialSection);
   const [settings, setSettings] = useState(initialSettings); // Figma 6.7 to 6.10: the settings section open, or null
   const [profilesTab, setProfilesTab] = useState(initialProfilesTab);
@@ -260,11 +263,14 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   // New data, a new filter or another column count: the cards enter again. Skeletons do not animate in.
   useScrollReveal(gridRef, '.lua-card:not(.lua-card--loading)', [isLoading, items, columns, section]);
 
+  useScrollLift(mobilebarRef);
+  useScrollLift(topbarRef);
+
   if (settings) return <Settings section={settings} onBack={() => { setSettings(null); window.scrollTo(0, 0); }} onSignOut={onSignOut} />;
 
   return (
     <div className="lua-shell motion-navigate-fade">
-      <header className="lua-mobilebar">
+      <header className="lua-mobilebar motion-scroll-lift" ref={mobilebarRef}>
         <AriaButton aria-label="Open navigation" aria-expanded={isNavOpen} onPress={() => setNavOpen(true)} className={({ isFocusVisible }) => cx('lua-mobilebar-button motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}><IconMenu /></AriaButton>
         <AriaButton aria-label="Lua, home" onPress={goHome} className={({ isFocusVisible }) => cx('lua-mobilebar-logo motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}><LogoSymbol /></AriaButton>
         <span className="lua-mobilebar-spacer" />
@@ -318,7 +324,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
         />
       )}
       <main className="lua-main" hidden={isReviewing}>
-        <header className="lua-topbar" data-search-open={isSearchOpen || undefined}>
+        <header className="lua-topbar motion-scroll-lift" ref={topbarRef} data-search-open={isSearchOpen || undefined}>
           <SearchField aria-label={section === 'profiles' ? 'Search profiles' : 'Search concepts'} value={query} onChange={(value) => { setQuery(value); setSuggesting(true); setActiveSuggestion(-1); }} className="lua-search">
             <Input placeholder={section === 'profiles' ? 'Search profiles' : 'Search concepts'} aria-autocomplete="list" aria-controls="lua-suggestions" aria-expanded={suggestions.length > 0} aria-activedescendant={activeSuggestion >= 0 ? `lua-suggestion-${activeSuggestion}` : undefined} onFocus={() => setSuggesting(true)} onBlur={() => setSuggesting(false)} onKeyDown={onSearchKey} className={({ isFocusVisible }) => cx('lua-search-input text-body-medium motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')} />
             {suggestions.length > 0 && (
@@ -353,19 +359,19 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
             {isLoading ? (
               <span className="motion-loop-shimmer" aria-hidden="true"><span className="lua-skeleton lua-skeleton--count" data-motion-part="skeleton" /></span>
             ) : isEmpty && (emptyKind === 'first' || emptyKind === 'error' || emptyKind === 'mine') ? null : (
-              <span className="text-body-medium lua-count" role="status">{total === 1 ? '1 concept' : `${total} concepts`}</span>
+              <span className="text-body-medium lua-count" role="status"><AnimatedNumber value={total} />{total === 1 ? ' concept' : ' concepts'}</span>
             )}
             <MenuTrigger>
               <AriaButton aria-label={`Order of concepts: ${SORTS.find(([id]) => id === sort)[1]}`} className={({ isFocusVisible }) => cx('lua-sort text-label-small motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>
                 <IconSort />
                 {SORTS.find(([id]) => id === sort)[1]}
-                <IconChevronDown />
+                <span className="lua-chevron motion-feedback-rotate"><IconChevronDown /></span>
               </AriaButton>
-              <Popover placement="bottom end" offset={4} className="lua-popover lua-sort-popover effect-elevation-overlay">
+              <Popover placement="bottom end" offset={4} className="lua-popover motion-enter-pop motion-exit-pop lua-sort-popover effect-elevation-overlay">
                 <Menu aria-label="Order of concepts" className="lua-menu" selectionMode="single" disallowEmptySelection selectedKeys={[sort]} onSelectionChange={(keys) => setSort([...keys][0] ?? 'newest')}>
                   {SORTS.map(([id, label]) => (
                     <MenuItem key={id} id={id} textValue={label} className="lua-menu-item lua-menu-item--check">
-                      {({ isSelected }) => (<><span className="text-label-medium lua-menu-label">{label}</span>{isSelected && <IconCheck />}</>)}
+                      {({ isSelected }) => (<><span className="text-label-medium lua-menu-label">{label}</span><span className="lua-menu-check motion-feedback-select" data-selected={isSelected || undefined}><span data-motion-part="mark"><IconCheck /></span></span></>)}
                     </MenuItem>
                   ))}
                 </Menu>

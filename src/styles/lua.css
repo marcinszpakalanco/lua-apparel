@@ -591,3 +591,8 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
 .lua-toggle-indicator { position: absolute; top: var(--gap-0); left: var(--gap-0); border-radius: var(--radius-control-full); background: var(--color-surface-raised); pointer-events: none; visibility: hidden; }
 .lua-toggle-indicator[data-ready] { visibility: visible; }
 .lua-toggle-group:has(> .lua-toggle-indicator[data-ready]) .lua-toggle[data-selected] { background: transparent; box-shadow: none; }
+
+/* Parts the motion patterns move: the chevron of a menu trigger (Feedback/Rotate), the trailing chevron of a row (Feedback/Nudge), the check mark (Feedback/Select). */
+.lua-chevron, .lua-menu-check, .lua-menu-check > [data-motion-part="mark"], .lua-tile-box > [data-motion-part="mark"] { display: inline-grid; place-items: center; flex: none; }
+/* Scroll/Lift: a hairline under a sticky bar while content is scrolled under it. */
+:is(.lua-topbar, .lua-mobilebar)[data-scrolled] { box-shadow: 0 var(--stroke-default) 0 var(--color-stroke-subtle); }
