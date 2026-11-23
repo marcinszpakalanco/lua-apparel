@@ -19,7 +19,7 @@ const HANDLES = [
 const PROFILES = HANDLES.map(([handle, outfits], i) => ({
   handle,
   outfits,
-  avatar: `p${(i % 8) + 1}`,
+  avatar: `p${i + 1}`,
   images: [0, 1, 2, 3].map((k) => SAMPLES[(i * 5 + k * 7 + (i % 3)) % SAMPLES.length].id),
 }));
 

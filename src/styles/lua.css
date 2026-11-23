@@ -308,7 +308,7 @@
 .lua-details-title { margin: var(--gap-0); color: var(--color-text-primary); }
 .lua-description-list { margin: var(--gap-0); display: flex; flex-direction: column; }
 .lua-description-item { display: grid; grid-template-columns: var(--size-128) 1fr; gap: var(--gap-16); padding: var(--gap-8) var(--gap-12); border-radius: var(--radius-control-s); }
-.lua-description-item:nth-child(even) { background: var(--lua-fill-control); }
+.lua-description-item:nth-child(odd) { background: var(--lua-fill-control); } /* the first row is the dark one */
 .lua-description-item > dt { color: var(--color-text-secondary); }
 .lua-description-item > dd { margin: var(--gap-0); color: var(--color-text-primary); }
 
@@ -351,6 +351,7 @@
 .lua-comment { display: flex; align-items: flex-start; gap: var(--gap-12); padding: var(--gap-12) var(--gap-0); }
 .lua-comment-avatar { flex: none; width: var(--size-32); height: var(--size-32); display: grid; place-items: center; border-radius: var(--radius-control-full); border: var(--stroke-default) solid var(--color-stroke-subtle); background: var(--lua-fill-avatar); color: var(--color-icon-secondary); }
 .lua-comment .lua-more-text { gap: var(--gap-2); } /* as GridListItem: Notification: the row is 70 px */
+.lua-comment-photo { display: block; width: var(--size-96); height: var(--size-128); margin-block-start: var(--gap-8); border-radius: var(--radius-container-m); object-fit: cover; background: var(--lua-fill-control); }
 .lua-comment-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gap-8); }
 .lua-dialog--photos { position: relative; gap: var(--gap-8); padding: var(--gap-16) var(--gap-16) var(--gap-24); }
 .lua-dialog-corner { position: absolute; top: var(--gap-12); right: var(--gap-12); }

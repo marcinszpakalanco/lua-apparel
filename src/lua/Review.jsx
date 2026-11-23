@@ -36,9 +36,9 @@ const MORE = [
 ];
 // Comments from other people (Figma 7.12): anonymous for everyone but the admin; newest first.
 const COMMENTS = [
-  ['The belt looks too long in the side view.', '10:40am'],
+  ['The belt looks too long in the side view.', '10:40am', 'v3-side'],
   ['Natural linen works. Could we see it in a darker tone?', '10:02am'],
-  ['Love the wrap, but the sleeves still read a bit boxy.', '9:14am'],
+  ['Love the wrap, but the sleeves still read a bit boxy.', '9:14am', 'v3-front'],
 ];
 const VOTES = [['down', '👎', 'Vote down'], ['meh', '😐', 'Vote meh'], ['up', '👍', 'Vote up']];
 const PHOTOS = ['photo-1', 'photo-2', 'photo-3'];
@@ -156,12 +156,13 @@ function Comments() {
       </form>
       <p className="text-body-small lua-comment-note">Comments are anonymous. Only the admin sees who wrote them.</p>
       <ul className="lua-history-list">
-        {comments.map(([text, time], i) => (
+        {comments.map(([text, time, photo], i) => (
           <li className={cx('lua-comment', i === 0 && comments.length > COMMENTS.length && 'motion-enter-fade')} key={text + time}>
             <span className="lua-comment-avatar" aria-hidden="true"><IconUser /></span>
             <span className="lua-more-text">
               <span className="lua-comment-head"><span className="text-body-large lua-history-change">Anonymous</span><span className="text-body-small lua-history-context">{time}</span></span>
               <span className="text-body-medium lua-history-context">{text}</span>
+              {photo && <img className="lua-comment-photo" src={`${import.meta.env.BASE_URL}review/${photo}.jpg`} alt="Photo attached to the comment" loading="lazy" decoding="async" />}
             </span>
           </li>
         ))}
