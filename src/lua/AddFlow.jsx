@@ -207,7 +207,7 @@ export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0
 
             {step === 'looking' && (
               <div className="lua-dialog-content">
-                <p className="text-body-medium lua-add-note" role="status">We're finding the outfits in your {plural(chosen.length, 'image', 'images')}. This takes a few seconds.</p>
+                <p className="text-body-medium lua-add-note" role="status">We're finding the outfits in your {chosen.length === 1 ? 'image' : `${chosen.length} images`}. This takes a few seconds.</p>
                 <div className="lua-tiles">{chosen.map((c, i) => <Tile key={i} src={c.src} label={c.name} isPending />)}</div>
               </div>
             )}
