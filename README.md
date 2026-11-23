@@ -12,7 +12,7 @@ npm run build
 
 Screens (`?screen=<id>`): `sign-in`, `grid`, `grid-loading`, `grid-empty`, `grid-no-results`, `grid-no-matches`, `grid-error`, `grid-generation-failed`, `review`, `review-loading`.
 
-- **Demo bar** (`src/DemoBar.jsx`, spec `demo-bar.md`): a prototype tool fixed to the bottom edge with one tag per state; a tag sets `?screen=<id>` and remounts the app, pressing the selected tag again returns to `grid`. `?bar=0` turns it off (use it for QA and screenshots); below 1024 px it is hidden. Unlike the reference, the stage is not a scroll container: this prototype scrolls the window, so the bar is fixed and the app gets the viewport minus the bar through `--lua-vh`. No feature switches yet.
+- **Demo bar** (`src/DemoBar.jsx`, spec `demo-bar.md`): a prototype tool fixed to the bottom edge with one tag per state; a tag sets `?screen=<id>` and remounts the app, pressing the selected tag again returns to `grid`. `?bar=0` turns it off (use it for QA and screenshots); below 1024 px it is hidden. Unlike the reference, the stage is not a scroll container: this prototype scrolls the window, so the bar is fixed and the app gets the viewport minus the bar through `--lua-vh`. No feature switches yet. The tags "Add a link", "Add images", "Add profiles", "Several outfits", "Link without images" and "Wrong file" (`?screen=add-<demo>`) open the Add dialog and put sample input in, so the whole Add flow can be presented without files or links at hand; from there the presenter clicks through as usual.
 - `src/App.jsx`: the screen map.
 - `src/lua/`: the screens, the sample data, the icons and `useScrollReveal` (the grid entrance: GSAP and ScrollTrigger).
 - `src/serenity/`: Serenity components over React Aria.

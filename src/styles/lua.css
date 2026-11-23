@@ -6,6 +6,7 @@
   --lua-fill-on-media: #00000047; /* the source pill on the reference photo, as set in Figma 7.5; the same in Light and Dark */
   --lua-content-primary: #2b2721;  /* Lua / Content/Primary: primary text, primary icons, the solid button */
   --lua-fill-disabled: #e6e2da;    /* Lua / Fill/Disabled */
+  --lua-fill-avatar: #f5f5f5;      /* the fill of the Serenity Avatar fallback, as in Figma 7.12 (Surface/Sunken is remapped here) */
   --lua-content-disabled: #a8a195; /* Lua / Content/Disabled */
   --lua-surface-collage: #ebe3d8;  /* the collage panel of Sign in: #DECDB9 at 40% over Surface/Page, as in Figma */
 }
@@ -307,7 +308,7 @@
 .lua-modal--l { max-width: calc(var(--size-320) * 2); }
 .lua-modal--s { max-width: calc(var(--size-320) + var(--size-80)); }
 /* More details (Figma 7.14 to 7.17) and Comments (Figma 7.12): rows keep the left edge of their heading (SR-285) */
-.lua-more-button { width: 100%; display: flex; align-items: center; gap: var(--gap-12); padding: var(--gap-12) var(--gap-0); border: none; outline: none; border-radius: var(--radius-control-l); background: transparent; color: var(--color-icon-secondary); text-align: start; cursor: pointer; }
+.lua-more-button { width: 100%; display: flex; align-items: center; gap: var(--gap-8); padding: var(--gap-8) var(--gap-0); border: none; outline: none; border-radius: var(--radius-control-l); background: transparent; color: var(--color-icon-secondary); text-align: start; cursor: pointer; }
 .lua-more-button > :first-child { flex: 1; }
 .lua-more-button[data-hovered] .lua-history-change { text-decoration: underline; }
 .lua-more-value { flex: none; color: var(--color-text-secondary); }
@@ -322,7 +323,8 @@
 .lua-comment-send { position: absolute; right: var(--gap-8); bottom: var(--gap-8); }
 .lua-comment-note { margin: var(--gap-0); color: var(--color-text-tertiary); }
 .lua-comment { display: flex; align-items: flex-start; gap: var(--gap-12); padding: var(--gap-12) var(--gap-0); }
-.lua-comment-avatar { flex: none; width: var(--size-32); height: var(--size-32); display: grid; place-items: center; border-radius: var(--radius-control-full); background: var(--lua-fill-control); color: var(--color-icon-secondary); }
+.lua-comment-avatar { flex: none; width: var(--size-32); height: var(--size-32); display: grid; place-items: center; border-radius: var(--radius-control-full); border: var(--stroke-default) solid var(--color-stroke-subtle); background: var(--lua-fill-avatar); color: var(--color-icon-secondary); }
+.lua-comment .lua-more-text { gap: var(--gap-2); } /* as GridListItem: Notification: the row is 70 px */
 .lua-comment-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gap-8); }
 .lua-dialog--photos { position: relative; gap: var(--gap-8); padding: var(--gap-16) var(--gap-16) var(--gap-24); }
 .lua-dialog-corner { position: absolute; top: var(--gap-12); right: var(--gap-12); }

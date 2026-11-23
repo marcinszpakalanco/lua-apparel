@@ -39,7 +39,11 @@ function Tile({ src, label, isSelected, onChange, isPending }) {
 
 // The "Add" button of the top bar and the one dialog it opens (Figma 6.0 to 6.13):
 // a field for any links and a drop zone for images; a link shows the images it holds, a profile link imports the profile.
-export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0 }) {
+// demo (from ?screen=add-<demo>, set by the demo bar) opens the dialog and puts sample input in, as if the presenter had pasted
+// a link or chosen files: link, images, profiles, outfits, no-images, wrong-file. From there the flow runs as usual.
+const DEMO_FILES = [['03', 'street-look-trench.jpg'], ['11', 'linen-set-front.jpg'], ['13', 'denim-jacket.png']];
+
+export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0, demo = null }) {
   const [isOpen, setOpen] = useState(false);
   const [step, setStep] = useState('add'); // add, looking, outfits
   const [links, setLinks] = useState('');
@@ -55,7 +59,7 @@ export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0
   // The empty grid's "Add reference" opens the same dialog (Figma 5.3 Empty).
   useEffect(() => { if (referenceRequest > 0) setOpen(true); }, [referenceRequest]);
 
-  const reset = () => { clearTimers(); files.forEach((f) => URL.revokeObjectURL(f.src)); setStep('add'); setLinks(''); setLinkState('idle'); setFound([]); setFiles([]); setRejected([]); setOutfits([]); };
+  const reset = () => { clearTimers(); files.forEach((f) => { if (f.src.startsWith('blob:')) URL.revokeObjectURL(f.src); }); setStep('add'); setLinks(''); setLinkState('idle'); setFound([]); setFiles([]); setRejected([]); setOutfits([]); };
   const close = () => { setOpen(false); reset(); };
 
   const lines = useMemo(() => links.split('\n').map((line) => line.trim()).filter(Boolean), [links]);
@@ -82,6 +86,26 @@ export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0
     setFiles((all) => [...all, ...added]);
     later(() => setFiles((all) => all.map((f) => (added.some((a) => a.id === f.id) ? { ...f, isPending: false } : f))), 1100);
   };
+
+  // Sample images stand in for files from the presenter's disk.
+  const takeSamples = (count) => {
+    const added = DEMO_FILES.slice(0, count).map(([id, name]) => ({ id: `demo-${id}`, name, src: image(id), isPending: true, isSelected: true }));
+    setFiles((all) => [...all, ...added]);
+    later(() => setFiles((all) => all.map((f) => (added.some((a) => a.id === f.id) ? { ...f, isPending: false } : f))), 1100);
+  };
+  useEffect(() => {
+    if (!demo) return;
+    setOpen(true);
+    later(() => {
+      if (demo === 'link') setLinks('instagram.com/p/DCx4mQ2tL9a');
+      if (demo === 'profiles') setLinks('instagram.com/annelauremais\ninstagram.com/leandramcohen\ninstagram.com/taylorlashae');
+      if (demo === 'no-images') setLinks('example.com/about');
+      if (demo === 'images') takeSamples(3);
+      if (demo === 'outfits') takeSamples(1);
+      if (demo === 'wrong-file') { takeSamples(1); setRejected([{ id: 'demo-rejected', name: 'lookbook-scan.tiff' }]); }
+    }, 900);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const chosen = [...files.filter((f) => f.isSelected && !f.isPending).map((f) => ({ src: f.src, name: f.name })), ...found.filter((f) => f.isSelected).map((f) => ({ src: image(f.id), name: 'the image from the link' }))];
   const isBusy = files.some((f) => f.isPending) || linkState === 'reading';

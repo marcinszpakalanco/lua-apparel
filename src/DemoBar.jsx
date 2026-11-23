@@ -8,7 +8,8 @@ const cx = (...a) => a.filter(Boolean).join(' ');
 // [screen id, label]: the ids are the ?screen= ids the app already understands.
 const STATES = [
   ['sign-in', 'Sign in'], ['grid-loading', 'Loading'], ['grid-empty', 'Empty'], ['grid-no-results', 'No results'], ['grid-no-matches', 'No matches'],
-  ['grid-error', "Couldn't load"], ['grid-generation-failed', 'Generation failed'], ['review', 'Review'], ['review-loading', 'Review loading'],
+  ['grid-error', "Couldn't load"], ['add-link', 'Add a link'], ['add-images', 'Add images'], ['add-profiles', 'Add profiles'], ['add-outfits', 'Several outfits'],
+  ['add-no-images', 'Link without images'], ['add-wrong-file', 'Wrong file'], ['grid-generation-failed', 'Generation failed'], ['review', 'Review'], ['review-loading', 'Review loading'],
 ];
 const DEFAULT_SCREEN = 'grid';
 

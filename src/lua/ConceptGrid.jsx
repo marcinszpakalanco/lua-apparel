@@ -282,7 +282,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
           <SearchField aria-label="Search concepts" value={query} onChange={setQuery} className="lua-search">
             <Input placeholder="Search concepts" className={({ isFocusVisible }) => cx('lua-search-input text-body-medium motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')} />
           </SearchField>
-          <div className="lua-topbar-trailing"><AddFlow onAddReference={addReference} onImportProfiles={importProfiles} referenceRequest={referenceRequest} /></div>
+          <div className="lua-topbar-trailing"><AddFlow onAddReference={addReference} onImportProfiles={importProfiles} referenceRequest={referenceRequest} demo={state && state.startsWith('add-') ? state.slice(4) : null} /></div>
         </header>
 
         <div className="lua-toolbar">
