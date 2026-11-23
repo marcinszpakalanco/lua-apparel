@@ -19,6 +19,11 @@ const SCREENS = {
   models: ({ go }) => <ConceptGrid section="profiles" profilesTab="models" onSignOut={() => go('sign-in')} />, // Figma 5.2 Models
   // Figma 5.1, 5.3, 5.4 and the states 5.9 to 5.13 of the Profiles page.
   ...Object.fromEntries([['profile', 'profiles'], ['profiles-empty', 'profiles'], ['profiles-loading', 'profiles'], ['profiles-error', 'profiles'], ['model', 'models'], ['models-new', 'models'], ['models-empty', 'models'], ['model-failed', 'models']].map(([id, tab]) => [id, ({ go }) => <ConceptGrid section="profiles" profilesTab={tab} profilesState={id} onSignOut={() => go('sign-in')} />])),
+  // Figma 6.0 to 6.6 (Shell and account) and 1.1 Access denied.
+  ...Object.fromEntries(['notifications', 'notifications-empty', 'notifications-loading', 'notifications-error'].map((id) => [id, ({ go }) => <ConceptGrid section="notifications" shellState={id === 'notifications' ? null : id} onSignOut={() => go('sign-in')} />])),
+  mine: ({ go }) => <ConceptGrid section="mine" onSignOut={() => go('sign-in')} />,
+  'mine-empty': ({ go }) => <ConceptGrid section="mine" state="mine-empty" onSignOut={() => go('sign-in')} />,
+  'access-denied': ({ go }) => <SignIn isDenied onContinue={() => go('grid')} />,
   'review-loading': ({ go }) => <ConceptGrid initialReview reviewLoading onSignOut={() => go('sign-in')} />, // Figma 4.17 Loading, held
 };
 

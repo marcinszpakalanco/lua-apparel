@@ -68,7 +68,8 @@ function CollageTile({ tile }) {
 }
 
 // Sign in: one button. In the prototype it signs nobody in; it shows Feedback/Pending for a moment and opens the Concept grid.
-export function SignIn({ onContinue }) {
+// isDenied: Figma 1.1 Access denied, the same layout with other words.
+export function SignIn({ onContinue, isDenied = false }) {
   const [isPending, setPending] = useState(false);
 
   const start = () => {
@@ -83,13 +84,13 @@ export function SignIn({ onContinue }) {
         <header className="lua-signin-header"><Logo /></header>
         <div className="lua-signin-content">
           <div className="lua-signin-intro">
-            <Heading level={1} className="text-title-small lua-signin-title">Every apparel concept, reviewed in one place</Heading>
-            <p className="text-body-large lua-signin-subline">Browse concepts, vote and shape them with AI. Sign in with your Lua Google account.</p>
+            <Heading level={1} className="text-title-small lua-signin-title">{isDenied ? "This Google account doesn't have access" : 'Every apparel concept, reviewed in one place'}</Heading>
+            <p className="text-body-large lua-signin-subline">{isDenied ? 'Lua is open to the Lua Apparel team. Sign in with another account or ask your admin for access.' : 'Browse concepts, vote and shape them with AI. Sign in with your Lua Google account.'}</p>
           </div>
           <div className="lua-signin-actions">
             <Button variant="solid" tone="primary" size="l" isPending={isPending} pendingLabel="Signing in" onPress={start} className="lua-signin-button">
               <IconGoogle />
-              Continue with Google
+              {isDenied ? 'Use another account' : 'Continue with Google'}
             </Button>
             <p className="text-body-small lua-signin-legal">By continuing, you agree to our <span className="lua-signin-legal-link">Terms and privacy</span>.</p>
           </div>

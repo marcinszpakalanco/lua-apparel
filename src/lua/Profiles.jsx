@@ -112,10 +112,10 @@ function ProfilePage({ profile, onBack }) {
     {/* outside the animated block, so it can sit over the top bar on desktop */}
     <Back label="Back to profiles" onPress={onBack} />
     <div className="lua-detail motion-enter-fade">
-      <header className="lua-detail-header">
+      <header className="lua-detail-header lua-detail-header--profile">
         <img className="lua-detail-avatar" src={person(profile.avatar)} alt="" />
         <div className="lua-detail-text">
-          <h1 className="text-subtitle-large lua-detail-title">@{profile.handle}</h1>
+          <h1 className="text-title-small lua-detail-title">@{profile.handle}</h1>
           <p className="text-body-medium lua-detail-meta">{number.format(profile.outfits)} outfits · Imported Nov 20, 2026 · instagram.com/{profile.handle}</p>
         </div>
       </header>

@@ -523,3 +523,23 @@ html[data-demo-bar] { --demo-bar-h: calc(var(--component-height-control-l) + var
   .lua-review-controls > .lua-sort { grid-column: 2; grid-row: 1; align-self: start; }
   .lua-review-heading .lua-toggle-group { grid-column: 1 / -1; }
 }
+
+/* ---------- Profile identity block by the Serenity profile rule SR-228 (Figma 5.1): the avatar on its own row, the name below ---------- */
+.lua-detail-header--profile { flex-direction: column; align-items: flex-start; gap: var(--gap-16); }
+.lua-detail-header--profile .lua-detail-avatar { width: var(--size-128); height: var(--size-128); }
+@media (max-width: 1023px) { .lua-detail-header--profile .lua-detail-avatar { width: var(--size-80); height: var(--size-80); } }
+/* ---------- Shell and account (Figma 6.0 to 6.6) ---------- */
+.lua-rail-account, .lua-mobilebar-account { border: none; background: transparent; padding: var(--gap-0); cursor: pointer; outline: none; }
+.lua-account-popover { width: calc(var(--size-160) + var(--size-80)); }
+.lua-account-identity { display: flex; flex-direction: column; padding: var(--gap-12) var(--gap-12) var(--gap-4); }
+.lua-notifications { display: flex; flex-direction: column; align-items: center; padding: var(--gap-8) var(--gap-16) var(--gap-64); }
+.lua-notification-list { width: 100%; max-width: calc(var(--size-480) + var(--size-160) + var(--size-80)); list-style: none; margin: var(--gap-0); padding: var(--gap-0); display: flex; flex-direction: column; }
+.lua-notification { width: 100%; display: flex; align-items: flex-start; gap: var(--gap-12); padding: var(--gap-12) var(--gap-8); border: none; border-radius: var(--radius-container-m); background: transparent; text-align: start; color: inherit; outline: none; cursor: pointer; }
+.lua-notification[data-hovered] { background: var(--lua-fill-control); }
+.lua-notification .lua-more-text { gap: var(--gap-2); }
+.lua-notification-time { display: inline-flex; align-items: center; gap: var(--gap-8); flex: none; }
+.lua-notification-dot { width: var(--size-8); height: var(--size-8); border-radius: var(--radius-control-full); background: var(--color-icon-info); }
+.lua-notification-avatar--loading { flex: none; width: var(--size-32); height: var(--size-32); border-radius: var(--radius-control-full); background: var(--lua-fill-control); }
+.lua-notification-skeletons { gap: var(--gap-8) !important; padding-block-start: var(--gap-4); }
+.lua-notification-skeletons .lua-skeleton { height: var(--size-16); }
+ul.lua-notification-list > li.lua-notification { cursor: default; }
