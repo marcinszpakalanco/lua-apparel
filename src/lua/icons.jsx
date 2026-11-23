@@ -16,6 +16,7 @@ export const IconSearch = ({ size }) => <Stroke size={size} d="M13.5 13.5L10.6 1
 export const IconInbox = ({ size }) => <Stroke size={size} d="M2.5 9.5H5.5C5.5 10.6 6.6 11.5 8 11.5C9.4 11.5 10.5 10.6 10.5 9.5H13.5M4.5 3H11.5C12.6 3 13.5 3.9 13.5 5V11C13.5 12.1 12.6 13 11.5 13H4.5C3.4 13 2.5 12.1 2.5 11V5C2.5 3.9 3.4 3 4.5 3Z" />;
 export const IconFilter = ({ size }) => <Stroke size={size} d="M2.5 4.5H13.5M4.5 8H11.5M6.5 11.5H9.5" />;
 export const IconAlertTriangle = ({ size }) => <Stroke size={size} d="M8 6V8.75M8 11H8.01M6.9 2.9L2.2 11.1C1.7 12 2.3 13 3.3 13H12.7C13.7 13 14.3 12 13.8 11.1L9.1 2.9C8.6 2.05 7.4 2.05 6.9 2.9Z" />;
+export const IconCheck = () => <Stroke d="M3.5 8.5L6.5 11.5L12.5 4.5" />;
 export const IconPlus = () => <Stroke d="M8 3V13M3 8H13" />;
 export const IconChevronDown = () => <Stroke d="M5.33337 6.66675L8.00004 9.33341L10.6667 6.66675" />;
 export const IconSort = () => <Stroke d="M8.66663 10.8333L11 13.1666L13.3333 10.8333M11 13.1666V2.83325M4.99996 13.1666V2.83325M7.33329 5.16659L4.99996 2.83325L2.66663 5.16659" />;

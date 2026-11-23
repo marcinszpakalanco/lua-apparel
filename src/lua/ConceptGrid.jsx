@@ -109,35 +109,48 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   const later = (fn, ms) => { timers.current.push(window.setTimeout(fn, ms)); };
   const dismissToast = useCallback(() => setToast(null), []);
 
-  // 6.4 Generating, then 6.5 Concept added. The prototype generates nothing: after a few seconds the placeholder turns into a sample concept.
-  const addReference = () => {
-    const sample = SAMPLES.find((concept) => concept.id === '03');
-    const id = `added-${Date.now()}`;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    setAdded((list) => [{ ...sample, id, image: sample.id, name: 'Street look trench', isGenerating: true }, ...list]);
-    setToast({ id: `${id}-generating`, tone: 'neutral', label: 'Generating the tri-view', description: 'This takes about a minute.' });
-    later(() => {
-      setAdded((list) => list.map((concept) => (concept.id === id ? { ...concept, isGenerating: false } : concept)));
-      setToast({
-        id: `${id}-added`,
-        tone: 'success',
-        label: 'Concept added',
-        timeout: 8000,
-        action: {
-          label: 'View',
-          hint: 'Show the new concept',
-          onPress: () => {
-            setToast(null);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            const card = gridRef.current && gridRef.current.querySelector(`[data-added="${id}"] .lua-card`);
-            if (card) card.focus({ preventScroll: true });
-          },
+  // 6.8 Generating, then 6.9 Concept added. The prototype generates nothing: after a few seconds the placeholders turn into sample concepts.
+  const finish = (ids) => {
+    setAdded((list) => list.map((concept) => (ids.includes(concept.id) ? { ...concept, isGenerating: false } : concept)));
+    setToast({
+      id: `${ids[0]}-added`,
+      tone: 'success',
+      label: ids.length === 1 ? 'Concept added' : `${ids.length} concepts added`,
+      timeout: 8000,
+      action: {
+        label: 'View',
+        hint: ids.length === 1 ? 'Show the new concept' : 'Show the new concepts',
+        onPress: () => {
+          setToast(null);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          const card = gridRef.current && gridRef.current.querySelector(`[data-added="${ids[0]}"] .lua-card`);
+          if (card) card.focus({ preventScroll: true });
         },
-      });
-    }, 5000);
+      },
+    });
   };
+  const generate = (ids) => {
+    setToast({ id: `${ids[0]}-generating`, tone: 'neutral', label: ids.length === 1 ? 'Generating the tri-view' : `Generating ${ids.length} tri-views`, description: 'This takes about a minute.' });
+    later(() => finish(ids), 5000);
+  };
+  const addReference = (count = 1) => {
+    const stamp = Date.now();
+    const fresh = Array.from({ length: count }, (_, i) => { const sample = SAMPLES[(3 + i * 7) % SAMPLES.length]; return { ...sample, id: `added-${stamp}-${i}`, image: sample.id, name: i === 0 ? 'Street look trench' : sample.name, isGenerating: true }; });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setHeld(null);
+    setAdded((list) => [...fresh, ...list]);
+    generate(fresh.map((concept) => concept.id));
+  };
+  // 6.13 Generation failed, held: the placeholder stays and a danger toast offers to try again.
+  useEffect(() => {
+    if (state !== 'generation-failed') return;
+    const sample = SAMPLES.find((concept) => concept.id === '03');
+    setAdded([{ ...sample, id: 'added-failed', image: sample.id, name: 'Street look trench', isGenerating: true }]);
+    setToast({ id: 'generation-failed', tone: 'danger', label: "We couldn't generate the tri-view", description: 'The reference stays here. Try again.', action: { label: 'Try again', hint: 'Generate the tri-view again', onPress: () => generate(['added-failed']) } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // 6.8 Import started: a toast now, a notification when the outfits are ready.
+  // 6.10 Import started: a toast now, a notification when the outfits are ready.
   const importProfiles = (count) => {
     setToast({ id: `import-${Date.now()}`, tone: 'neutral', label: count === 1 ? 'Importing 1 profile' : `Importing ${count} profiles`, description: "We'll notify you when the outfits are ready.", timeout: 8000 });
     later(() => setNotification(true), 9000);
@@ -153,6 +166,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (held === 'empty' || held === 'error' || held === 'no-matches') return [];
+    // (generation-failed keeps the grid as it is)
     return CONCEPTS.filter((c) => (gender === 'all' || c.gender === gender || c.gender === 'unisex') && (!q || c.name.toLowerCase().includes(q)));
   }, [gender, query, held]);
 

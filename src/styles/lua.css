@@ -185,6 +185,28 @@
 .lua-dropzone { display: flex; flex-direction: column; align-items: center; gap: var(--gap-16); padding: var(--gap-24); border: var(--stroke-default) dashed var(--color-stroke-control); border-radius: var(--radius-height-field-m); background: var(--color-surface-default); text-align: center; outline: none; }
 .lua-dropzone.is-drop-target { border-style: solid; border-color: var(--color-text-primary); background: var(--lua-fill-control); }
 .lua-dropzone-icon { display: grid; color: var(--color-icon-secondary); }
+/* The Add dialog (Figma 6.0 to 6.13): the drop zone is 270 px high, 190 px once images are chosen, its content centred */
+.lua-dropzone { justify-content: center; min-height: calc(var(--size-128) * 2 + var(--size-12) + var(--size-2)); }
+.lua-dropzone.has-files { min-height: calc(var(--size-160) + var(--size-28) + var(--size-2)); }
+.lua-add-status { display: flex; align-items: center; gap: var(--gap-8); margin: var(--gap-0); color: var(--color-text-secondary); }
+.lua-add-note { margin: var(--gap-0); color: var(--color-text-primary); }
+.lua-field-error { color: var(--color-text-danger); }
+.lua-field[data-invalid] .lua-input { border-color: var(--color-stroke-danger-default); }
+.lua-file.is-invalid { border-color: var(--color-stroke-danger-default); }
+.lua-file-error { color: var(--color-text-danger); }
+/* Local Tile: image, laid out like the main grid: 3 columns (2 under 768), the width of the column, the height of the image */
+.lua-tiles { columns: 3; column-gap: var(--gap-8); }
+.lua-tile { position: relative; display: block; margin-block-end: var(--gap-8); break-inside: avoid; border-radius: var(--radius-container-s); overflow: hidden; outline: none; cursor: pointer; background: var(--lua-fill-control); }
+.lua-tile img { display: block; width: 100%; height: auto; }
+.lua-tile-box { position: absolute; top: var(--gap-6); left: var(--gap-6); width: var(--size-20); height: var(--size-20); display: grid; place-items: center; border: var(--stroke-default) solid var(--color-stroke-control); border-radius: var(--radius-control-s); background: var(--lua-surface-page); color: var(--color-text-inverse-default); }
+.lua-tile[data-selected] .lua-tile-box { border-color: var(--lua-content-primary); background: var(--lua-content-primary); }
+.lua-tile.is-pending { cursor: default; }
+.lua-tile-scrim { position: absolute; inset: 0; display: grid; place-items: center; background: var(--color-surface-scrim); color: var(--color-text-inverse-default); }
+.lua-toast-icon--danger { color: var(--color-icon-oncontrast-danger); }
+@media (max-width: 767px) {
+  .lua-tiles { columns: 2; }
+  .lua-dropzone.has-files { min-height: var(--gap-0); }
+}
 .lua-dropzone-text { display: flex; flex-direction: column; gap: var(--gap-4); }
 .lua-dropzone-label { color: var(--color-text-primary); }
 .lua-dropzone-description { color: var(--color-text-secondary); }

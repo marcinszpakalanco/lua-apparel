@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import { Tooltip } from '../serenity/Tooltip.jsx';
-import { IconCheckCircle, IconClose } from './icons.jsx';
+import { IconAlertTriangle, IconCheckCircle, IconClose } from './icons.jsx';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
@@ -32,6 +32,7 @@ export function Toast({ toast, onDismiss }) {
       {shown && (
         <div key={shown.id} className={cx('lua-toast effect-elevation-overlay-borderless motion-enter-toast motion-exit-toast', isExiting && 'is-exiting')}>
           {shown.tone === 'success' && <span className="lua-toast-icon"><IconCheckCircle /></span>}
+          {shown.tone === 'danger' && <span className="lua-toast-icon lua-toast-icon--danger"><IconAlertTriangle size={20} /></span>}
           <div className="lua-toast-content">
             <span className="text-label-medium lua-toast-label">{shown.label}</span>
             {shown.description && <span className="text-caption-medium lua-toast-description">{shown.description}</span>}
