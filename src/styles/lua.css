@@ -3,10 +3,10 @@
 :root {
   --lua-surface-page: #f4f2ed;     /* Lua / Surface/Page: the one background of the product, overlays included */
   --lua-fill-control: #ece9e4;     /* Lua / Fill/Control: controls and loading placeholders on the page */
-  --lua-fill-on-media: #00000047; /* the source pill on the reference photo, as set in Figma 7.5; the same in Light and Dark */
+  --lua-fill-on-media: #00000047; /* the source pill on the reference photo, as set in Figma 4.3; the same in Light and Dark */
   --lua-content-primary: #2b2721;  /* Lua / Content/Primary: primary text, primary icons, the solid button */
   --lua-fill-disabled: #e6e2da;    /* Lua / Fill/Disabled */
-  --lua-fill-avatar: #f5f5f5;      /* the fill of the Serenity Avatar fallback, as in Figma 7.12 (Surface/Sunken is remapped here) */
+  --lua-fill-avatar: #f5f5f5;      /* the fill of the Serenity Avatar fallback, as in Figma 4.10 (Surface/Sunken is remapped here) */
   --lua-content-disabled: #a8a195; /* Lua / Content/Disabled */
   --lua-surface-collage: #ebe3d8;  /* the collage panel of Sign in: #DECDB9 at 40% over Surface/Page, as in Figma */
 }
@@ -79,7 +79,7 @@
 .lua-collage-meta { color: var(--color-text-secondary); }
 .lua-collage-title { color: var(--color-text-primary); }
 
-/* ---------- App shell (Figma 5.0): one background, a collapsed rail, no Pane ---------- */
+/* ---------- App shell (Figma 2.0): one background, a collapsed rail, no Pane ---------- */
 .lua-shell { display: flex; min-height: var(--lua-vh); }
 .lua-rail { position: sticky; top: var(--gap-0); align-self: flex-start; height: var(--lua-vh); width: var(--size-72); flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--gap-24); padding: var(--gap-16) var(--gap-12) var(--gap-12); }
 .lua-rail-logo { width: var(--size-48); height: var(--size-48); display: grid; place-items: center; padding: var(--gap-0); border: none; outline: none; border-radius: var(--radius-control-xl); background: transparent; color: var(--color-icon-primary); cursor: pointer; }
@@ -108,11 +108,11 @@
 .lua-search-input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .lua-search-input[data-hovered] { background: color-mix(in srgb, var(--lua-fill-control) 92%, var(--lua-content-primary)); }
 .lua-topbar-trailing { grid-column: 3; justify-self: end; }
-/* Figma 5.8 to 5.10: filter suggestions under the Search field */
+/* Figma 2.8 to 2.10: filter suggestions under the Search field */
 .lua-search { position: relative; }
 .lua-suggestions { position: absolute; top: calc(100% + var(--gap-4)); left: var(--gap-0); right: var(--gap-0); z-index: 5; margin: var(--gap-0); max-height: 60vh; overflow: auto; list-style: none; border: var(--stroke-default) solid var(--color-stroke-subtle); border-radius: var(--radius-container-m); background: var(--color-surface-default); }
 .lua-suggestions .lua-menu-item:hover { background: var(--lua-fill-control); }
-/* Figma 5.7 Sort menu */
+/* Figma 2.7 Sort menu */
 .lua-sort-popover { width: calc(var(--size-160) + var(--size-16)); border: var(--stroke-default) solid var(--color-stroke-subtle); }
 .lua-menu-item--check { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--gap-8); color: var(--color-icon-primary); }
 
@@ -130,7 +130,7 @@
 .lua-sort { display: inline-flex; align-items: center; gap: var(--gap-4); height: var(--size-32); padding-inline: var(--gap-8); border: none; outline: none; border-radius: var(--radius-control-full); background: transparent; color: var(--color-text-secondary); cursor: pointer; }
 .lua-sort[data-hovered] { background: var(--color-fill-tertiary-hover); color: var(--color-text-primary); }
 
-/* ---------- Profiles (Figma 8.0) and Models (8.2) ---------- */
+/* ---------- Profiles (Figma 5.0) and Models (5.2) ---------- */
 .lua-profiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-40) var(--gap-16); padding: var(--gap-4) var(--gap-16) var(--gap-64); }
 .lua-profile-collage { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-2); aspect-ratio: 1; border-radius: var(--radius-container-xl); overflow: hidden; }
 .lua-profile-collage > img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; background: var(--lua-fill-control); }
@@ -154,7 +154,7 @@
 /* ---------- Concept grid: masonry columns of ConceptCard ---------- */
 .lua-grid { display: flex; align-items: flex-start; gap: var(--gap-16); padding: var(--gap-4) var(--gap-16) var(--gap-64); }
 .lua-grid-column { flex: 1; min-width: var(--gap-0); display: flex; flex-direction: column; gap: var(--gap-16); }
-/* EmptyState (Figma 5.3 to 5.6): centred in the place of the grid, one viewport high with the shell */
+/* EmptyState (Figma 2.3 to 2.6): centred in the place of the grid, one viewport high with the shell */
 .lua-empty-state { flex: 1; min-height: calc(var(--lua-vh) - var(--size-160) - var(--size-64)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--gap-16); padding: var(--gap-16); text-align: center; }
 .lua-empty-icon { display: grid; place-items: center; color: var(--color-text-secondary); }
 .lua-empty-text { display: flex; flex-direction: column; gap: var(--gap-4); }
@@ -190,7 +190,7 @@
   .lua-grid-column { gap: var(--gap-12); }
 }
 
-/* ---------- Add flow (Figma 6.0 to 6.8): overlays keep the page colour, a stroke sets them apart ---------- */
+/* ---------- Add flow (Figma 3.0 to 3.8): overlays keep the page colour, a stroke sets them apart ---------- */
 .lua-card-slot { display: block; overflow-clip-margin: var(--gap-8); }
 .lua-popover { width: calc(var(--size-160) + var(--size-80)); border-radius: var(--radius-container-m); background: var(--color-surface-default); }
 .lua-menu { display: flex; flex-direction: column; padding: var(--gap-4); outline: none; }
@@ -217,7 +217,7 @@
 .lua-dropzone { display: flex; flex-direction: column; align-items: center; gap: var(--gap-16); padding: var(--gap-24); border: var(--stroke-default) dashed var(--color-stroke-control); border-radius: var(--radius-height-field-m); background: var(--color-surface-default); text-align: center; outline: none; }
 .lua-dropzone.is-drop-target { border-style: solid; border-color: var(--color-text-primary); background: var(--lua-fill-control); }
 .lua-dropzone-icon { display: grid; color: var(--color-icon-secondary); }
-/* The Add dialog (Figma 6.0 to 6.13): the drop zone is 270 px high, 190 px once images are chosen, its content centred */
+/* The Add dialog (Figma 3.0 to 3.13): the drop zone is 270 px high, 190 px once images are chosen, its content centred */
 .lua-dropzone { justify-content: center; min-height: calc(var(--size-128) * 2 + var(--size-12) + var(--size-2)); }
 .lua-dropzone.has-files { min-height: calc(var(--size-160) + var(--size-28) + var(--size-2)); }
 .lua-add-status { display: flex; align-items: center; gap: var(--gap-8); margin: var(--gap-0); color: var(--color-text-secondary); }
@@ -273,7 +273,7 @@
 .srn-keyboard { display: inline-flex; gap: var(--gap-2); }
 .srn-keyboard-symbol { font: inherit; color: var(--color-text-inverse-subtle); }
 
-/* ---------- Review mode (Figma 7.0 to 7.11): one column of at most 720 px ---------- */
+/* ---------- Review mode (Figma 4.0 to 4.9): one column of at most 720 px ---------- */
 .lua-icon-button--m { width: var(--size-40); height: var(--size-40); }
 .lua-icon-button--s { width: var(--size-32); height: var(--size-32); }
 .lua-icon-button[data-disabled] { color: var(--lua-content-disabled); cursor: default; }
@@ -295,7 +295,7 @@
 .lua-view { flex: 1; min-width: var(--gap-0); height: var(--size-480); display: grid; place-items: center; padding: var(--gap-0); border: none; border-radius: var(--radius-container-xl); overflow: hidden; background: var(--lua-fill-control); }
 .lua-view > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .lua-view-empty { color: var(--color-text-tertiary); }
-/* One height for Tri-view, Layout and Reference (Figma 7.0, 7.4, 7.5), so nothing below moves when the view switches */
+/* One height for Tri-view, Layout and Reference (Figma 4.0, 4.2, 4.3), so nothing below moves when the view switches */
 .lua-reference { position: relative; flex: none; width: min(100%, var(--size-480)); height: var(--size-480); display: flex; }
 .lua-view--reference { flex: 1; cursor: zoom-in; outline: none; }
 .lua-reference-source { position: absolute; left: 50%; bottom: var(--gap-12); transform: translateX(-50%); max-width: calc(100% - var(--gap-24)); margin: var(--gap-0); padding: var(--gap-6) var(--gap-12); border-radius: var(--radius-control-full); background: var(--lua-fill-on-media); color: var(--color-text-staticwhite-default); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
@@ -340,7 +340,7 @@
 /* Reference photos dialog */
 .lua-modal--l { max-width: calc(var(--size-320) * 2); }
 .lua-modal--s { max-width: calc(var(--size-320) + var(--size-80)); }
-/* More details (Figma 7.14 to 7.17) and Comments (Figma 7.12): rows keep the left edge of their heading (SR-285) */
+/* More details (Figma 4.12 to 4.15) and Comments (Figma 4.10): rows keep the left edge of their heading (SR-285) */
 .lua-more-button { width: 100%; display: flex; align-items: center; gap: var(--gap-8); padding: var(--gap-8) var(--gap-0); border: none; outline: none; border-radius: var(--radius-control-l); background: transparent; color: var(--color-icon-secondary); text-align: start; cursor: pointer; }
 .lua-more-button > :first-child { flex: 1; }
 .lua-more-button[data-hovered] .lua-history-change { text-decoration: underline; }
@@ -376,7 +376,7 @@
 }
 @media (max-width: 767px) {
   .lua-details { grid-template-columns: 1fr; }
-  /* 390: the name over the view switch; every view shares one height, the content width, so nothing below moves (Figma 7.0, 7.4, 7.5 at 390) */
+  /* 390: the name over the view switch; every view shares one height, the content width, so nothing below moves (Figma 4.0, 4.2, 4.3 at 390) */
   .lua-review-heading { flex-direction: column; align-items: stretch; }
   .lua-review-heading .lua-toggle-group { width: 100%; }
   .lua-review-heading .lua-toggle { flex: 1; }
@@ -388,7 +388,7 @@
   .lua-reference-date { display: none; }
 }
 
-/* ---------- Below 1024 (SR-276; Figma 5.0, 5.2, 6.x and 7.x at 768 and 390) ----------
+/* ---------- Below 1024 (SR-276; Figma 2.0, 2.2, 6.x and 7.x at 768 and 390) ----------
    A top bar replaces the rail: menu, logo, search, notifications, account. The menu opens the navigation as a drawer from the start edge
    (Enter/Sheet with Enter/Scrim). Add is a floating icon button at the bottom right; its menu opens above it. */
 .lua-mobilebar, .lua-rail-close, .lua-rail-label, .lua-drawer-scrim { display: none; }
@@ -456,7 +456,7 @@ html[data-demo-bar] { --demo-bar-h: calc(var(--component-height-control-l) + var
   .srn-demo-bar { display: none; }
 }
 
-/* ---------- Profile page (Figma 8.1), model page (8.3), list states (8.6 to 8.13) ---------- */
+/* ---------- Profile page (Figma 5.1), model page (5.3), list states (5.6 to 5.13) ---------- */
 .lua-detail { display: flex; flex-direction: column; }
 .lua-detail-back { padding: var(--gap-4) var(--gap-4) var(--gap-0); }
 .lua-detail-header { display: flex; align-items: center; gap: var(--gap-16); padding: var(--gap-4) var(--gap-16) var(--gap-8); }
@@ -499,7 +499,7 @@ html[data-demo-bar] { --demo-bar-h: calc(var(--component-height-control-l) + var
   .lua-model-render--large { width: 100%; height: auto; aspect-ratio: 2 / 3; }
   .lua-model-details { max-width: none; flex: none; }
 }
-/* ---------- Review: the model switch (Figma 7.20, 7.21) ---------- */
+/* ---------- Review: the model switch (Figma 4.18, 4.19) ---------- */
 .lua-review-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-8); }
 .lua-view { position: relative; }
 .lua-view-scrim { z-index: 1; }

@@ -1,4 +1,4 @@
-// The 30 sample concepts of the Figma screen 5.0 (images generated with Figma AI), in the order of its rows.
+// The 30 sample concepts of the Figma screen 2.0 (images generated with Figma AI), in the order of its rows.
 export const SAMPLES = [
   {
     "id": "00",

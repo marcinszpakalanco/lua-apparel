@@ -13,7 +13,7 @@ const person = (file) => `${import.meta.env.BASE_URL}people/${file}.jpg`;
 const added = (file) => `${import.meta.env.BASE_URL}add/${file}`;
 const number = new Intl.NumberFormat('en-US');
 
-// Figma 8.0 Profiles: the first eight are the profiles of the Figma screen; the rest make the list long enough to scroll.
+// Figma 5.0 Profiles: the first eight are the profiles of the Figma screen; the rest make the list long enough to scroll.
 const HANDLES = [
   ['annelauremais', 1240], ['leandramcohen', 3118], ['taylorlashae', 2310], ['matildadjerf', 3904],
   ['pernilleteisbaek', 4102], ['emmachamberlain', 1876], ['devonleecarlson', 962], ['camillecharriere', 2745],
@@ -29,7 +29,7 @@ const PROFILES = HANDLES.map(([handle, outfits], i) => ({
   images: [0, 1, 2, 3].map((k) => SAMPLES[(i * 5 + k * 7 + (i % 3)) % SAMPLES.length].id),
 }));
 
-// Figma 8.2 Models: a render of the person on a plain background, the name and the measurements AI estimated.
+// Figma 5.2 Models: a render of the person on a plain background, the name and the measurements AI estimated.
 const MODELS = [
   { id: 'mia', name: 'Mia', gender: 'women', rows: [['Height', '174 cm'], ['Weight', '58 kg'], ['Bust', '84 cm'], ['Waist', '64 cm'], ['Hips', '90 cm'], ['Inseam', '80 cm']] },
   { id: 'leo', name: 'Leo', gender: 'men', rows: [['Height', '186 cm'], ['Weight', '78 kg'], ['Chest', '100 cm'], ['Waist', '82 cm'], ['Hips', '96 cm'], ['Inseam', '84 cm']] },
@@ -38,7 +38,7 @@ const AVA = { id: 'ava', name: 'Ava', gender: 'women', rows: [['Height', '168 cm
 const line = (model) => model.rows.filter(([term]) => term !== 'Hips').map(([term, value], i) => (i < 2 ? value : `${term} ${value}`)).join(' · ');
 const SAMPLE_PHOTOS = [{ id: 'outfit-1', name: 'outfit-1.jpg', src: added('outfit-1.jpg') }, { id: 'winter-walk', name: 'winter-walk.jpg', src: added('winter-walk.jpg') }];
 
-// The sort button and its menu, as on the concept grid (Figma 5.7).
+// The sort button and its menu, as on the concept grid (Figma 2.7).
 const SORTS = [['newest', 'Newest'], ['top', 'Top rated'], ['oldest', 'Oldest']];
 const order = (list, sort, top) => (sort === 'oldest' ? [...list].reverse() : sort === 'top' ? [...list].sort(top) : list);
 function Sort({ label, value, onChange }) {
@@ -62,7 +62,7 @@ function Sort({ label, value, onChange }) {
   );
 }
 
-// Serenity EmptyState, as on the concept grid (Figma 8.9, 8.11, 8.12).
+// Serenity EmptyState, as on the concept grid (Figma 5.9, 5.11, 5.12).
 function EmptyState({ icon, label, description, action, onAction, size = 'm' }) {
   return (
     <div className="lua-empty-state motion-enter-fade" role="status">
@@ -102,7 +102,7 @@ function Back({ label, onPress }) {
   );
 }
 
-// Figma 8.1 Profile: the person's photo, handle and meta, then their outfits.
+// Figma 5.1 Profile: the person's photo, handle and meta, then their outfits.
 function ProfilePage({ profile, onBack }) {
   const [gender, setGender] = useState('all');
   const [sort, setSort] = useState('newest');
@@ -133,7 +133,7 @@ function ProfilePage({ profile, onBack }) {
   );
 }
 
-// Figma 8.3 Model: the render, the measurements AI estimated, the reference photos, then the outfits on this model.
+// Figma 5.3 Model: the render, the measurements AI estimated, the reference photos, then the outfits on this model.
 function ModelPage({ model, onBack }) {
   const [sort, setSort] = useState('newest');
   const concepts = useMemo(() => order(SAMPLES.filter((c) => c.gender === model.gender || c.gender === 'unisex').slice(0, 18), sort, (a, b) => a.name.localeCompare(b.name)), [model.gender, sort]);
@@ -180,7 +180,7 @@ function ModelPage({ model, onBack }) {
   );
 }
 
-// Figma 8.4 New model and 8.5 Photos chosen: a name and the reference photos of one person.
+// Figma 5.4 New model and 5.5 Photos chosen: a name and the reference photos of one person.
 function NewModel({ isOpen, onClose, onCreate, demo }) {
   const [name, setName] = useState('');
   const [photos, setPhotos] = useState([]);
@@ -238,7 +238,7 @@ function NewModel({ isOpen, onClose, onCreate, demo }) {
   );
 }
 
-// Figma 8.0 to 8.13: the Profiles page of the navigation. One switch, Profiles or Models, each with the number of its items.
+// Figma 5.0 to 5.13: the Profiles page of the navigation. One switch, Profiles or Models, each with the number of its items.
 // state holds one of: 'profiles-empty', 'profiles-loading', 'profiles-error', 'models-empty', 'model-failed', 'profile', 'model', 'models-new'.
 export function Profiles({ tab, onTabChange, newModelRequest = 0, onToast, onAddProfiles, state = null }) {
   const [held, setHeld] = useState(state);
@@ -249,14 +249,14 @@ export function Profiles({ tab, onTabChange, newModelRequest = 0, onToast, onAdd
   const timers = useRef([]);
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
   const later = (fn, ms) => { timers.current.push(window.setTimeout(fn, ms)); };
-  // The prototype loads nothing: the list opens through its loading state (Figma 8.10) for a moment.
+  // The prototype loads nothing: the list opens through its loading state (Figma 5.10) for a moment.
   useEffect(() => { if (state === 'profiles-loading' || !isLoading) return undefined; const timer = window.setTimeout(() => setLoading(false), 700); return () => window.clearTimeout(timer); }, [state, isLoading]);
   useEffect(() => { if (newModelRequest > 0) setNewOpen(true); }, [newModelRequest]);
   const [sort, setSort] = useState('newest');
   const listRef = useRef(null);
   useScrollReveal(listRef, '.lua-card', [tab, isLoading, held, models, sort, detail]);
 
-  // Figma 8.6 Creating model, then 8.7 Model created. Nothing is generated: after a few seconds the placeholder becomes a sample model.
+  // Figma 5.6 Creating model, then 5.7 Model created. Nothing is generated: after a few seconds the placeholder becomes a sample model.
   const finish = (id, name) => {
     setModels((all) => all.map((model) => (model.id === id ? { ...model, isCreating: false, hasFailed: false } : model)));
     onToast({ id: `${id}-created`, tone: 'success', label: `${name} created`, timeout: 8000, action: { label: 'View', hint: `Open ${name}`, onPress: () => { onToast(null); setDetail({ model: { ...AVA, name } }); window.scrollTo(0, 0); } } });
@@ -268,7 +268,7 @@ export function Profiles({ tab, onTabChange, newModelRequest = 0, onToast, onAdd
     onToast({ id: `${id}-creating-${Date.now()}`, tone: 'neutral', label: `Creating ${name}`, description: 'This takes about a minute.' });
     later(() => finish(id, name), 5000);
   };
-  // Figma 8.13 Model creation failed, held: the placeholder stays and a danger toast offers to try again.
+  // Figma 5.13 Model creation failed, held: the placeholder stays and a danger toast offers to try again.
   useEffect(() => {
     if (state !== 'model-failed') return;
     onToast({ id: 'model-failed', tone: 'danger', label: "We couldn't create Ava", description: "The reference photos didn't show the whole body.", action: { label: 'Try again', hint: 'Create the model again', onPress: () => create('Ava') } });

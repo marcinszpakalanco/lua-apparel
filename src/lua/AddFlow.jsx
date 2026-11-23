@@ -43,7 +43,7 @@ function Tile({ src, label, isSelected, onChange, isPending }) {
   );
 }
 
-// The "Add" button of the top bar and the one dialog it opens (Figma 6.0 to 6.13):
+// The "Add" button of the top bar and the one dialog it opens (Figma 3.0 to 3.13):
 // a field for any links and a drop zone for images; a link shows the images it holds, a profile link imports the profile.
 // demo (from ?screen=add-<demo>, set by the demo bar) opens the dialog and puts sample input in, as if the presenter had pasted
 // a link or chosen files: link, images, profiles, outfits, no-images, wrong-file. From there the flow runs as usual.
@@ -62,7 +62,7 @@ export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0
   const later = (fn, ms) => { const t = window.setTimeout(fn, ms); timers.current.push(t); return t; };
   const clearTimers = () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = []; };
   useEffect(() => clearTimers, []);
-  // The empty grid's "Add reference" opens the same dialog (Figma 5.3 Empty).
+  // The empty grid's "Add reference" opens the same dialog (Figma 2.3 Empty).
   useEffect(() => { if (referenceRequest > 0) setOpen(true); }, [referenceRequest]);
 
   const reset = () => { clearTimers(); files.forEach((f) => { if (f.src.startsWith('blob:')) URL.revokeObjectURL(f.src); }); setStep('add'); setLinks(''); setLinkState('idle'); setFound([]); setFiles([]); setRejected([]); setOutfits([]); };

@@ -12,20 +12,20 @@ const cx = (...a) => a.filter(Boolean).join(' ');
 const asset = (name) => `${import.meta.env.BASE_URL}review/${name}.jpg`;
 const focusRing = ({ isFocusVisible }) => isFocusVisible && 'effect-focus-neutral';
 
-// Sample details (Figma 7.0). Every concept shows the same details in the prototype.
+// Sample details (Figma 4.0). Every concept shows the same details in the prototype.
 const DETAILS = [
   ['Production', [['Human hours', '3.5 h'], ['Cut pieces', '9'], ['Assembly guide', '12 steps']]],
   ['Cost', [['Materials', '$38'], ['Fully loaded', '$74'], ['Suggested price', '$189']]],
   ['Fabrics', [['Main fabric', 'Linen, 190 g/m²'], ['Fabric length', '2.4 m at 150 cm'], ['Oil-based', 'None']]],
   ['Fit', [['Best for', 'Women, 25 to 45'], ['Sizes', 'XS, S, M, L']]],
 ];
-// History (Figma 7.0): when and what changed, newest first. It replaced the version switch.
+// History (Figma 4.0): when and what changed, newest first. It replaced the version switch.
 const HISTORY = [
   ['Fabric changed to natural linen', '2:14pm Nov 16, 2026 · From feedback in AI Copilot: “Try it in natural linen”'],
   ['Sleeves shortened', '11:02am Nov 15, 2026 · From feedback in AI Copilot: “Make the sleeves shorter”'],
   ['Concept created from the reference', '4:37pm Nov 14, 2026 · Tri-view generated from instagram.com/p/DCx4mQ2tL9a'],
 ];
-// More details (Figma 7.14 to 7.17): long values show a summary in the row; the row opens the full content in a Dialog.
+// More details (Figma 4.12 to 4.15): long values show a summary in the row; the row opens the full content in a Dialog.
 const MORE = [
   { id: 'assembly', title: 'Assembly guide', summary: '12 steps', note: '12 steps · 3 h 30 min in total',
     rows: [['1. Cut the panels', null, '25 min'], ['2. Stay-stitch the neckline', null, '10 min'], ['3. Sew the shoulder seams', null, '15 min'], ['4. Attach the neck facing', null, '20 min'], ['5. Sew the sleeves', null, '15 min'], ['6. Set in the sleeves', null, '30 min'], ['7. Sew the side seams', null, '20 min'], ['8. Hem the sleeves', null, '15 min'], ['9. Make the belt', null, '15 min'], ['10. Attach the belt loops', null, '10 min'], ['11. Hem the dress', null, '20 min'], ['12. Press and finish', null, '15 min']] },
@@ -36,7 +36,7 @@ const MORE = [
   { id: 'materials', title: 'Materials and sources', summary: '5, 1 oil-based',
     rows: [['Linen, 190 g/m²', 'Main fabric · 2.4 m · mill in Lithuania', 'Natural'], ['Cotton thread', 'Seams and hems · 120 m', 'Natural'], ['Cotton interfacing', 'Neck facing · 0.2 m', 'Natural'], ['Linen tape', 'Belt loops · 0.3 m', 'Natural'], ['Polyester care label', '1 piece · replace with a cotton label', 'Oil-based']] },
 ];
-// Comments from other people (Figma 7.12): anonymous for everyone but the admin; newest first.
+// Comments from other people (Figma 4.10): anonymous for everyone but the admin; newest first.
 const COMMENTS = [
   ['The belt looks too long in the side view.', '10:40am', 'v3-side'],
   ['Natural linen works. Could we see it in a darker tone?', '10:02am'],
@@ -217,7 +217,7 @@ function Copilot({ onClose }) {
   );
 }
 
-// Review mode (Figma 7.0 to 7.11): one concept at a time, in one column of at most 720 px.
+// Review mode (Figma 4.0 to 4.9): one concept at a time, in one column of at most 720 px.
 const Skeleton = ({ className }) => <span className={cx('motion-loop-shimmer lua-skeleton', className)} data-motion-part="skeleton" />;
 
 // 7.19 Loading: Skeleton in place of the name and the tables, placeholders in Fill/Control in place of the views and the votes.
@@ -246,7 +246,7 @@ function ReviewLoading() {
 
 export function Review({ concept, position, total, direction, isLoading = false, vote, onVote, onBack, onPrevious, onNext, onToast = () => {} }) {
   const [view, setView] = useState('tri-view');
-  // Figma 7.20 Model menu and 7.21 Refitting for model: the outfit is refitted to the chosen model (the prototype keeps the images).
+  // Figma 4.18 Model menu and 4.19 Refitting for model: the outfit is refitted to the chosen model (the prototype keeps the images).
   const [model, setModel] = useState('Original');
   const [refitting, setRefitting] = useState(null);
   const refitTimer = useRef(0);

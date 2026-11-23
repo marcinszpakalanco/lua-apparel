@@ -20,11 +20,11 @@ const NAV = [
   { id: 'notifications', label: 'Notifications', Icon: IconNotifications },
 ];
 
-// Figma 5.7 Sort menu.
+// Figma 2.7 Sort menu.
 const SORTS = [['newest', 'Newest'], ['top', 'Top rated'], ['oldest', 'Oldest']];
 // The prototype has no votes: a stable number per concept stands in for its upvotes.
 const score = (concept) => [...String(concept.id)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 997, 7);
-// Figma 5.8 to 5.10: the filters are suggestions under the Search field. The list of types is a sample; the type comes from the name.
+// Figma 2.8 to 2.10: the filters are suggestions under the Search field. The list of types is a sample; the type comes from the name.
 const typeOf = (name) => (/swim|bikini/i.test(name) ? 'Swimwear' : /coat|jacket|overshirt/i.test(name) ? 'Outerwear' : /blazer|pleated trousers|blouse|oxford|poplin|shirt dress/i.test(name) ? 'Formal' : /tote|handbag/i.test(name) ? 'Bags' : /loafers/i.test(name) ? 'Shoes' : /belt$/i.test(name) ? 'Belts' : 'Everyday');
 const SUGGESTIONS = [
   ...['Everyday', 'Formal', 'Swimwear', 'Outerwear', 'Bags', 'Shoes', 'Belts'].map((label) => ({ label, kind: 'Type', test: (concept) => typeOf(concept.name) === label })),
@@ -83,7 +83,7 @@ function ConceptCardSkeleton({ concept, label }) {
   );
 }
 
-// Serenity EmptyState (Figma 5.3 to 5.6): an icon, one line of what happened, one line of what to do and one action. Words from chapter 16.
+// Serenity EmptyState (Figma 2.3 to 2.6): an icon, one line of what happened, one line of what to do and one action. Words from chapter 16.
 function EmptyState({ icon, label, description, action, onAction, size = 'm' }) {
   return (
     <div className="lua-empty-state motion-enter-fade" role="status">
@@ -97,8 +97,8 @@ function EmptyState({ icon, label, description, action, onAction, size = 'm' }) 
   );
 }
 
-// state holds one of the grid states of Figma 5.3 to 5.6: 'empty', 'no-results', 'no-matches', 'error'. reviewLoading holds 7.19 Loading.
-// section: 'home' (the concept grid) or 'profiles' (Figma 8.0 Profiles and 8.2 Models); profilesTab picks the tab the Profiles page opens on.
+// state holds one of the grid states of Figma 2.3 to 2.6: 'empty', 'no-results', 'no-matches', 'error'. reviewLoading holds 4.17 Loading.
+// section: 'home' (the concept grid) or 'profiles' (Figma 5.0 Profiles and 5.2 Models); profilesTab picks the tab the Profiles page opens on.
 export function ConceptGrid({ isLoading: holdLoading = false, initialReview = false, state = null, reviewLoading = false, section: initialSection = 'home', profilesTab: initialProfilesTab = 'profiles', profilesState = null, onSignOut }) {
   const [section, setSection] = useState(initialSection);
   const [profilesTab, setProfilesTab] = useState(initialProfilesTab);
@@ -177,7 +177,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
     later(() => setNotification(true), 9000);
   };
 
-  // The prototype has no backend: the grid opens through the Loading state (Figma 5.1), then shows the concepts.
+  // The prototype has no backend: the grid opens through the Loading state (Figma 2.1), then shows the concepts.
   useEffect(() => {
     if (holdLoading || !isLoading) return undefined;
     const timer = window.setTimeout(() => setLoading(false), 900);
@@ -213,7 +213,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   const sequence = useMemo(() => [...visibleAdded.filter((concept) => !concept.isGenerating), ...items], [visibleAdded, items]);
   const reviewIndex = review ? Math.max(0, sequence.findIndex((concept) => concept.id === review.id)) : -1;
   const reviewConcept = review ? sequence[reviewIndex] : null;
-  // A concept opens through its loading state (Figma 7.19) for a moment; the prototype loads nothing.
+  // A concept opens through its loading state (Figma 4.17) for a moment; the prototype loads nothing.
   const openReview = (concept) => { gridScroll.current = window.scrollY; setReview({ id: concept.id, direction: 'forward' }); setReviewLoading(true); later(() => setReviewLoading(false), 600); window.scrollTo(0, 0); };
   const step = useCallback((offset) => {
     setReview((current) => {
