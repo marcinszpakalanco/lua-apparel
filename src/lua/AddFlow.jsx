@@ -19,7 +19,11 @@ const NO_IMAGES = /example\.com|\/about\/?$/i;
 const FOUND = ['00', '02', '21', '01']; // the sample images a link "holds"
 const asset = (name) => `${import.meta.env.BASE_URL}add/${name}`;
 // The reference photo of the mock-up (two people on a crossing) and the two outfits "found" in it.
-const OUTFITS = [{ id: 'outfit-1', src: asset('outfit-1.jpg'), name: 'Puffer jacket, scarf and wide trousers' }, { id: 'outfit-2', src: asset('outfit-2.jpg'), name: 'Leather jacket, hoodie and jeans' }];
+// Each outfit carries the concept it becomes in the grid (images generated in Figma from the photo's outfits).
+const OUTFITS = [
+  { id: 'outfit-1', src: asset('outfit-1.jpg'), name: 'Puffer jacket, scarf and wide trousers', concept: { image: 'winter-1', name: 'Puffer jacket and wide jeans', gender: 'women', width: 600, height: 900 } },
+  { id: 'outfit-2', src: asset('outfit-2.jpg'), name: 'Leather jacket, hoodie and jeans', concept: { image: 'winter-2', name: 'Shearling leather jacket and jeans', gender: 'men', width: 600, height: 900 } },
+];
 
 // Local Tile: image (Figma Components): the image with a Checkbox; isPending shows a scrim and a progress indicator instead.
 function Tile({ src, label, isSelected, onChange, isPending }) {
@@ -227,7 +231,7 @@ export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0
                 : <Button variant="outlined" tone="secondary" isSquare onPress={close}>Cancel</Button>}
               {step === 'add' && <Button variant="solid" tone="primary" isSquare isDisabled={isProfiles ? false : chosen.length === 0 || isBusy} onPress={submit}>{isProfiles ? `Import ${plural(lines.length, 'profile', 'profiles')}` : chosen.length ? `Add ${plural(chosen.length, 'image', 'images')}` : 'Add'}</Button>}
               {step === 'looking' && <Button variant="solid" tone="primary" isSquare isDisabled>Create concepts</Button>}
-              {step === 'outfits' && <Button variant="solid" tone="primary" isSquare isDisabled={selectedOutfits === 0} onPress={() => { onAddReference(selectedOutfits); close(); }}>{`Create ${plural(selectedOutfits, 'concept', 'concepts')}`}</Button>}
+              {step === 'outfits' && <Button variant="solid" tone="primary" isSquare isDisabled={selectedOutfits === 0} onPress={() => { onAddReference(selectedOutfits, outfits.filter((o) => o.isSelected).map((o) => o.concept)); close(); }}>{`Create ${plural(selectedOutfits, 'concept', 'concepts')}`}</Button>}
             </div>
           </Dialog>
         </Modal>

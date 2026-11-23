@@ -133,9 +133,10 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
     setToast({ id: `${ids[0]}-generating`, tone: 'neutral', label: ids.length === 1 ? 'Generating the tri-view' : `Generating ${ids.length} tri-views`, description: 'This takes about a minute.' });
     later(() => finish(ids), 5000);
   };
-  const addReference = (count = 1) => {
+  // given: the concepts the chosen outfits become (from the Add dialog); without it, sample concepts stand in.
+  const addReference = (count = 1, given = []) => {
     const stamp = Date.now();
-    const fresh = Array.from({ length: count }, (_, i) => { const sample = SAMPLES[(3 + i * 7) % SAMPLES.length]; return { ...sample, id: `added-${stamp}-${i}`, image: sample.id, name: i === 0 ? 'Street look trench' : sample.name, isGenerating: true }; });
+    const fresh = Array.from({ length: count }, (_, i) => { const sample = SAMPLES[(3 + i * 7) % SAMPLES.length]; const base = given[i] || { ...sample, image: sample.id, name: i === 0 ? 'Street look trench' : sample.name }; return { ...sample, ...base, id: `added-${stamp}-${i}`, isGenerating: true }; });
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setHeld(null);
     setAdded((list) => [...fresh, ...list]);
