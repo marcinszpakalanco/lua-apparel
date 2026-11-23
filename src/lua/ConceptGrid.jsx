@@ -5,6 +5,7 @@ import { Button } from '../serenity/Button.jsx';
 import { AddFlow } from './AddFlow.jsx';
 import { Toast } from './Toast.jsx';
 import { Review } from './Review.jsx';
+import { Profiles } from './Profiles.jsx';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { IconHome, IconFollowing, IconUser, IconNotifications, IconSort, IconChevronDown, IconMenu, IconSearch, IconClose, IconInbox, IconFilter, IconAlertTriangle, LogoSymbol } from './icons.jsx';
 import { CONCEPTS, SAMPLES, image } from './data.js';
@@ -85,7 +86,9 @@ function EmptyState({ icon, label, description, action, onAction, size = 'm' }) 
 }
 
 // state holds one of the grid states of Figma 5.3 to 5.6: 'empty', 'no-results', 'no-matches', 'error'. reviewLoading holds 7.19 Loading.
-export function ConceptGrid({ isLoading: holdLoading = false, initialReview = false, state = null, reviewLoading = false, onSignOut }) {
+// section: 'home' (the concept grid) or 'profiles' (Figma 8.0 Profiles and 8.2 Models); profilesTab picks the tab the Profiles page opens on.
+export function ConceptGrid({ isLoading: holdLoading = false, initialReview = false, state = null, reviewLoading = false, section: initialSection = 'home', profilesTab = 'profiles', onSignOut }) {
+  const [section, setSection] = useState(initialSection);
   const [held, setHeld] = useState(state);
   const [referenceRequest, setReferenceRequest] = useState(0);
   const [isReviewLoading, setReviewLoading] = useState(reviewLoading);
@@ -196,8 +199,9 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   const closeReview = useCallback(() => setReview(null), []);
   const isReviewing = Boolean(reviewConcept);
   // The logo and Home always lead to the start of the grid: no review, no filter, no search, the top of the page.
-  const goHome = () => { gridScroll.current = 0; setReview(null); setGender('all'); setQuery(''); setHeld(null); window.scrollTo(0, 0); };
+  const goHome = () => { gridScroll.current = 0; setSection('home'); setReview(null); setGender('all'); setQuery(''); setHeld(null); window.scrollTo(0, 0); };
   // Which empty state the grid shows when it has nothing to list (SR-237).
+  const goProfiles = () => { gridScroll.current = 0; setReview(null); setSection('profiles'); window.scrollTo(0, 0); };
   const isEmpty = !isLoading && total === 0 && visibleAdded.length === 0;
   const emptyKind = held === 'error' ? 'error' : held === 'empty' ? 'first' : query.trim() ? 'search' : 'filter';
   const retry = () => { setHeld(null); setLoading(true); };
@@ -245,9 +249,9 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
               <Tooltip label={label} placement="end">
                 <AriaButton
                   aria-label={label}
-                  aria-current={id === 'home' ? 'page' : undefined}
-                  onPress={() => { setNavOpen(false); if (id === 'home') goHome(); }}
-                  className={({ isFocusVisible }) => cx('lua-rail-item motion-feedback-press', id === 'home' && 'is-current', isFocusVisible && 'effect-focus-neutral')}
+                  aria-current={id === section ? 'page' : undefined}
+                  onPress={() => { setNavOpen(false); if (id === 'home') goHome(); if (id === 'profiles') goProfiles(); }}
+                  className={({ isFocusVisible }) => cx('lua-rail-item motion-feedback-press', id === section && 'is-current', isFocusVisible && 'effect-focus-neutral')}
                 >
                   <Icon />
                   <span className="text-label-medium lua-rail-label">{label}</span>
@@ -280,12 +284,13 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
       )}
       <main className="lua-main" hidden={isReviewing}>
         <header className="lua-topbar" data-search-open={isSearchOpen || undefined}>
-          <SearchField aria-label="Search concepts" value={query} onChange={setQuery} className="lua-search">
-            <Input placeholder="Search concepts" className={({ isFocusVisible }) => cx('lua-search-input text-body-medium motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')} />
+          <SearchField aria-label={section === 'profiles' ? 'Search profiles' : 'Search concepts'} value={query} onChange={setQuery} className="lua-search">
+            <Input placeholder={section === 'profiles' ? 'Search profiles' : 'Search concepts'} className={({ isFocusVisible }) => cx('lua-search-input text-body-medium motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')} />
           </SearchField>
           <div className="lua-topbar-trailing"><AddFlow onAddReference={addReference} onImportProfiles={importProfiles} referenceRequest={referenceRequest} demo={state && state.startsWith('add-') ? state.slice(4) : null} /></div>
         </header>
 
+        {section === 'profiles' ? <Profiles initialTab={profilesTab} /> : (<>
         <div className="lua-toolbar">
           <ToggleButtonGroup aria-label="Collection" selectionMode="single" disallowEmptySelection selectedKeys={[gender]} onSelectionChange={(keys) => setGender([...keys][0] ?? 'all')} className="lua-toggle-group">
             {[['all', 'All', 'Show every concept'], ['women', 'Women', 'Show womenswear only'], ['men', 'Men', 'Show menswear only']].map(([id, label, hint]) => (
@@ -332,6 +337,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
             ))
           )}
         </section>
+        </>)}
       </main>
       <Toast toast={toast} onDismiss={dismissToast} />
     </div>

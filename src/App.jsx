@@ -15,6 +15,8 @@ const SCREENS = {
   'grid-generation-failed': ({ go }) => <ConceptGrid state="generation-failed" onSignOut={() => go('sign-in')} />, // Figma 6.13 Generation failed
   // The Add flow with sample input (Figma 6.1 to 6.7, 6.11, 6.12): for presenting without files or links at hand.
   ...Object.fromEntries(['link', 'images', 'profiles', 'outfits', 'no-images', 'wrong-file'].map((demo) => [`add-${demo}`, ({ go }) => <ConceptGrid state={`add-${demo}`} onSignOut={() => go('sign-in')} />])),
+  profiles: ({ go }) => <ConceptGrid section="profiles" onSignOut={() => go('sign-in')} />, // Figma 8.0 Profiles
+  models: ({ go }) => <ConceptGrid section="profiles" profilesTab="models" onSignOut={() => go('sign-in')} />, // Figma 8.2 Models
   'review-loading': ({ go }) => <ConceptGrid initialReview reviewLoading onSignOut={() => go('sign-in')} />, // Figma 7.19 Loading, held
 };
 

@@ -117,8 +117,32 @@
 .lua-toggle[data-hovered] { color: var(--color-text-primary); }
 .lua-toggle[data-selected] { background: var(--color-surface-raised); color: var(--color-text-primary); }
 .lua-count { color: var(--color-text-secondary); }
+/* The local "ToggleButton: Profiles" of the Figma file: the label and a small rounded count after it */
+.lua-toggle--count { display: inline-flex; align-items: center; gap: var(--gap-6); }
+.lua-toggle-badge { min-width: var(--size-16); height: var(--size-16); padding-inline: var(--gap-4); border-radius: var(--radius-control-full); background: color-mix(in srgb, var(--lua-content-primary) 9%, transparent); color: var(--color-text-secondary); text-align: center; }
 .lua-sort { display: inline-flex; align-items: center; gap: var(--gap-4); height: var(--size-32); padding-inline: var(--gap-8); border: none; outline: none; border-radius: var(--radius-control-full); background: transparent; color: var(--color-text-secondary); cursor: pointer; }
 .lua-sort[data-hovered] { background: var(--color-fill-tertiary-hover); color: var(--color-text-primary); }
+
+/* ---------- Profiles (Figma 8.0) and Models (8.2) ---------- */
+.lua-profiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-40) var(--gap-16); padding: var(--gap-4) var(--gap-16) var(--gap-64); }
+.lua-profile-collage { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-2); aspect-ratio: 1; border-radius: var(--radius-container-xl); overflow: hidden; }
+.lua-profile-collage > img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; background: var(--lua-fill-control); }
+.lua-profile-identity { display: flex; align-items: center; gap: var(--gap-12); margin-block-start: var(--gap-12); }
+.lua-profile-avatar { width: var(--size-48); height: var(--size-48); flex: none; border-radius: var(--radius-control-full); object-fit: cover; background: var(--lua-fill-control); }
+.lua-profile-text, .lua-model-text { display: flex; flex-direction: column; min-width: 0; }
+.lua-profile-handle, .lua-model-name { color: var(--color-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lua-profile-outfits, .lua-model-measurements { color: var(--color-text-secondary); }
+.lua-models { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap-24) var(--gap-16); padding: var(--gap-4) var(--gap-16) var(--gap-64); }
+.lua-model-render { display: block; width: 100%; aspect-ratio: 254 / 420; border-radius: var(--radius-container-xl); object-fit: cover; background: var(--lua-fill-control); }
+.lua-model-text { margin-block-start: var(--gap-12); padding-inline: var(--gap-4); }
+@media (max-width: 1023px) {
+  .lua-profiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lua-models { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .lua-profiles { grid-template-columns: minmax(0, 1fr); padding-block-end: var(--gap-80); }
+  .lua-models { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block-end: var(--gap-80); }
+}
 
 /* ---------- Concept grid: masonry columns of ConceptCard ---------- */
 .lua-grid { display: flex; align-items: flex-start; gap: var(--gap-16); padding: var(--gap-4) var(--gap-16) var(--gap-64); }
