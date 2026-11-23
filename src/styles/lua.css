@@ -117,9 +117,9 @@
 .lua-toggle[data-hovered] { color: var(--color-text-primary); }
 .lua-toggle[data-selected] { background: var(--color-surface-raised); color: var(--color-text-primary); }
 .lua-count { color: var(--color-text-secondary); }
-/* The local "ToggleButton: Profiles" of the Figma file: the label and a small rounded count after it */
+/* The local "ToggleButton: Profiles" of the Figma file: the label and a small rounded count after it, on Lua / Fill/Control like the Search field */
 .lua-toggle--count { display: inline-flex; align-items: center; gap: var(--gap-6); }
-.lua-toggle-badge { min-width: var(--size-16); height: var(--size-16); padding-inline: var(--gap-4); border-radius: var(--radius-control-full); background: color-mix(in srgb, var(--lua-content-primary) 9%, transparent); color: var(--color-text-secondary); text-align: center; }
+.lua-toggle-badge { min-width: var(--size-16); height: var(--size-16); padding-inline: var(--gap-4); border-radius: var(--radius-control-full); background: var(--lua-fill-control); color: var(--color-text-secondary); text-align: center; }
 .lua-sort { display: inline-flex; align-items: center; gap: var(--gap-4); height: var(--size-32); padding-inline: var(--gap-8); border: none; outline: none; border-radius: var(--radius-control-full); background: transparent; color: var(--color-text-secondary); cursor: pointer; }
 .lua-sort[data-hovered] { background: var(--color-fill-tertiary-hover); color: var(--color-text-primary); }
 
