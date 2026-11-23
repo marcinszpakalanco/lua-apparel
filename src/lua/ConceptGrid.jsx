@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ToggleIndicator } from './ToggleIndicator.jsx';
 import { Button as AriaButton, Input, Link, Menu, MenuItem, MenuTrigger, Popover, SearchField, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { Tooltip } from '../serenity/Tooltip.jsx';
 import { Button } from '../serenity/Button.jsx';
@@ -341,7 +342,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
 
         {section === 'profiles' ? <Profiles tab={profilesTab} onTabChange={setProfilesTab} newModelRequest={newModelRequest} onToast={setToast} onAddProfiles={() => setReferenceRequest((n) => n + 1)} state={profilesState} /> : section === 'notifications' ? <Notifications state={shellState} onRead={() => setNotification(false)} /> : (<>
         <div className="lua-toolbar">
-          <ToggleButtonGroup aria-label={section === 'mine' ? 'Mine' : 'Collection'} selectionMode="single" disallowEmptySelection selectedKeys={[section === 'mine' ? mineTab : gender]} onSelectionChange={(keys) => (section === 'mine' ? setMineTab([...keys][0] ?? 'added') : setGender([...keys][0] ?? 'all'))} className="lua-toggle-group">
+          <ToggleButtonGroup aria-label={section === 'mine' ? 'Mine' : 'Collection'} selectionMode="single" disallowEmptySelection selectedKeys={[section === 'mine' ? mineTab : gender]} onSelectionChange={(keys) => (section === 'mine' ? setMineTab([...keys][0] ?? 'added') : setGender([...keys][0] ?? 'all'))} className="lua-toggle-group motion-feedback-indicator"><ToggleIndicator />
             {(section === 'mine' ? [['added', 'Added', 'Concepts you added'], ['upvoted', 'Upvoted', 'Concepts you voted up'], ['commented', 'Commented', 'Concepts you commented on']] : [['all', 'All', 'Show every concept'], ['women', 'Women', 'Show womenswear only'], ['men', 'Men', 'Show menswear only']]).map(([id, label, hint]) => (
               <Tooltip key={id} label={hint}>
                 <ToggleButton id={id} className={({ isFocusVisible, isSelected }) => cx('lua-toggle text-label-small motion-feedback-hover', isSelected && 'effect-elevation-raised', isFocusVisible && 'effect-focus-neutral')}>{label}</ToggleButton>

@@ -571,13 +571,12 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
 .lua-switch-row { cursor: pointer; }
 /* Switch (size s) with the Lua colours: the track in Content/Primary when on and Fill/Control when off; the handle is styled as the selected ToggleButton. */
 .lua-switch { flex: none; width: calc(var(--size-32) + var(--size-4)); height: var(--size-16); display: flex; align-items: center; padding: var(--gap-2); border-radius: var(--radius-control-full); background: var(--lua-fill-control); }
-.lua-switch-handle { width: var(--size-20); height: var(--size-12); border-radius: var(--radius-control-full); background: var(--color-surface-raised); transition: transform var(--motion-duration-feedback) var(--motion-easing-default); }
+.lua-switch-handle { width: var(--size-20); height: var(--size-12); border-radius: var(--radius-control-full); background: var(--color-surface-raised); } /* moves by the pattern Feedback/Toggle */
 .lua-switch-row[data-selected] .lua-switch { background: var(--lua-content-primary); }
 .lua-switch-row[data-selected] .lua-switch-handle { transform: translateX(var(--size-12)); }
 .lua-switch-row[data-selected] .lua-switch-handle:dir(rtl) { transform: translateX(calc(var(--size-12) * -1)); }
 .lua-switch-row[data-pressed] .lua-switch-handle { width: var(--size-24); }
 .lua-switch-row[data-selected][data-pressed] .lua-switch-handle { transform: translateX(var(--size-8)); }
-@media (prefers-reduced-motion: reduce) { .lua-switch-handle { transition: none; } }
 @media (max-width: 1023px) {
   .lua-settings-nav { display: none; }
   .lua-settings-nav[data-open] { display: flex; position: fixed; inset: var(--gap-0) auto var(--demo-bar-h) var(--gap-0); z-index: 21; width: min(var(--size-320), calc(100vw - var(--gap-48))); height: auto; background: var(--color-surface-default); }
@@ -585,3 +584,10 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
   .lua-settings-main { padding-block-start: var(--gap-24); }
   .lua-settings .lua-mobilebar-account { cursor: default; }
 }
+
+/* ToggleButtonGroup: one indicator slides to the selected button (motion pattern Feedback/Indicator); the button itself stays flat while the indicator is placed. */
+.lua-toggle-group { position: relative; }
+.lua-toggle { position: relative; }
+.lua-toggle-indicator { position: absolute; top: var(--gap-0); left: var(--gap-0); border-radius: var(--radius-control-full); background: var(--color-surface-raised); pointer-events: none; visibility: hidden; }
+.lua-toggle-indicator[data-ready] { visibility: visible; }
+.lua-toggle-group:has(> .lua-toggle-indicator[data-ready]) .lua-toggle[data-selected] { background: transparent; box-shadow: none; }

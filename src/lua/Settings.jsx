@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ToggleIndicator } from './ToggleIndicator.jsx';
 import { Button as AriaButton, Switch, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { Button } from '../serenity/Button.jsx';
 import { IconArrowLeft, IconClose, IconMenu, IconNotifications, IconSliders, IconUser, LogoSymbol } from './icons.jsx';
@@ -100,7 +101,7 @@ export function Settings({ section: initial = 'account', onBack, onSignOut }) {
                         <span className="text-body-large lua-settings-row-label">{label}</span>
                         <span className="text-body-medium lua-settings-row-description">{description}</span>
                       </span>
-                      <span className={cx('lua-switch motion-feedback-select', isFocusVisible && 'effect-focus-neutral')}><span className="lua-switch-handle effect-elevation-raised" /></span>
+                      <span className={cx('lua-switch motion-feedback-toggle', isFocusVisible && 'effect-focus-neutral')}><span className="lua-switch-handle effect-elevation-raised" data-motion-part="thumb" /></span>
                     </>
                   )}
                 </Switch>
@@ -111,7 +112,7 @@ export function Settings({ section: initial = 'account', onBack, onSignOut }) {
           {section === 'personalization' && (
             <div className="lua-settings-field">
               <span className="text-label-medium lua-settings-row-label" id="lua-theme-label">Theme</span>
-              <ToggleButtonGroup aria-labelledby="lua-theme-label" selectionMode="single" disallowEmptySelection selectedKeys={[theme]} onSelectionChange={(keys) => setTheme([...keys][0] ?? 'light')} className="lua-toggle-group lua-settings-theme">
+              <ToggleButtonGroup aria-labelledby="lua-theme-label" selectionMode="single" disallowEmptySelection selectedKeys={[theme]} onSelectionChange={(keys) => setTheme([...keys][0] ?? 'light')} className="lua-toggle-group motion-feedback-indicator lua-settings-theme"><ToggleIndicator />
                 {[['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([id, label]) => (
                   <ToggleButton key={id} id={id} className={({ isFocusVisible, isSelected }) => cx('lua-toggle text-label-small motion-feedback-hover', isSelected && 'effect-elevation-raised', isFocusVisible && 'effect-focus-neutral')}>{label}</ToggleButton>
                 ))}

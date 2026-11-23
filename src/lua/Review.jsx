@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ToggleIndicator } from './ToggleIndicator.jsx';
 import {
   Button as AriaButton, Dialog, Heading, Input, Menu, MenuItem, MenuTrigger, Modal, ModalOverlay, Popover, TextArea, TextField, ToggleButton, ToggleButtonGroup,
 } from 'react-aria-components';
@@ -54,7 +55,7 @@ const MESSAGES = [
 
 function Segmented({ label, value, onChange, options }) {
   return (
-    <ToggleButtonGroup aria-label={label} selectionMode="single" disallowEmptySelection selectedKeys={[value]} onSelectionChange={(keys) => onChange([...keys][0] ?? value)} className="lua-toggle-group">
+    <ToggleButtonGroup aria-label={label} selectionMode="single" disallowEmptySelection selectedKeys={[value]} onSelectionChange={(keys) => onChange([...keys][0] ?? value)} className="lua-toggle-group motion-feedback-indicator"><ToggleIndicator />
       {options.map(([id, text, hint]) => (
         <Tooltip key={id} label={hint}>
           <ToggleButton id={id} className={(state) => cx('lua-toggle text-label-small motion-feedback-hover', state.isSelected && 'effect-elevation-raised', focusRing(state))}>{text}</ToggleButton>

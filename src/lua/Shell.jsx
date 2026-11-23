@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ToggleIndicator } from './ToggleIndicator.jsx';
 import { Button as AriaButton, Menu, MenuItem, MenuTrigger, Popover, Separator, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { Button } from '../serenity/Button.jsx';
 import { IconUser, IconInbox, IconAlertTriangle } from './icons.jsx';
@@ -63,7 +64,7 @@ export function Notifications({ state = null, onRead }) {
   return (
     <>
       <div className="lua-toolbar">
-        <ToggleButtonGroup aria-label="Notifications" selectionMode="single" disallowEmptySelection selectedKeys={[tab]} onSelectionChange={(keys) => setTab([...keys][0] ?? 'all')} className="lua-toggle-group">
+        <ToggleButtonGroup aria-label="Notifications" selectionMode="single" disallowEmptySelection selectedKeys={[tab]} onSelectionChange={(keys) => setTab([...keys][0] ?? 'all')} className="lua-toggle-group motion-feedback-indicator"><ToggleIndicator />
           {[['all', 'All'], ['unread', 'Unread']].map(([id, label]) => (
             <ToggleButton key={id} id={id} className={({ isFocusVisible, isSelected }) => cx('lua-toggle text-label-small motion-feedback-hover', isSelected && 'effect-elevation-raised', isFocusVisible && 'effect-focus-neutral')}>{label}</ToggleButton>
           ))}

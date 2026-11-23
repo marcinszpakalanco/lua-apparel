@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ToggleIndicator } from './ToggleIndicator.jsx';
 import {
   Button as AriaButton, Dialog, DropZone, FileTrigger, Heading, Input, Label, Link, Menu, MenuItem, MenuTrigger, Modal, ModalOverlay, Popover, Text, TextField, ToggleButton, ToggleButtonGroup,
 } from 'react-aria-components';
@@ -120,7 +121,7 @@ function ProfilePage({ profile, onBack }) {
         </div>
       </header>
       <div className="lua-toolbar">
-        <ToggleButtonGroup aria-label="Collection" selectionMode="single" disallowEmptySelection selectedKeys={[gender]} onSelectionChange={(keys) => setGender([...keys][0] ?? 'all')} className="lua-toggle-group">
+        <ToggleButtonGroup aria-label="Collection" selectionMode="single" disallowEmptySelection selectedKeys={[gender]} onSelectionChange={(keys) => setGender([...keys][0] ?? 'all')} className="lua-toggle-group motion-feedback-indicator"><ToggleIndicator />
           {[['all', 'All'], ['women', 'Women'], ['men', 'Men']].map(([id, label]) => (
             <ToggleButton key={id} id={id} className={({ isFocusVisible, isSelected }) => cx('lua-toggle text-label-small motion-feedback-hover', isSelected && 'effect-elevation-raised', isFocusVisible && 'effect-focus-neutral')}>{label}</ToggleButton>
           ))}
@@ -284,7 +285,7 @@ export function Profiles({ tab, onTabChange, newModelRequest = 0, onToast, onAdd
   return (
     <>
       <div className="lua-toolbar">
-        <ToggleButtonGroup aria-label="Profiles or models" selectionMode="single" disallowEmptySelection selectedKeys={[tab]} onSelectionChange={(keys) => onTabChange([...keys][0] ?? 'profiles')} className="lua-toggle-group">
+        <ToggleButtonGroup aria-label="Profiles or models" selectionMode="single" disallowEmptySelection selectedKeys={[tab]} onSelectionChange={(keys) => onTabChange([...keys][0] ?? 'profiles')} className="lua-toggle-group motion-feedback-indicator"><ToggleIndicator />
           {[['profiles', 'Profiles', profiles.length], ['models', 'Models', models.length]].map(([id, label, count]) => (
             <ToggleButton key={id} id={id} aria-label={`${label}, ${count}`} className={({ isFocusVisible, isSelected }) => cx('lua-toggle lua-toggle--count text-label-small motion-feedback-hover', isSelected && 'effect-elevation-raised', isFocusVisible && 'effect-focus-neutral')}>
               {label}
