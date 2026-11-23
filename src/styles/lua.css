@@ -186,6 +186,7 @@
   .lua-search { grid-column: 1; width: 100%; }
   .lua-topbar-trailing { grid-column: 2; }
   .lua-count { display: none; }
+  .lua-toolbar-trailing > .motion-loop-shimmer { display: none; }
   .lua-grid { gap: var(--gap-12); padding-block-end: var(--gap-80); }
   .lua-grid-column { gap: var(--gap-12); }
 }
@@ -435,7 +436,7 @@
 /* Demo bar (prototype tool, not product UI; spec demo-bar.md). Serenity tokens only.
    This prototype scrolls the window (the grid entrance and the scroll restore depend on it), so the bar is fixed to the bottom edge
    and the app gets the viewport minus the bar through --lua-vh: nothing of the app sits under the bar. */
-:root { --demo-bar-h: var(--size-0); --lua-vh: 100vh; }
+:root { --demo-bar-h: 0px; --lua-vh: 100vh; }
 html[data-demo-bar] { --demo-bar-h: calc(var(--component-height-control-l) + var(--gap-16)); --lua-vh: calc(100vh - var(--demo-bar-h)); }
 @supports (height: 100dvh) { :root { --lua-vh: 100dvh; } html[data-demo-bar] { --lua-vh: calc(100dvh - var(--demo-bar-h)); } }
 .lua-scrim { bottom: var(--demo-bar-h); } /* dialogs stay above the bar, their buttons never under it */
@@ -451,7 +452,7 @@ html[data-demo-bar] { --demo-bar-h: calc(var(--component-height-control-l) + var
 .srn-tag:focus-visible { outline: none; box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default), 0 0 0 calc(var(--stroke-strong) * 2) var(--color-stroke-focus-neutral); }
 /* The bar is a desktop tool: from tablet down it is gone and the app has the whole viewport again. */
 @media (max-width: 1023px) {
-  html[data-demo-bar] { --demo-bar-h: var(--size-0); --lua-vh: 100vh; }
+  html[data-demo-bar] { --demo-bar-h: 0px; --lua-vh: 100vh; }
   @supports (height: 100dvh) { html[data-demo-bar] { --lua-vh: 100dvh; } }
   .srn-demo-bar { display: none; }
 }
