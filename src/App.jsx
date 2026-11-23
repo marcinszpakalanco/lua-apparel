@@ -17,6 +17,8 @@ const SCREENS = {
   ...Object.fromEntries(['link', 'images', 'profiles', 'outfits', 'no-images', 'wrong-file'].map((demo) => [`add-${demo}`, ({ go }) => <ConceptGrid state={`add-${demo}`} onSignOut={() => go('sign-in')} />])),
   profiles: ({ go }) => <ConceptGrid section="profiles" onSignOut={() => go('sign-in')} />, // Figma 8.0 Profiles
   models: ({ go }) => <ConceptGrid section="profiles" profilesTab="models" onSignOut={() => go('sign-in')} />, // Figma 8.2 Models
+  // Figma 8.1, 8.3, 8.4 and the states 8.9 to 8.13 of the Profiles page.
+  ...Object.fromEntries([['profile', 'profiles'], ['profiles-empty', 'profiles'], ['profiles-loading', 'profiles'], ['profiles-error', 'profiles'], ['model', 'models'], ['models-new', 'models'], ['models-empty', 'models'], ['model-failed', 'models']].map(([id, tab]) => [id, ({ go }) => <ConceptGrid section="profiles" profilesTab={tab} profilesState={id} onSignOut={() => go('sign-in')} />])),
   'review-loading': ({ go }) => <ConceptGrid initialReview reviewLoading onSignOut={() => go('sign-in')} />, // Figma 7.19 Loading, held
 };
 

@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Button as AriaButton, Dialog, Heading, Input, Modal, ModalOverlay, TextArea, TextField, ToggleButton, ToggleButtonGroup,
+  Button as AriaButton, Dialog, Heading, Input, Menu, MenuItem, MenuTrigger, Modal, ModalOverlay, Popover, TextArea, TextField, ToggleButton, ToggleButtonGroup,
 } from 'react-aria-components';
 import { Tooltip } from '../serenity/Tooltip.jsx';
+import { ProgressBarCircle } from '../serenity/ProgressBarCircle.jsx';
+import { IconCheck, IconChevronDown } from './icons.jsx';
 import { IconArrowLeft, IconArrowUp, IconChevronLeft, IconChevronRight, IconClose, IconPlus, IconSparkles, IconUser } from './icons.jsx';
 import { image } from './data.js';
 
@@ -242,14 +244,25 @@ function ReviewLoading() {
   );
 }
 
-export function Review({ concept, position, total, direction, isLoading = false, vote, onVote, onBack, onPrevious, onNext }) {
+export function Review({ concept, position, total, direction, isLoading = false, vote, onVote, onBack, onPrevious, onNext, onToast = () => {} }) {
   const [view, setView] = useState('tri-view');
+  // Figma 7.20 Model menu and 7.21 Refitting for model: the outfit is refitted to the chosen model (the prototype keeps the images).
+  const [model, setModel] = useState('Original');
+  const [refitting, setRefitting] = useState(null);
+  const refitTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(refitTimer.current), []);
+  const refit = (name) => {
+    if (name === model || refitting) return;
+    setRefitting(name);
+    onToast({ id: `refit-${name}-${Date.now()}`, tone: 'neutral', label: name === 'Original' ? 'Going back to the original' : `Refitting for ${name}`, description: 'This takes about a minute.' });
+    refitTimer.current = window.setTimeout(() => { setModel(name); setRefitting(null); onToast({ id: `refit-done-${Date.now()}`, tone: 'success', label: name === 'Original' ? 'Back to the original' : `Refitted for ${name}`, timeout: 6000 }); }, 4000);
+  };
   const [isCopilotOpen, setCopilotOpen] = useState(false);
   const [isGalleryOpen, setGalleryOpen] = useState(false);
   const [detail, setDetail] = useState(null);
 
   // A new concept starts at the tri-view.
-  useEffect(() => { setView('tri-view'); }, [concept.id]);
+  useEffect(() => { setView('tri-view'); setModel('Original'); setRefitting(null); window.clearTimeout(refitTimer.current); }, [concept.id]);
 
   // Shift + Arrow Left / Right, and K / J: previous and next concept.
   useEffect(() => {
@@ -287,15 +300,33 @@ export function Review({ concept, position, total, direction, isLoading = false,
             <div className="lua-review-heading">
               <div className="lua-review-name">
                 <Heading level={1} className="text-subtitle-large lua-review-title">{concept.name}</Heading>
-                <p className="text-body-medium lua-review-meta">{gender} · Everyday · Model: Any</p>
+                <p className="text-body-medium lua-review-meta">{gender} · Everyday</p>
               </div>
-              <Segmented label="View" value={view} onChange={setView} options={[['tri-view', 'Tri-view', 'Front, side and back'], ['layout', 'Layout', 'Cut pieces laid flat'], ['reference', 'Reference', 'The photo this concept came from']]} />
+              <div className="lua-review-controls">
+                <MenuTrigger>
+                  <AriaButton aria-label={`Model: ${refitting || model}`} className={(state) => cx('lua-sort text-label-small motion-feedback-hover', focusRing(state))}>
+                    <span className="lua-model-switch-prefix">Model: </span>{refitting || model}
+                    <IconChevronDown />
+                  </AriaButton>
+                  <Popover placement="bottom end" offset={4} className="lua-popover lua-sort-popover effect-elevation-overlay">
+                    <Menu aria-label="Model" className="lua-menu" selectionMode="single" disallowEmptySelection selectedKeys={[refitting || model]} onSelectionChange={(keys) => refit([...keys][0] ?? 'Original')}>
+                      {[['Original', 'As in the reference photo'], ['Mia', 'Women · 174 cm'], ['Leo', 'Men · 186 cm']].map(([name, hint]) => (
+                        <MenuItem key={name} id={name} textValue={name} className="lua-menu-item lua-menu-item--check">
+                          {({ isSelected }) => (<><span className="lua-menu-text"><span className="text-label-medium lua-menu-label">{name}</span><span className="text-body-small lua-menu-description">{hint}</span></span>{isSelected && <IconCheck />}</>)}
+                        </MenuItem>
+                      ))}
+                    </Menu>
+                  </Popover>
+                </MenuTrigger>
+                <Segmented label="View" value={view} onChange={setView} options={[['tri-view', 'Tri-view', 'Front, side and back'], ['layout', 'Layout', 'Cut pieces laid flat'], ['reference', 'Reference', 'The photo this concept came from']]} />
+              </div>
             </div>
 
             <div className="lua-views-block">
               <div className="lua-views motion-enter-fade" key={view}>
                 {view === 'tri-view' && ['front', 'side', 'back'].map((side) => (
                   <div className="lua-view" key={side}>
+                    {refitting && <span className="lua-tile-scrim lua-view-scrim"><ProgressBarCircle label={`Refitting the ${side} view`} /></span>}
                     {hasTriView
                       ? <img src={asset(`v3-${side}`)} alt={`${concept.name}, ${side}`} />
                       : side === 'front' ? <img src={image(concept.image)} alt={`${concept.name}, front`} /> : <span className="text-body-medium lua-view-empty">{side === 'side' ? 'Side' : 'Back'}</span>}

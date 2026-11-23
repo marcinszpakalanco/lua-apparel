@@ -7,7 +7,7 @@ import { Toast } from './Toast.jsx';
 import { Review } from './Review.jsx';
 import { Profiles } from './Profiles.jsx';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { IconHome, IconFollowing, IconUser, IconNotifications, IconSort, IconChevronDown, IconMenu, IconSearch, IconClose, IconInbox, IconFilter, IconAlertTriangle, IconCheck, LogoSymbol } from './icons.jsx';
+import { IconHome, IconFollowing, IconUser, IconNotifications, IconSort, IconChevronDown, IconMenu, IconSearch, IconClose, IconInbox, IconFilter, IconAlertTriangle, IconCheck, IconPlus, LogoSymbol } from './icons.jsx';
 import { CONCEPTS, SAMPLES, image } from './data.js';
 import { useScrollReveal } from './useScrollReveal.js';
 
@@ -99,8 +99,10 @@ function EmptyState({ icon, label, description, action, onAction, size = 'm' }) 
 
 // state holds one of the grid states of Figma 5.3 to 5.6: 'empty', 'no-results', 'no-matches', 'error'. reviewLoading holds 7.19 Loading.
 // section: 'home' (the concept grid) or 'profiles' (Figma 8.0 Profiles and 8.2 Models); profilesTab picks the tab the Profiles page opens on.
-export function ConceptGrid({ isLoading: holdLoading = false, initialReview = false, state = null, reviewLoading = false, section: initialSection = 'home', profilesTab = 'profiles', onSignOut }) {
+export function ConceptGrid({ isLoading: holdLoading = false, initialReview = false, state = null, reviewLoading = false, section: initialSection = 'home', profilesTab: initialProfilesTab = 'profiles', profilesState = null, onSignOut }) {
   const [section, setSection] = useState(initialSection);
+  const [profilesTab, setProfilesTab] = useState(initialProfilesTab);
+  const [newModelRequest, setNewModelRequest] = useState(0);
   const [held, setHeld] = useState(state);
   const [referenceRequest, setReferenceRequest] = useState(0);
   const [isReviewLoading, setReviewLoading] = useState(reviewLoading);
@@ -308,6 +310,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
           onBack={closeReview}
           onPrevious={previous}
           onNext={next}
+          onToast={setToast}
         />
       )}
       <main className="lua-main" hidden={isReviewing}>
@@ -325,10 +328,15 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
               </ul>
             )}
           </SearchField>
-          <div className="lua-topbar-trailing"><AddFlow onAddReference={addReference} onImportProfiles={importProfiles} referenceRequest={referenceRequest} demo={state && state.startsWith('add-') ? state.slice(4) : null} /></div>
+          <div className="lua-topbar-trailing">
+            {/* The Add button acts on the current tab (Figma comment 85): on Models it opens New model. */}
+            {section === 'profiles' && profilesTab === 'models' ? (
+              <Tooltip label="New model" placement="bottom"><Button variant="solid" tone="primary" className="lua-add" onPress={() => setNewModelRequest((n) => n + 1)}><IconPlus /><span className="lua-add-label">Add</span></Button></Tooltip>
+            ) : <AddFlow onAddReference={addReference} onImportProfiles={importProfiles} referenceRequest={referenceRequest} demo={state && state.startsWith('add-') ? state.slice(4) : null} />}
+          </div>
         </header>
 
-        {section === 'profiles' ? <Profiles initialTab={profilesTab} /> : (<>
+        {section === 'profiles' ? <Profiles tab={profilesTab} onTabChange={setProfilesTab} newModelRequest={newModelRequest} onToast={setToast} onAddProfiles={() => setReferenceRequest((n) => n + 1)} state={profilesState} /> : (<>
         <div className="lua-toolbar">
           <ToggleButtonGroup aria-label="Collection" selectionMode="single" disallowEmptySelection selectedKeys={[gender]} onSelectionChange={(keys) => setGender([...keys][0] ?? 'all')} className="lua-toggle-group">
             {[['all', 'All', 'Show every concept'], ['women', 'Women', 'Show womenswear only'], ['men', 'Men', 'Show menswear only']].map(([id, label, hint]) => (

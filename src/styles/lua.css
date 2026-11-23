@@ -100,7 +100,7 @@
 .srn-tooltip { display: inline-flex; align-items: center; gap: var(--gap-8); max-width: calc(var(--size-160) + var(--size-80)); padding: var(--gap-4) var(--gap-8); border-radius: var(--radius-container-s); background: var(--color-surface-inverse); color: var(--color-text-inverse-default); }
 
 .lua-main[hidden] { display: none; }
-.lua-main { flex: 1; min-width: var(--gap-0); display: flex; flex-direction: column; }
+.lua-main { position: relative; flex: 1; min-width: var(--gap-0); display: flex; flex-direction: column; }
 .lua-topbar { position: sticky; top: var(--gap-0); z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--gap-8); padding: var(--gap-12) var(--gap-16) var(--gap-4); background: var(--color-surface-default); }
 .lua-search { grid-column: 2; width: min(calc(var(--size-480) - var(--gap-40)), 52vw); }
 .lua-search-input { width: 100%; height: var(--size-44); padding-inline: var(--gap-16); border: none; outline: none; border-radius: var(--radius-control-full); background: var(--lua-fill-control); color: var(--color-text-primary); }
@@ -455,3 +455,53 @@ html[data-demo-bar] { --demo-bar-h: calc(var(--component-height-control-l) + var
   @supports (height: 100dvh) { html[data-demo-bar] { --lua-vh: 100dvh; } }
   .srn-demo-bar { display: none; }
 }
+
+/* ---------- Profile page (Figma 8.1), model page (8.3), list states (8.6 to 8.13) ---------- */
+.lua-detail { display: flex; flex-direction: column; }
+.lua-detail-back { padding: var(--gap-4) var(--gap-4) var(--gap-0); }
+.lua-detail-header { display: flex; align-items: center; gap: var(--gap-16); padding: var(--gap-4) var(--gap-16) var(--gap-8); }
+.lua-detail-avatar { width: var(--size-80); height: var(--size-80); flex: none; border-radius: var(--radius-control-full); object-fit: cover; background: var(--lua-fill-control); }
+.lua-detail-avatar--render { object-position: 50% 3%; }
+.lua-detail-text { min-width: var(--gap-0); display: flex; flex-direction: column; gap: var(--gap-4); }
+.lua-detail-title { margin: var(--gap-0); color: var(--color-text-primary); overflow-wrap: anywhere; }
+.lua-detail-meta { margin: var(--gap-0); color: var(--color-text-secondary); overflow-wrap: anywhere; }
+.lua-detail-grid { columns: 5; column-gap: var(--gap-16); padding: var(--gap-4) var(--gap-16) var(--gap-64); }
+.lua-detail-card { break-inside: avoid; margin-block-end: var(--gap-16); }
+.lua-model-body { display: flex; align-items: flex-start; gap: var(--gap-40); padding: var(--gap-8) var(--gap-16) var(--gap-40); }
+.lua-model-render--large { width: calc(var(--size-160) * 2); height: var(--size-480); flex: none; aspect-ratio: auto; }
+.lua-model-details { flex: 1 1 0; min-width: var(--gap-0); max-width: calc(var(--size-480) + var(--gap-40)); display: flex; flex-direction: column; gap: var(--gap-40); }
+.lua-model-group { gap: var(--gap-12); }
+.lua-model-photos { display: flex; gap: var(--gap-8); }
+.lua-model-photos > img { height: var(--size-128); border-radius: var(--radius-container-m); object-fit: cover; }
+.lua-profile.lua-card { gap: var(--gap-0); }
+.lua-profile-cell, .lua-profile-avatar { display: block; background: var(--lua-fill-control); }
+.lua-skeleton--handle { width: calc(var(--size-128) + var(--size-12)); height: var(--size-16); }
+.lua-skeleton--outfits { width: var(--size-80); height: var(--size-16); margin-block-start: var(--gap-6); }
+.lua-model.lua-card { gap: var(--gap-0); }
+.lua-model-cover { display: block; }
+.lua-model-render--placeholder { display: block; background: var(--lua-fill-control); }
+.lua-model-progress { display: flex; flex-direction: column; gap: var(--gap-6); }
+.lua-model-progress-labels { display: flex; justify-content: space-between; gap: var(--gap-8); color: var(--color-text-secondary); }
+.lua-model-progress-track { display: block; height: var(--size-4); border-radius: var(--radius-control-full); background: var(--lua-fill-control); overflow: hidden; }
+.lua-model-progress-bar { display: block; width: 33%; height: 100%; border-radius: inherit; background: var(--lua-content-primary); }
+@media (min-width: 1024px) {
+  /* the back arrow sits where it does in review: at the start of the top bar */
+  .lua-detail-back { position: absolute; top: var(--gap-12); left: var(--gap-16); z-index: 3; padding: var(--gap-0); }
+  .lua-detail-header { padding-block-start: var(--gap-16); }
+}
+@media (max-width: 1023px) { .lua-detail-grid { columns: 3; } }
+@media (max-width: 767px) {
+  .lua-detail-grid { columns: 2; column-gap: var(--gap-12); padding-block-end: var(--gap-80); }
+  .lua-detail-card { margin-block-end: var(--gap-12); }
+  .lua-detail-avatar { width: var(--size-48); height: var(--size-48); }
+  .lua-detail-header { gap: var(--gap-12); }
+  .lua-model-body { flex-direction: column; align-items: stretch; }
+  .lua-model-render--large { width: 100%; height: auto; aspect-ratio: 2 / 3; }
+  .lua-model-details { max-width: none; flex: none; }
+}
+/* ---------- Review: the model switch (Figma 7.20, 7.21) ---------- */
+.lua-review-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-8); }
+.lua-view { position: relative; }
+.lua-view-scrim { z-index: 1; }
+.lua-menu-text { display: flex; flex-direction: column; min-width: var(--gap-0); }
+@media (max-width: 767px) { .lua-model-switch-prefix { display: none; } }
