@@ -45,15 +45,15 @@
   .lua-signin-content { order: 2; flex: none; justify-content: flex-start; max-width: var(--size-480); padding: var(--gap-0) var(--gap-0) var(--gap-48); }
   .lua-signin-title { font-size: var(--type-size-28); line-height: var(--type-line-height-36); }
   .lua-signin-legal { font-size: var(--type-size-14); line-height: var(--type-line-height-20); }
-  .lua-collage { --lua-collage-scale: 1; height: calc(190% / var(--lua-collage-scale)); transform: translate(-50%, -50%) rotate(8deg) scale(var(--lua-collage-scale)); }
-  .lua-collage-column { width: calc(var(--size-160) + var(--size-40)); }
+  .lua-signin .lua-collage { --lua-collage-scale: 1; height: calc(190% / var(--lua-collage-scale)); transform: translate(-50%, -50%) rotate(8deg) scale(var(--lua-collage-scale)); }
+  .lua-signin .lua-collage-column { width: calc(var(--size-160) + var(--size-40)); }
 }
 @media (max-width: 767px) {
   .lua-signin-header { padding-inline: var(--gap-16); }
   .lua-signin-covers::before { content: ""; position: absolute; inset: 0 0 auto 0; height: var(--size-64); background: linear-gradient(to top, transparent, var(--lua-surface-page)); pointer-events: none; z-index: 1; }
   .lua-signin-content { max-width: none; padding: var(--gap-0) var(--gap-24) var(--gap-16); }
   .lua-signin-title { font-size: var(--type-size-32); line-height: var(--type-line-height-40); }
-  .lua-collage { --lua-collage-scale: 0.43; }
+  .lua-signin .lua-collage { --lua-collage-scale: 0.43; }
 }
 @media (min-width: 1024px) {
   .lua-signin { grid-template-columns: 1fr 1fr; }
