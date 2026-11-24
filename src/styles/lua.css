@@ -616,3 +616,7 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
 }
 /* A menu item with a check mark is one row: the label at the start, the mark at the end. (This rule has to come after .lua-menu-item, which stacks.) */
 .lua-menu .lua-menu-item--check { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--gap-8); text-align: start; }
+@media (max-width: 767px) {
+  /* Reference view at 390: the photo fills its square (Figma 4.3), so it and its source pill stay centred. */
+  .lua-reference .lua-view--reference { flex: 1 1 auto; width: 100%; }
+}
