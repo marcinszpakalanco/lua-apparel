@@ -16,7 +16,7 @@ const plural = (n, one, many) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
 // What the links are (the prototype reads nothing; it goes by the shape of the text).
 const PROFILE = /instagram\.com\/(?!p\/|reel\/|explore\/)[\w.]+\/?$/i;
 const NO_IMAGES = /example\.com|\/about\/?$/i;
-const FOUND = ['00', '06', '21', '01']; // the sample images a link "holds"
+const FOUND = ['00', '02', '21', '01']; // the sample images a link "holds"
 const asset = (name) => `${import.meta.env.BASE_URL}add/${name}`;
 // The reference photo of the mock-up (two people on a crossing) and the two outfits "found" in it.
 // Each outfit carries the concept it becomes in the grid (images generated in Figma from the photo's outfits).
