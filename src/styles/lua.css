@@ -620,3 +620,9 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
   /* Reference view at 390: the photo fills its square (Figma 4.3), so it and its source pill stay centred. */
   .lua-reference .lua-view--reference { flex: 1 1 auto; width: 100%; }
 }
+
+/* Every concept image is a person in the outfit, cut out on a transparent background (Alan, Nov 24, 2026); the tile behind it is Lua / Fill/Control. */
+.lua-profile-collage > img { object-position: 50% 8%; }
+.lua-collage-card-image { object-position: 50% 8%; background: var(--lua-fill-control); }
+.lua-tile img { background: var(--lua-fill-control); }
+.lua-view:not(.lua-view--layout):not(.lua-view--reference) > img { object-fit: contain; }

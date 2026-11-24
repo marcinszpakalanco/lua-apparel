@@ -8,7 +8,7 @@ import { Tooltip } from '../serenity/Tooltip.jsx';
 import { ProgressBarCircle } from '../serenity/ProgressBarCircle.jsx';
 import { IconCheck, IconChevronDown } from './icons.jsx';
 import { IconArrowLeft, IconArrowUp, IconChevronLeft, IconChevronRight, IconClose, IconPlus, IconSparkles, IconUser } from './icons.jsx';
-import { image } from './data.js';
+import { image, view as viewImage } from './data.js';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 const asset = (name) => `${import.meta.env.BASE_URL}review/${name}.jpg`;
@@ -292,7 +292,6 @@ export function Review({ concept, position, total, direction, isLoading = false,
   }, [onPrevious, onNext]);
 
   // Only the sample concept has a generated tri-view; the others show their own image in the front slot.
-  const hasTriView = concept.image === '00';
   const gender = concept.gender === 'men' ? 'Men' : concept.gender === 'unisex' ? 'Unisex' : 'Women';
 
   return (
@@ -342,9 +341,7 @@ export function Review({ concept, position, total, direction, isLoading = false,
                 {view === 'tri-view' && ['front', 'side', 'back'].map((side) => (
                   <div className={cx('lua-view', side === 'front' && 'lua-view--front motion-navigate-transform')} key={side}>
                     {refitting && <span className="lua-tile-scrim lua-view-scrim"><ProgressBarCircle label={`Refitting the ${side} view`} /></span>}
-                    {hasTriView
-                      ? <img src={asset(`v3-${side}`)} alt={`${concept.name}, ${side}`} />
-                      : side === 'front' ? <img src={image(concept.image)} alt={`${concept.name}, front`} /> : <span className="text-body-medium lua-view-empty">{side === 'side' ? 'Side' : 'Back'}</span>}
+                    <img src={viewImage(concept.image, side)} alt={`${concept.name}, ${side}`} />
                   </div>
                 ))}
                 {view === 'layout' && <div className="lua-view lua-view--layout"><img src={asset('layout')} alt={`Cut pieces of ${concept.name}`} /></div>}

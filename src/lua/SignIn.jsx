@@ -9,11 +9,11 @@ const byId = Object.fromEntries(SAMPLES.map((c) => [c.id, c]));
 // The collage of the Figma screen 1.0: five columns that use all 30 concept images, with a concept card in each.
 // Every column runs as an endless vertical strip (Loop/Marquee): neighbours run in opposite directions and at different speeds.
 const CARDS = [
-  { after: 1, meta: 'Women · Formal', title: 'Tailored wool coat' },
-  { after: 2, meta: 'Women · Formal', title: 'Structured blazer', cover: '02' },
-  { after: 3, meta: 'Women · Swimwear', title: 'High-waist swim brief' },
-  { after: 1, meta: 'Women · Everyday', title: 'Cropped denim jacket', cover: '13' },
-  { after: 2, meta: 'Men · Everyday', title: 'Cotton poplin shirt' },
+  { after: 1, meta: 'Women · Outerwear', title: 'Navy military coat' },
+  { after: 2, meta: 'Women · Formal', title: 'Black slip dress', cover: '12' },
+  { after: 3, meta: 'Unisex · Everyday', title: 'Half-zip sweatshirt set' },
+  { after: 1, meta: 'Women · Everyday', title: 'Suede jacket and denim shorts', cover: '07' },
+  { after: 2, meta: 'Unisex · Everyday', title: 'Cargo trousers and tank' },
 ];
 const SPEED = [5, 18, 12, 8, 15]; // px per second, clearly different in every column: a slow ambient drift
 const COLLAGE = CARDS.map((card, c) => {
