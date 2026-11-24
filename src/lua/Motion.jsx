@@ -4,24 +4,28 @@ import React, { useEffect, useRef, useState } from 'react';
 // digits that stay are not re-rendered. The number is read out once through its aria-label.
 export function AnimatedNumber({ value }) {
   const text = String(value);
-  const previous = useRef(text);
-  const turn = useRef(0);
-  const old = previous.current;
-  if (old !== text) turn.current += 1;
-  useEffect(() => { previous.current = text; }, [text]);
-  const width = Math.max(text.length, old.length);
+  const [shown, setShown] = useState({ now: text, old: null, turn: 0 });
+  if (shown.now !== text) setShown({ now: text, old: shown.now, turn: shown.turn + 1 });
+  // The digits that left are removed once their animation is over, so no empty slot stays before the number.
+  useEffect(() => {
+    if (shown.old === null) return undefined;
+    const timer = window.setTimeout(() => setShown((s) => ({ ...s, old: null })), 200);
+    return () => window.clearTimeout(timer);
+  }, [shown.old, shown.turn]);
+  const old = shown.old;
+  const width = Math.max(text.length, old === null ? 0 : old.length);
   const now = text.padStart(width, ' ');
-  const was = old.padStart(width, ' ');
+  const was = (old === null ? text : old).padStart(width, ' ');
   return (
     <span className="motion-feedback-value" role="img" aria-label={text}>
       {[...now].map((digit, i) => {
         const fromEnd = width - i; // keys count from the right, so "99" to "100" keeps its last digits in place
         if (digit === ' ' && was[i] === ' ') return null;
-        const changed = old !== text && digit !== was[i];
+        const changed = old !== null && digit !== was[i];
         return (
           <span data-motion-part="slot" aria-hidden="true" key={fromEnd}>
-            {changed && was[i] !== ' ' && <span data-motion-part="leave" key={`leave-${turn.current}`}>{was[i]}</span>}
-            {digit !== ' ' && <span data-motion-part={changed ? 'enter' : undefined} key={changed ? `enter-${turn.current}` : 'stay'}>{digit}</span>}
+            {changed && was[i] !== ' ' && <span data-motion-part="leave" key={`leave-${shown.turn}`}>{was[i]}</span>}
+            {digit !== ' ' && <span data-motion-part={changed ? 'enter' : undefined} key={changed ? `enter-${shown.turn}` : 'stay'}>{digit}</span>}
           </span>
         );
       })}

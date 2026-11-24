@@ -609,3 +609,8 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
 .lua-caret { display: inline-block; width: var(--stroke-strong); height: 1em; margin-inline-start: var(--gap-2); vertical-align: text-bottom; background: currentColor; }
 /* Navigate/Transform: the front view of the review is the full view of the card's image. */
 .lua-view--front { view-transition-name: lua-concept; }
+@media (max-width: 767px) {
+  /* Mine at 390: three options and the order fit one row. */
+  .lua-toolbar[data-section="mine"] { gap: var(--gap-8); }
+  .lua-toolbar[data-section="mine"] .lua-sort .lua-chevron { display: none; }
+}

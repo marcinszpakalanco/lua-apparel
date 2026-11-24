@@ -228,8 +228,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   const openReview = (concept, card) => {
     const cover = card && card.querySelector ? card.querySelector('.lua-card-cover') : null;
     // Navigate/Transform: the card's image becomes the front view of the review; the image the grid already has stays up while the rest loads.
-    transformInto(cover, () => { gridScroll.current = window.scrollY; setReview({ id: concept.id, direction: 'forward', preview: Boolean(cover) }); setReviewLoading(true); window.scrollTo(0, 0); }, flushSync);
-    later(() => setReviewLoading(false), 600);
+    transformInto(cover, () => { gridScroll.current = window.scrollY; setReview({ id: concept.id, direction: 'forward', preview: Boolean(cover) }); setReviewLoading(true); later(() => setReviewLoading(false), 600); window.scrollTo(0, 0); }, flushSync);
   };
   const step = useCallback((offset) => {
     setReview((current) => {
@@ -261,7 +260,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   }, [isReviewing]);
   useEffect(() => {
     if (!isReviewing) return undefined;
-    const onKey = (event) => { if (event.key === 'Escape' && !document.querySelector('[role="dialog"]') && !event.target.closest('input, textarea')) closeReview(); };
+    const onKey = (event) => { if (event.key === 'Escape' && !document.querySelector('[role="dialog"]') && !event.target.closest?.('input, textarea')) closeReview(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [isReviewing, closeReview]);
@@ -360,7 +359,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
         </header>
 
         {section === 'profiles' ? <Profiles tab={profilesTab} onTabChange={setProfilesTab} newModelRequest={newModelRequest} onToast={setToast} onAddProfiles={() => setReferenceRequest((n) => n + 1)} state={profilesState} /> : section === 'notifications' ? <Notifications state={shellState} onRead={() => setNotification(false)} /> : (<>
-        <div className="lua-toolbar">
+        <div className="lua-toolbar" data-section={section}>
           <ToggleButtonGroup aria-label={section === 'mine' ? 'Mine' : 'Collection'} selectionMode="single" disallowEmptySelection selectedKeys={[section === 'mine' ? mineTab : gender]} onSelectionChange={(keys) => (section === 'mine' ? setMineTab([...keys][0] ?? 'added') : setGender([...keys][0] ?? 'all'))} className="lua-toggle-group motion-feedback-indicator"><ToggleIndicator />
             {(section === 'mine' ? [['added', 'Added', 'Concepts you added'], ['upvoted', 'Upvoted', 'Concepts you voted up'], ['commented', 'Commented', 'Concepts you commented on']] : [['all', 'All', 'Show every concept'], ['women', 'Women', 'Show womenswear only'], ['men', 'Men', 'Show menswear only']]).map(([id, label, hint]) => (
               <Tooltip key={id} label={hint}>

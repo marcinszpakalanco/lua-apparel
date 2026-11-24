@@ -282,7 +282,7 @@ export function Review({ concept, position, total, direction, isLoading = false,
   // Shift + Arrow Left / Right, and K / J: previous and next concept.
   useEffect(() => {
     const onKey = (event) => {
-      if (event.target.closest('input, textarea, [contenteditable]') || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.target.closest?.('input, textarea, [contenteditable]') || event.metaKey || event.ctrlKey || event.altKey) return;
       const key = event.key.toLowerCase();
       if ((event.shiftKey && event.key === 'ArrowLeft') || (!event.shiftKey && key === 'k')) { event.preventDefault(); onPrevious(); }
       if ((event.shiftKey && event.key === 'ArrowRight') || (!event.shiftKey && key === 'j')) { event.preventDefault(); onNext(); }
