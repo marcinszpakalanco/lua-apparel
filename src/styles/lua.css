@@ -614,3 +614,5 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
   .lua-toolbar[data-section="mine"] { gap: var(--gap-8); }
   .lua-toolbar[data-section="mine"] .lua-sort .lua-chevron { display: none; }
 }
+/* A menu item with a check mark is one row: the label at the start, the mark at the end. (This rule has to come after .lua-menu-item, which stacks.) */
+.lua-menu .lua-menu-item--check { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--gap-8); text-align: start; }
