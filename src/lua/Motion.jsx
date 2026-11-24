@@ -58,6 +58,9 @@ export function useScrollLift(ref) {
   });
 }
 
+// ?motion=calm turns off the two patterns that change how the page behaves (Navigate/Transform and Scroll/Hide); a switch for presenting.
+const isCalm = () => new URLSearchParams(window.location.search).get('motion') === 'calm';
+
 // Exit patterns (Exit/Sheet, Exit/Scrim, Exit/Dissolve, Exit/Item): keeps an element mounted with .is-exiting for the
 // length of its exit, then lets it go. ms is the pattern's duration (Exit/S 100, Exit/M 200, Exit/L 300).
 export function useExit(isOpen, ms) {
@@ -76,7 +79,7 @@ export function useScrollHide(ref, isDisabled = false) {
   useEffect(() => {
     const bar = ref.current;
     if (!bar) return undefined;
-    if (isDisabled) { bar.removeAttribute('data-hidden'); return undefined; }
+    if (isDisabled || isCalm()) { bar.removeAttribute('data-hidden'); return undefined; }
     let last = window.scrollY;
     const update = () => {
       const y = window.scrollY;
@@ -93,7 +96,7 @@ export function useScrollHide(ref, isDisabled = false) {
 // Motion pattern Navigate/Transform: one element becomes its full view. The element and its full view share the
 // view-transition-name "lua-concept"; without View Transitions the change just happens.
 export function transformInto(element, change, flushSync) {
-  if (!element || !document.startViewTransition) { change(); return; }
+  if (!element || !document.startViewTransition || isCalm()) { change(); return; }
   const root = document.documentElement;
   element.style.viewTransitionName = 'lua-concept';
   element.classList.add('motion-navigate-transform');
