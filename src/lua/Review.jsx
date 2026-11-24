@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatedLabel } from './Motion.jsx';
+import { AnimatedLabel, useExit, useScrollLift } from './Motion.jsx';
 import { ToggleIndicator } from './ToggleIndicator.jsx';
 import {
   Button as AriaButton, Dialog, Heading, Input, Menu, MenuItem, MenuTrigger, Modal, ModalOverlay, Popover, TextArea, TextField, ToggleButton, ToggleButtonGroup,
@@ -176,7 +176,7 @@ function Comments() {
 }
 
 // 7.1 AI Copilot: a Pane in the page colour with a subtle stroke. Feedback as text; the reply is canned in the prototype.
-function Copilot({ onClose }) {
+function Copilot({ onClose, isExiting = false }) {
   const [messages, setMessages] = useState(MESSAGES);
   const [draft, setDraft] = useState('');
   const list = useRef(null);
@@ -188,10 +188,16 @@ function Copilot({ onClose }) {
     if (!text) return;
     setMessages((all) => [...all, { from: 'me', text }]);
     setDraft('');
-    timer.current = window.setTimeout(() => setMessages((all) => [...all, { from: 'ai', text: 'Got it. The next version will show up here when it is ready.' }]), 1200);
+    // Enter/Stream: the reply arrives word by word, with a caret while it is busy.
+    const words = 'Got it. The next version will show up here when it is ready.'.split(' ');
+    const more = (count) => {
+      setMessages((all) => [...all.filter((m) => !m.isStreaming), { from: 'ai', text: words.slice(0, count).join(' '), words: words.slice(0, count), isStreaming: count < words.length, isStreamed: true }]);
+      if (count < words.length) timer.current = window.setTimeout(() => more(count + 1), 70);
+    };
+    timer.current = window.setTimeout(() => more(1), 1200);
   };
   return (
-    <aside className="lua-pane motion-enter-sheet" data-motion-edge="end" aria-label="AI Copilot">
+    <aside className={cx('lua-pane motion-enter-sheet motion-exit-sheet', isExiting && 'is-exiting')} data-motion-edge="end" aria-label="AI Copilot">
       <div className="lua-pane-header">
         <Heading level={2} className="text-label-strong-small lua-pane-title">AI Copilot</Heading>
         <IconButton label="Close AI Copilot" onPress={onClose}><IconClose /></IconButton>
@@ -199,7 +205,9 @@ function Copilot({ onClose }) {
       <div className="lua-messages" ref={list} role="log" aria-label="Conversation">
         {messages.map((message, i) => (
           <div key={i} className={cx('lua-message-row', message.from === 'me' && 'is-mine')}>
-            <p className={cx('lua-message text-body-large', i >= MESSAGES.length && 'motion-enter-fade')}>{message.text}</p>
+            {message.isStreamed
+              ? <p className="lua-message text-body-large motion-enter-stream" aria-busy={message.isStreaming ? 'true' : undefined}>{message.words.map((word, k) => <span data-motion-part="chunk" key={k}>{k > 0 ? ' ' : ''}{word}</span>)}<span className="lua-caret" data-motion-part="caret" aria-hidden="true" /></p>
+              : <p className={cx('lua-message text-body-large', i >= MESSAGES.length && 'motion-enter-fade')}>{message.text}</p>}
           </div>
         ))}
       </div>
@@ -223,7 +231,7 @@ function Copilot({ onClose }) {
 const Skeleton = ({ className }) => <span className={cx('motion-loop-shimmer lua-skeleton', className)} data-motion-part="skeleton" />;
 
 // 7.19 Loading: Skeleton in place of the name and the tables, placeholders in Fill/Control in place of the views and the votes.
-function ReviewLoading() {
+function ReviewLoading({ preview = null }) {
   return (
     <div className="lua-review-content" aria-busy="true" aria-label="Loading the concept">
       <div className="lua-review-heading">
@@ -231,7 +239,9 @@ function ReviewLoading() {
         <Segmented label="View" value="tri-view" onChange={() => {}} options={[['tri-view', 'Tri-view', 'Front, side and back'], ['layout', 'Layout', 'Cut pieces laid flat'], ['reference', 'Reference', 'The photo this concept came from']]} />
       </div>
       <div className="lua-views-block">
-        <div className="lua-views">{[0, 1, 2].map((i) => <div className="lua-view motion-loop-shimmer" data-motion-part="skeleton" key={i} />)}</div>
+        <div className="lua-views">{[0, 1, 2].map((i) => (i === 0 && preview
+          ? <div className="lua-view lua-view--front motion-navigate-transform" key={i}><img src={preview} alt="" /></div>
+          : <div className={cx('lua-view motion-loop-shimmer', i === 0 && 'lua-view--front motion-navigate-transform')} data-motion-part="skeleton" key={i} />))}</div>
         <div className="lua-votes" aria-hidden="true">{[0, 1, 2].map((i) => <span className="lua-vote-placeholder motion-loop-shimmer" data-motion-part="skeleton" key={i} />)}</div>
       </div>
       <div className="lua-details" aria-hidden="true">
@@ -246,7 +256,7 @@ function ReviewLoading() {
   );
 }
 
-export function Review({ concept, position, total, direction, isLoading = false, vote, onVote, onBack, onPrevious, onNext, onToast = () => {} }) {
+export function Review({ concept, position, total, direction, isLoading = false, preview = null, vote, onVote, onBack, onPrevious, onNext, onToast = () => {} }) {
   const [view, setView] = useState('tri-view');
   // Figma 4.18 Model menu and 4.19 Refitting for model: the outfit is refitted to the chosen model (the prototype keeps the images).
   const [model, setModel] = useState('Original');
@@ -260,6 +270,9 @@ export function Review({ concept, position, total, direction, isLoading = false,
     refitTimer.current = window.setTimeout(() => { setModel(name); setRefitting(null); onToast({ id: `refit-done-${Date.now()}`, tone: 'success', label: name === 'Original' ? 'Back to the original' : `Refitted for ${name}`, timeout: 6000 }); }, 4000);
   };
   const [isCopilotOpen, setCopilotOpen] = useState(false);
+  const pane = useExit(isCopilotOpen, 200);
+  const barRef = useRef(null);
+  useScrollLift(barRef);
   const [isGalleryOpen, setGalleryOpen] = useState(false);
   const [detail, setDetail] = useState(null);
 
@@ -284,7 +297,7 @@ export function Review({ concept, position, total, direction, isLoading = false,
 
   return (
     <main className="lua-main lua-review">
-      <header className="lua-review-bar">
+      <header className="lua-review-bar motion-scroll-lift" ref={barRef}>
         <IconButton label="Back to concepts" keys={['Esc']} shortcut="Escape" onPress={onBack}><IconArrowLeft /></IconButton>
         <div className="lua-review-bar-trailing">
           <div className="lua-review-actions">
@@ -297,7 +310,7 @@ export function Review({ concept, position, total, direction, isLoading = false,
 
       <div className="lua-review-body">
         <div className="lua-review-area">
-          {isLoading ? <ReviewLoading /> : (
+          {isLoading ? <ReviewLoading preview={preview} /> : (
           <div className="lua-review-content motion-navigate-axis" key={concept.id} data-motion-direction={direction === 'back' ? 'back' : undefined}>
             <div className="lua-review-heading">
               <div className="lua-review-name">
@@ -327,7 +340,7 @@ export function Review({ concept, position, total, direction, isLoading = false,
             <div className="lua-views-block">
               <div className="lua-views motion-enter-fade" key={view}>
                 {view === 'tri-view' && ['front', 'side', 'back'].map((side) => (
-                  <div className="lua-view" key={side}>
+                  <div className={cx('lua-view', side === 'front' && 'lua-view--front motion-navigate-transform')} key={side}>
                     {refitting && <span className="lua-tile-scrim lua-view-scrim"><ProgressBarCircle label={`Refitting the ${side} view`} /></span>}
                     {hasTriView
                       ? <img src={asset(`v3-${side}`)} alt={`${concept.name}, ${side}`} />
@@ -402,7 +415,7 @@ export function Review({ concept, position, total, direction, isLoading = false,
           </div>
           )}
         </div>
-        {isCopilotOpen && <Copilot onClose={() => setCopilotOpen(false)} />}
+        {pane.isMounted && <Copilot isExiting={pane.isExiting} onClose={() => setCopilotOpen(false)} />}
       </div>
       <ReferencePhotos isOpen={isGalleryOpen} onClose={() => setGalleryOpen(false)} />
       <DetailDialog detail={detail} onClose={() => setDetail(null)} />

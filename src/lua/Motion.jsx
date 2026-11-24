@@ -53,3 +53,52 @@ export function useScrollLift(ref) {
     return () => window.removeEventListener('scroll', update);
   });
 }
+
+// Exit patterns (Exit/Sheet, Exit/Scrim, Exit/Dissolve, Exit/Item): keeps an element mounted with .is-exiting for the
+// length of its exit, then lets it go. ms is the pattern's duration (Exit/S 100, Exit/M 200, Exit/L 300).
+export function useExit(isOpen, ms) {
+  const [isMounted, setMounted] = useState(isOpen);
+  useEffect(() => {
+    if (isOpen) { setMounted(true); return undefined; }
+    const timer = window.setTimeout(() => setMounted(false), ms);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, ms]);
+  return { isMounted: isOpen || isMounted, isExiting: !isOpen && isMounted };
+}
+
+// Motion pattern Scroll/Hide: sets data-hidden on a top bar while the page scrolls down past it, and clears it on the
+// way up, at the top of the page and while isDisabled (a drawer, a search row or a sticky bar under it is open).
+export function useScrollHide(ref, isDisabled = false) {
+  useEffect(() => {
+    const bar = ref.current;
+    if (!bar) return undefined;
+    if (isDisabled) { bar.removeAttribute('data-hidden'); return undefined; }
+    let last = window.scrollY;
+    const update = () => {
+      const y = window.scrollY;
+      if (y <= bar.offsetHeight) bar.removeAttribute('data-hidden');
+      else if (y > last + 4) bar.setAttribute('data-hidden', '');
+      else if (y < last - 4) bar.removeAttribute('data-hidden');
+      last = y;
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [ref, isDisabled]);
+}
+
+// Motion pattern Navigate/Transform: one element becomes its full view. The element and its full view share the
+// view-transition-name "lua-concept"; without View Transitions the change just happens.
+export function transformInto(element, change, flushSync) {
+  if (!element || !document.startViewTransition) { change(); return; }
+  const root = document.documentElement;
+  element.style.viewTransitionName = 'lua-concept';
+  element.classList.add('motion-navigate-transform');
+  root.classList.add('motion-navigate-fade');
+  const clear = () => { element.style.viewTransitionName = ''; element.classList.remove('motion-navigate-transform'); };
+  try {
+    const transition = document.startViewTransition(() => { flushSync(change); clear(); });
+    transition.finished.catch(() => {}).finally(() => { clear(); root.classList.remove('motion-navigate-fade'); });
+  } catch (error) {
+    clear(); root.classList.remove('motion-navigate-fade'); change();
+  }
+}

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { useExit, useScrollHide, useScrollLift } from './Motion.jsx';
 import { ToggleIndicator } from './ToggleIndicator.jsx';
 import { Button as AriaButton, Switch, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { Button } from '../serenity/Button.jsx';
@@ -41,20 +42,24 @@ export function Settings({ section: initial = 'account', onBack, onSignOut }) {
   const [isNavOpen, setNavOpen] = useState(false);
   const [events, setEvents] = useState(Object.fromEntries(EVENTS.map(([id, , , on]) => [id, on])));
   const [theme, setTheme] = useState('light');
+  const barRef = useRef(null);
+  useScrollLift(barRef);
+  useScrollHide(barRef, isNavOpen);
+  const drawer = useExit(isNavOpen, 300);
   const current = SECTIONS.find((s) => s.id === section);
   const open = (id) => { setNavOpen(false); setSection(id); window.scrollTo(0, 0); };
   const avatar = `${import.meta.env.BASE_URL}people/avatar.jpg`;
 
   return (
     <div className="lua-shell lua-settings motion-navigate-fade">
-      <header className="lua-mobilebar">
+      <header className="lua-mobilebar motion-scroll-lift motion-scroll-hide" ref={barRef}>
         <AriaButton aria-label="Open settings navigation" aria-expanded={isNavOpen} onPress={() => setNavOpen(true)} className={(s) => cx('lua-mobilebar-button motion-feedback-press', ring(s))}><IconMenu /></AriaButton>
         <AriaButton aria-label="Lua, back to app" onPress={onBack} className={(s) => cx('lua-mobilebar-logo motion-feedback-press', ring(s))}><LogoSymbol /></AriaButton>
         <span className="lua-mobilebar-spacer" />
         <span className="lua-mobilebar-account"><img className="lua-avatar" src={avatar} alt="" /></span>
       </header>
-      {isNavOpen && <div className="lua-drawer-scrim motion-enter-scrim" onClick={() => setNavOpen(false)} />}
-      <nav className={cx('lua-settings-nav', isNavOpen && 'motion-enter-sheet')} aria-label="Settings" data-open={isNavOpen || undefined} data-motion-edge="start" data-motion-size="l">
+      {drawer.isMounted && <div className={cx('lua-drawer-scrim motion-enter-scrim motion-exit-scrim', drawer.isExiting && 'is-exiting')} data-motion-size="l" onClick={() => setNavOpen(false)} />}
+      <nav className={cx('lua-settings-nav', drawer.isMounted && 'motion-enter-sheet motion-exit-sheet', drawer.isExiting && 'is-exiting')} aria-label="Settings" data-open={drawer.isMounted || undefined} data-motion-edge="start" data-motion-size="l">
         <AriaButton aria-label="Close navigation" onPress={() => setNavOpen(false)} className={(s) => cx('lua-rail-close motion-feedback-press', ring(s))}><IconClose /></AriaButton>
         <AriaButton aria-label="Lua, back to app" onPress={onBack} className={(s) => cx('lua-settings-logo motion-feedback-press', ring(s))}><LogoSymbol size={18} /></AriaButton>
         <AriaButton onPress={onBack} className={(s) => cx('lua-settings-item lua-settings-back text-label-medium motion-feedback-hover motion-feedback-press', ring(s))}><IconArrowLeft /><span>Back to app</span></AriaButton>

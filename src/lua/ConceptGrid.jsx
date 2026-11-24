@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AnimatedNumber, useScrollLift } from './Motion.jsx';
+import { flushSync } from 'react-dom';
+import { AnimatedNumber, transformInto, useExit, useScrollHide, useScrollLift } from './Motion.jsx';
 import { ToggleIndicator } from './ToggleIndicator.jsx';
 import { Button as AriaButton, Input, Link, Menu, MenuItem, MenuTrigger, Popover, SearchField, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { Tooltip } from '../serenity/Tooltip.jsx';
@@ -68,7 +69,7 @@ function distribute(items, count) {
 // Local ConceptCard, isLoading=false: the image at its own ratio and the name. Hover and keyboard focus zoom the image inside its frame.
 function ConceptCard({ concept, onOpen }) {
   return (
-    <Link className={({ isFocusVisible }) => cx('lua-card', isFocusVisible && 'is-focus-visible')} onPress={() => onOpen(concept)}>
+    <Link className={({ isFocusVisible }) => cx('lua-card', isFocusVisible && 'is-focus-visible')} onPress={(event) => onOpen(concept, event.target)}>
       <span className="lua-card-cover" style={{ aspectRatio: `${concept.width} / ${concept.height}` }}>
         <img src={image(concept.image)} alt="" loading="lazy" decoding="async" />
       </span>
@@ -224,7 +225,12 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   const reviewIndex = review ? Math.max(0, sequence.findIndex((concept) => concept.id === review.id)) : -1;
   const reviewConcept = review ? sequence[reviewIndex] : null;
   // A concept opens through its loading state (Figma 4.17) for a moment; the prototype loads nothing.
-  const openReview = (concept) => { gridScroll.current = window.scrollY; setReview({ id: concept.id, direction: 'forward' }); setReviewLoading(true); later(() => setReviewLoading(false), 600); window.scrollTo(0, 0); };
+  const openReview = (concept, card) => {
+    const cover = card && card.querySelector ? card.querySelector('.lua-card-cover') : null;
+    // Navigate/Transform: the card's image becomes the front view of the review; the image the grid already has stays up while the rest loads.
+    transformInto(cover, () => { gridScroll.current = window.scrollY; setReview({ id: concept.id, direction: 'forward', preview: Boolean(cover) }); setReviewLoading(true); window.scrollTo(0, 0); }, flushSync);
+    later(() => setReviewLoading(false), 600);
+  };
   const step = useCallback((offset) => {
     setReview((current) => {
       if (!current) return current;
@@ -264,13 +270,16 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   useScrollReveal(gridRef, '.lua-card:not(.lua-card--loading)', [isLoading, items, columns, section]);
 
   useScrollLift(mobilebarRef);
+  useScrollHide(mobilebarRef, isReviewing || isNavOpen || isSearchOpen);
+  const drawer = useExit(isNavOpen, 300);
+  const clearButton = useExit(Boolean(query), 100);
   useScrollLift(topbarRef);
 
   if (settings) return <Settings section={settings} onBack={() => { setSettings(null); window.scrollTo(0, 0); }} onSignOut={onSignOut} />;
 
   return (
     <div className="lua-shell motion-navigate-fade">
-      <header className="lua-mobilebar motion-scroll-lift" ref={mobilebarRef}>
+      <header className="lua-mobilebar motion-scroll-lift motion-scroll-hide" ref={mobilebarRef}>
         <AriaButton aria-label="Open navigation" aria-expanded={isNavOpen} onPress={() => setNavOpen(true)} className={({ isFocusVisible }) => cx('lua-mobilebar-button motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}><IconMenu /></AriaButton>
         <AriaButton aria-label="Lua, home" onPress={goHome} className={({ isFocusVisible }) => cx('lua-mobilebar-logo motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}><LogoSymbol /></AriaButton>
         <span className="lua-mobilebar-spacer" />
@@ -281,8 +290,8 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
         </AriaButton>
         <AccountMenu className="lua-mobilebar-account" placement="bottom end" onSignOut={onSignOut} onSettings={() => { setNavOpen(false); setSettings('account'); window.scrollTo(0, 0); }} />
       </header>
-      {isNavOpen && <div className="lua-drawer-scrim motion-enter-scrim" onClick={() => setNavOpen(false)} />}
-      <nav className={cx('lua-rail', isNavOpen && 'motion-enter-sheet')} aria-label="Main" data-open={isNavOpen || undefined} data-motion-edge="start" data-motion-size="l">
+      {drawer.isMounted && <div className={cx('lua-drawer-scrim motion-enter-scrim motion-exit-scrim', drawer.isExiting && 'is-exiting')} data-motion-size="l" onClick={() => setNavOpen(false)} />}
+      <nav className={cx('lua-rail', drawer.isMounted && 'motion-enter-sheet motion-exit-sheet', drawer.isExiting && 'is-exiting')} aria-label="Main" data-open={drawer.isMounted || undefined} data-motion-edge="start" data-motion-size="l">
         <AriaButton aria-label="Close navigation" onPress={() => setNavOpen(false)} className={({ isFocusVisible }) => cx('lua-rail-close motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}><IconClose /></AriaButton>
         <Tooltip label="Home" placement="end">
           <AriaButton aria-label="Lua, home" onPress={() => { setNavOpen(false); goHome(); }} className={({ isFocusVisible }) => cx('lua-rail-logo motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}><LogoSymbol /></AriaButton>
@@ -315,6 +324,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
           total={sequence.length}
           direction={review.direction}
           isLoading={isReviewLoading}
+          preview={review.preview ? image(reviewConcept.image) : null}
           vote={votes[reviewConcept.id] ?? null}
           onVote={(vote) => setVotes((all) => ({ ...all, [reviewConcept.id]: vote }))}
           onBack={closeReview}
@@ -327,6 +337,9 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
         <header className="lua-topbar motion-scroll-lift" ref={topbarRef} data-search-open={isSearchOpen || undefined}>
           <SearchField aria-label={section === 'profiles' ? 'Search profiles' : 'Search concepts'} value={query} onChange={(value) => { setQuery(value); setSuggesting(true); setActiveSuggestion(-1); }} className="lua-search">
             <Input placeholder={section === 'profiles' ? 'Search profiles' : 'Search concepts'} aria-autocomplete="list" aria-controls="lua-suggestions" aria-expanded={suggestions.length > 0} aria-activedescendant={activeSuggestion >= 0 ? `lua-suggestion-${activeSuggestion}` : undefined} onFocus={() => setSuggesting(true)} onBlur={() => setSuggesting(false)} onKeyDown={onSearchKey} className={({ isFocusVisible }) => cx('lua-search-input text-body-medium motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')} />
+            {clearButton.isMounted && (
+              <AriaButton aria-label="Clear search" excludeFromTabOrder={clearButton.isExiting} onPress={() => { setQuery(''); setActiveSuggestion(-1); }} className={({ isFocusVisible }) => cx('lua-search-clear motion-enter-pop motion-exit-dissolve motion-feedback-press', clearButton.isExiting && 'is-exiting', isFocusVisible && 'effect-focus-neutral')}><IconClose /></AriaButton>
+            )}
             {suggestions.length > 0 && (
               <ul className="lua-suggestions lua-menu effect-elevation-overlay motion-enter-fade" role="listbox" id="lua-suggestions" aria-label="Filters">
                 {suggestions.map((suggestion, k) => (

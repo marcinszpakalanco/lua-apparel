@@ -57,6 +57,7 @@ export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0
   const [found, setFound] = useState([]);
   const [files, setFiles] = useState([]);
   const [rejected, setRejected] = useState([]);
+  const [leaving, setLeaving] = useState([]); // rejected rows on their way out (Exit/Item)
   const [outfits, setOutfits] = useState([]);
   const timers = useRef([]);
   const later = (fn, ms) => { const t = window.setTimeout(fn, ms); timers.current.push(t); return t; };
@@ -193,14 +194,14 @@ export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0
                   </div>
                 )}
                 {rejected.map((file) => (
-                  <div className="lua-file is-invalid motion-enter-item" key={file.id}>
+                  <div className={cx('lua-file is-invalid motion-enter-item motion-exit-item', leaving.includes(file.id) && 'is-exiting')} key={file.id}>
                     <span className="lua-file-icon"><IconFile /></span>
                     <div className="lua-file-text">
                       <span className="text-body-large lua-file-name">{file.name}</span>
                       <span className="text-body-small lua-file-error">Use a JPG, PNG or WebP file up to 20 MB.</span>
                     </div>
                     <Tooltip label="Remove file">
-                      <AriaButton aria-label={`Remove ${file.name}`} onPress={() => setRejected((all) => all.filter((x) => x.id !== file.id))} className={({ isFocusVisible }) => cx('lua-icon-button motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}>
+                      <AriaButton aria-label={`Remove ${file.name}`} onPress={() => { setLeaving((all) => [...all, file.id]); window.setTimeout(() => { setRejected((all) => all.filter((x) => x.id !== file.id)); setLeaving((all) => all.filter((id) => id !== file.id)); }, 100); }} className={({ isFocusVisible }) => cx('lua-icon-button motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}>
                         <IconClose />
                       </AriaButton>
                     </Tooltip>
