@@ -55,3 +55,9 @@ Live: https://lua-apparel.vercel.app (Vercel project `lua-apparel`, production b
 - Iterate works like a copilot: the conversation takes the height of the screen, the message field stays at the bottom; while it "updates" the tri-view shows a scrim with progress.
 - The model menu in review ends with New model, which opens the New model dialog on Profiles › Models.
 - QA of Nov 25, 2026: two rounds against Figma at 1440, 1024, 768 and 390 (positions and sizes of the grid and review, flows by script). Not run: axe, contrast, token lint, reduced motion.
+
+### Nov 25, 2026, later: demo bar and data
+
+- The demo bar lists only the states that are hard to reach by clicking: loading, empty and error states of the grid, Add, review, Profiles, Models, Notifications and Mine, and Access denied. Sign in, Review, Profiles, Models, New model, Notifications, Mine, Settings and the Add dialog are reached through the product itself; their `?screen=` ids still work.
+- Follower counts on profile cards and the notification about a new comment read as in Figma 5.0 and 6.0.
+- Checked against Figma again at 1440, 1024, 768 and 390: navigation order, columns (5, 4, 3, 2), card ratio and gradient, Mine, Profiles, profile page, review (both columns, votes under the tri-view at 390), Iterate at 1440 and 390, the Search dialog at 1440 and 390. The grid counts its own 120 sample concepts; Figma shows 2,340.
