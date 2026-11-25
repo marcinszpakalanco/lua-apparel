@@ -64,7 +64,9 @@ export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0
   const clearTimers = () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = []; };
   useEffect(() => clearTimers, []);
   // The empty grid's "Add reference" opens the same dialog (Figma 2.3 Empty).
-  useEffect(() => { if (referenceRequest > 0) setOpen(true); }, [referenceRequest]);
+  // Only a new request opens it: when the button comes back (after the Models tab) an old request must not open the dialog again.
+  const seenRequest = useRef(referenceRequest);
+  useEffect(() => { if (referenceRequest !== seenRequest.current) { seenRequest.current = referenceRequest; setOpen(true); } }, [referenceRequest]);
 
   const reset = () => { clearTimers(); files.forEach((f) => { if (f.src.startsWith('blob:')) URL.revokeObjectURL(f.src); }); setStep('add'); setLinks(''); setLinkState('idle'); setFound([]); setFiles([]); setRejected([]); setOutfits([]); };
   const close = () => { setOpen(false); reset(); };

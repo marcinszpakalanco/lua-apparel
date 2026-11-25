@@ -698,7 +698,6 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
 .lua-skeleton--switch { width: 100%; height: var(--size-48); border-radius: var(--radius-control-full); }
 .lua-stat--loading { background: var(--lua-fill-control); }
 .lua-iterate { display: flex; flex-direction: column; gap: var(--gap-16); }
-.lua-iterate .lua-messages { flex: none; overflow: visible; }
 .lua-comment-photo { overflow: hidden; }
 .lua-comment-photo > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 @media (prefers-reduced-motion: reduce) { .lua-disclosure-chevron { transition: none; } }
@@ -723,3 +722,30 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
 .lua-gallery-thumbnail.is-current > img { position: static; z-index: auto; }
 
 .lua-model-face--new { display: grid; place-items: center; color: var(--color-icon-secondary); }
+
+/* ---------- Search dialog (Figma 2.8, 2.9; Serenity GlobalSearch in a Modal, SR-041). The search field in the top bar is gone on every screen. ---------- */
+@media (min-width: 1024px) { .lua-topbar, .lua-topbar[data-search-open] { display: none; } }
+.lua-scrim--top { place-items: start center; padding-block-start: calc(var(--size-96) + var(--gap-24)); }
+.lua-global-search { display: flex; flex-direction: column; padding: var(--gap-4); outline: none; }
+.lua-global-search-field { position: relative; display: flex; align-items: center; margin: var(--gap-4); }
+.lua-global-search-input { flex: 1; min-width: var(--gap-0); height: var(--size-48); padding-inline: var(--gap-12) var(--gap-40); border: var(--stroke-default) solid var(--color-stroke-control); border-radius: var(--radius-control-l); outline: none; background: var(--color-surface-default); color: var(--color-text-primary); }
+.lua-global-search-input::placeholder { color: var(--color-text-tertiary); }
+.lua-global-search-input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.lua-global-search-field .lua-search-clear { position: absolute; right: var(--gap-8); }
+.lua-global-search-list { display: flex; flex-direction: column; padding: var(--gap-4); max-height: min(60vh, calc(var(--size-480) + var(--size-40))); overflow-y: auto; }
+.lua-global-search-header { padding: var(--gap-6) var(--gap-12); color: var(--color-text-tertiary); }
+.lua-global-search-item { display: flex; align-items: center; gap: var(--gap-8); min-height: var(--size-40); padding: var(--gap-6) var(--gap-12); border-radius: var(--radius-control-l); color: var(--color-text-primary); cursor: pointer; }
+.lua-global-search-item[data-focused] { background: var(--lua-fill-control); }
+.lua-global-search-icon { display: grid; place-items: center; color: var(--color-icon-secondary); }
+.lua-global-search-icon svg { width: var(--size-20); height: var(--size-20); }
+.lua-global-search-empty { margin: var(--gap-0); padding: var(--gap-24) var(--gap-12); color: var(--color-text-secondary); text-align: center; }
+.lua-global-search-actions { padding: var(--gap-4); }
+.lua-global-search-clear { height: var(--size-40); padding-inline: var(--gap-12); border: none; outline: none; border-radius: var(--radius-control-l); background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+.lua-global-search-clear[data-hovered] { background: var(--color-fill-tertiary-hover); color: var(--color-text-primary); }
+
+/* ---------- Iterate works like a copilot: the conversation takes the height of the screen, the message field stays at the bottom ---------- */
+.lua-iterate { height: calc(var(--lua-vh) - var(--size-64) - var(--size-48) - var(--gap-40) - var(--gap-24)); min-height: calc(var(--size-320) + var(--size-40)); }
+.lua-iterate .lua-messages { flex: 1; min-height: var(--gap-0); overflow-y: auto; justify-content: flex-end; }
+.lua-iterate .lua-messages > :first-child { margin-block-start: auto; }
+@media (min-width: 1024px) { .lua-review-data[data-tab="iterate"] { position: sticky; top: calc(var(--size-64) + var(--gap-8)); } }
+@media (max-width: 1023px) { .lua-iterate { height: calc(var(--lua-vh) - var(--size-160) - var(--size-48)); } }

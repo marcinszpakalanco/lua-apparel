@@ -25,7 +25,7 @@ const PEOPLE = [
   ['Elena Rossi', 1166, '132K'], ['Freya Lind', 752, '47K'], ['Nora Haddad', 2987, '905K'], ['Alice Moreau', 3541, '1.4M'],
   ['Ida Holm', 1308, '88K'], ['Mila Petrova', 617, '39K'], ['Rosa Vidal', 2219, '415K'], ['Greta Olsen', 1954, '270K'],
 ];
-const PROFILES = PEOPLE.map(([name, outfits, followers], i) => ({
+export const PROFILES = PEOPLE.map(([name, outfits, followers], i) => ({
   handle: name,
   name,
   outfits,
@@ -252,7 +252,7 @@ function NewModel({ isOpen, onClose, onCreate, demo }) {
 
 // Figma 5.0 to 5.13: the Profiles page of the navigation. One switch, Profiles or Models, each with the number of its items.
 // state holds one of: 'profiles-empty', 'profiles-loading', 'profiles-error', 'models-empty', 'model-failed', 'profile', 'model', 'models-new'.
-export function Profiles({ tab, onTabChange, newModelRequest = 0, onToast, onAddProfiles, state = null }) {
+export function Profiles({ tab, onTabChange, newModelRequest = 0, onToast, onAddProfiles, state = null, profileRequest = null }) {
   const [held, setHeld] = useState(state);
   const [detail, setDetail] = useState(state === 'profile' ? { profile: PROFILES[0] } : state === 'model' ? { model: MODELS[0] } : null);
   const [models, setModels] = useState(state === 'models-empty' ? [] : state === 'model-failed' ? [{ ...AVA, isCreating: true, hasFailed: true }, ...MODELS] : MODELS);
@@ -288,6 +288,8 @@ export function Profiles({ tab, onTabChange, newModelRequest = 0, onToast, onAdd
   }, []);
 
   const open = (next) => { setDetail(next); window.scrollTo(0, 0); };
+  // A profile chosen in Search opens its page.
+  useEffect(() => { if (!profileRequest) return; const profile = PROFILES.find((p) => p.name === profileRequest.name); if (profile) { setDetail({ profile }); window.scrollTo(0, 0); } }, [profileRequest]);
   if (detail && detail.profile) return <ProfilePage profile={detail.profile} onBack={() => open(null)} />;
   if (detail && detail.model) return <ModelPage model={detail.model} onBack={() => open(null)} />;
 

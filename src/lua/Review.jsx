@@ -141,6 +141,7 @@ function Iterate({ onUpdating }) {
   const timers = useRef([]);
   const version = useRef(3);
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
+  useEffect(() => { if (list.current) list.current.scrollTop = list.current.scrollHeight; }, [messages]);
   const later = (fn, ms) => { timers.current.push(window.setTimeout(fn, ms)); };
   const send = () => {
     const text = draft.trim();
@@ -376,7 +377,7 @@ export function Review({ concept, position, total, direction, isLoading = false,
                 <div className="lua-layout"><img src={asset('layout')} alt={`Cut pieces of ${concept.name}`} loading="lazy" decoding="async" /></div>
               </div>
 
-              <div className="lua-review-data">
+              <div className="lua-review-data" data-tab={tab}>
                 <ToggleButtonGroup aria-label="Details or Iterate" selectionMode="single" disallowEmptySelection selectedKeys={[tab]} onSelectionChange={(keys) => setTab([...keys][0] ?? tab)} className="lua-toggle-group lua-toggle-group--fill motion-feedback-indicator"><ToggleIndicator />
                   {[['details', 'Details'], ['iterate', 'Iterate']].map(([id, text]) => (
                     <ToggleButton key={id} id={id} className={(state) => cx('lua-toggle lua-toggle--m text-label-medium motion-feedback-hover', state.isSelected && 'effect-elevation-raised', focusRing(state))}>{text}</ToggleButton>

@@ -74,3 +74,4 @@ const Glyph = ({ children }) => <svg width="20" height="20" viewBox="0 0 20 20" 
 export const IconInstagram = () => <Glyph><rect x="3" y="3" width="14" height="14" rx="4" /><circle cx="10" cy="10" r="3.25" /><path d="M14.1 5.9h.01" /></Glyph>;
 export const IconTikTok = () => <Glyph><path d="M11 3v9.25a2.75 2.75 0 1 1-2.75-2.75M11 3c.3 2.2 1.8 3.7 4 4" /></Glyph>;
 export const IconYouTube = () => <Glyph><rect x="2.5" y="5" width="15" height="10" rx="3" /><path d="M8.75 8v4l3.5-2-3.5-2Z" /></Glyph>;
+export const IconHistory = () => <Stroke d="M2.5 8a5.5 5.5 0 1 0 1.7-3.97M2.5 3v2.5H5M8 5.25V8l1.75 1.25" />;
