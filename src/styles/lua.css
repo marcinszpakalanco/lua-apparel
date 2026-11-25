@@ -91,7 +91,7 @@
 /* Sidebar size l (Serenity): 72 px rail, 48 px items, 24 px icons, 32 px logo and avatar */
 .lua-rail-item svg { width: var(--size-24); height: var(--size-24); }
 .lua-rail-item svg path { stroke-width: 1; }
-.lua-rail-logo svg { height: calc(var(--size-32) * 0.8); width: auto; } /* 20% smaller (Alan, Nov 24, 2026; Serenity request 272) */
+.lua-rail-logo svg { width: calc(var(--size-32) * 0.8); height: auto; } /* 20% smaller (Alan, Nov 24, 2026; Serenity request 272) */
 .lua-rail-badge { position: absolute; top: var(--gap-10); right: var(--gap-10); width: var(--size-8); height: var(--size-8); border-radius: var(--radius-control-full); background: var(--color-icon-danger); box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default); }
 :is(.lua-rail-item, .lua-rail-account)[data-hovered] { background: var(--color-fill-tertiary-hover); color: var(--color-icon-primary); }
 :is(.lua-rail-item, .lua-rail-account)[data-pressed] { background: var(--color-fill-tertiary-pressed); }
@@ -399,7 +399,7 @@
   .lua-mobilebar { position: sticky; top: var(--gap-0); z-index: 4; display: flex; align-items: center; gap: var(--gap-4); padding: var(--gap-8) var(--gap-4); background: var(--color-surface-default); }
   .lua-mobilebar-button, .lua-mobilebar-logo, .lua-mobilebar-account { position: relative; flex: none; width: var(--size-44); height: var(--size-44); display: grid; place-items: center; padding: var(--gap-0); border: none; outline: none; border-radius: var(--radius-control-full); background: transparent; color: var(--color-icon-secondary); cursor: pointer; }
   .lua-mobilebar-logo { color: var(--color-icon-primary); }
-  .lua-mobilebar-logo svg { height: calc(var(--size-24) * 0.8); width: auto; }
+  .lua-mobilebar-logo svg { width: calc(var(--size-24) * 0.8); height: auto; }
   .lua-mobilebar-button svg { width: var(--size-20); height: var(--size-20); }
   .lua-mobilebar-spacer { flex: 1; }
   :is(.lua-mobilebar-button, .lua-mobilebar-account)[data-hovered] { background: var(--color-fill-tertiary-hover); color: var(--color-icon-primary); }
@@ -717,3 +717,7 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
   .lua-triview-figure { flex: 0 0 76%; scroll-snap-align: center; }
   .lua-triview > .lua-view-scrim { position: sticky; left: 0; flex: 0 0 100%; margin-inline-end: -100%; }
 }
+
+.lua-grid { padding-block-start: var(--gap-0); } /* the grid starts right under the 80 px filter row, as in Figma 2.0 */
+.lua-gallery-thumbnail.is-current { box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default), 0 0 0 calc(var(--stroke-strong) * 2) var(--color-text-primary); }
+.lua-gallery-thumbnail.is-current > img { position: static; z-index: auto; }

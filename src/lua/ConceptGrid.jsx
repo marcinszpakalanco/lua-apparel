@@ -199,7 +199,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
     const q = query.trim().toLowerCase();
     if (held === 'empty' || held === 'error' || held === 'no-matches' || held === 'mine-empty') return [];
     // Figma 6.1 Mine: what I added, upvoted or commented on (the prototype picks a stable sample of the concepts).
-    if (section === 'mine') { const mine = CONCEPTS.filter((_, i) => i % 5 === 0 || i % 13 === 3).slice(0, 48); return sort === 'oldest' ? [...mine].reverse() : sort === 'top' ? [...mine].sort((a, b) => score(b) - score(a)) : mine; }
+    if (section === 'mine') { const mine = CONCEPTS.filter((_, i) => i % 5 === 0 || i % 13 === 3 || i % 7 === 1).slice(0, 48); return sort === 'oldest' ? [...mine].reverse() : sort === 'top' ? [...mine].sort((a, b) => score(b) - score(a)) : mine; }
     // (generation-failed keeps the grid as it is)
     // A query that is exactly a suggestion is that filter; anything else searches the names.
     const filter = SUGGESTIONS.find((suggestion) => suggestion.label.toLowerCase() === q);
@@ -278,7 +278,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   // Search in the navigation (desktop): the field shows at the top of the content, with the suggestions; a second press puts it away.
   const toggleSearch = () => {
     if (isReviewing || (section !== 'home' && section !== 'profiles')) { goHome(); setSearchOpen(true); return; }
-    setSearchOpen((open) => { if (open) { setQuery(''); setSuggesting(false); } return !open; });
+    if (isSearchOpen) { setQuery(''); setSuggesting(false); setSearchOpen(false); } else { setSearchOpen(true); setSuggesting(true); }
   };
   // Add acts on the current tab (Figma comment 85): on Models it opens New model, anywhere else the Add dialog.
   const add = () => { if (section === 'profiles' && profilesTab === 'models' && !isReviewing) setNewModelRequest((n) => n + 1); else setReferenceRequest((n) => n + 1); };
