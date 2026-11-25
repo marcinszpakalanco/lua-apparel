@@ -674,7 +674,7 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
 .lua-model-button[data-hovered], .lua-model-button[data-pressed] { color: var(--color-text-primary); }
 .lua-model-face { width: var(--size-16); height: var(--size-16); flex: none; border-radius: var(--radius-control-full); object-fit: cover; object-position: 50% 12%; background: var(--lua-fill-control); }
 .lua-model-face--m { width: var(--size-32); height: var(--size-32); }
-.lua-model-popover { width: calc(var(--size-160) + var(--size-80)); }
+.lua-model-popover { width: calc(var(--size-160) + var(--size-128)); }
 .lua-model-popover .lua-menu-item--check { gap: var(--gap-12); }
 .lua-model-popover .lua-menu-text { flex: 1; }
 .lua-link { padding: var(--gap-0); border: none; outline: none; border-radius: var(--radius-control-s); background: transparent; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: var(--gap-2); cursor: pointer; }

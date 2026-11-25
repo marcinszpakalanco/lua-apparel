@@ -199,7 +199,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
     const q = query.trim().toLowerCase();
     if (held === 'empty' || held === 'error' || held === 'no-matches' || held === 'mine-empty') return [];
     // Figma 6.1 Mine: what I added, upvoted or commented on (the prototype picks a stable sample of the concepts).
-    if (section === 'mine') { const mine = CONCEPTS.filter((_, i) => i % 5 === 0 || i % 13 === 3 || i % 7 === 1).slice(0, 48); return sort === 'oldest' ? [...mine].reverse() : sort === 'top' ? [...mine].sort((a, b) => score(b) - score(a)) : mine; }
+    if (section === 'mine') { const mine = CONCEPTS.filter((_, i) => i % 5 === 0 || i % 13 === 3 || i % 7 === 1 || i % 11 === 2).slice(0, 48); return sort === 'oldest' ? [...mine].reverse() : sort === 'top' ? [...mine].sort((a, b) => score(b) - score(a)) : mine; }
     // (generation-failed keeps the grid as it is)
     // A query that is exactly a suggestion is that filter; anything else searches the names.
     const filter = SUGGESTIONS.find((suggestion) => suggestion.label.toLowerCase() === q);
