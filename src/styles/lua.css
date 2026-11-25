@@ -707,13 +707,13 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
   .lua-review-data { width: auto; }
 }
 @media (max-width: 767px) {
-  /* 390: the heading stacks, the tri-view scrolls sideways one figure at a time, the votes sit under it, centred (Figma comment 123) */
+  /* 390: the heading stacks, the tri-view scrolls sideways one figure at a time, then the cut pieces, then the votes, centred (Figma 4.0 at 390, Nov 25, 2026) */
   .lua-review-heading { display: flex; flex-direction: column; align-items: stretch; }
   .lua-votes--heading { display: none; }
   .lua-votes--gallery { display: flex; justify-content: center; padding-block: var(--gap-8); }
-  .lua-triview { aspect-ratio: auto; height: calc(var(--size-480) - var(--gap-32)); justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .lua-triview { aspect-ratio: auto; height: calc(var(--size-480) + var(--gap-80)); padding-block: var(--gap-24); box-sizing: border-box; justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .lua-triview::-webkit-scrollbar { display: none; }
-  .lua-triview-figure { flex: 0 0 76%; scroll-snap-align: center; }
+  .lua-triview-figure { flex: 0 0 95%; scroll-snap-align: center; }
   .lua-triview > .lua-view-scrim { position: sticky; left: 0; flex: 0 0 100%; margin-inline-end: -100%; }
 }
 
@@ -757,3 +757,8 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
 .lua-global-search-empty { display: flex; flex-direction: column; padding: var(--gap-8) var(--gap-12); text-align: start; color: var(--color-text-tertiary); }
 @media (max-width: 1023px) { .lua-global-search-cancel { display: inline-flex; align-items: center; } }
 @media (max-width: 767px) { .lua-scrim--top { padding-block-start: var(--gap-16); } }
+
+/* Nov 25, 2026: every switch has the Serenity track, in the colour of the key-number tiles (Figma comment 137). */
+.lua-toggle-group { background: var(--lua-fill-control); }
+/* The model button ends with the smallest chevron (Icon size XS, 12 px). */
+.lua-model-chevron { width: var(--size-12); height: var(--size-12); flex: none; }
