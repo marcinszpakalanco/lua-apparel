@@ -8,7 +8,7 @@ const cx = (...a) => a.filter(Boolean).join(' ');
 // [screen id, label]: only the states that are hard to reach by clicking (loading, empty, errors). Everything else
 // (Sign in, Review, Profiles, Models, New model, Notifications, Mine, Settings, the Add dialog) is reached through the product itself.
 const STATES = [
-  ['grid-loading', 'Loading'], ['grid-empty', 'Empty'], ['grid-no-results', 'No results'], ['grid-no-matches', 'No matches'], ['grid-error', "Couldn't load"],
+  ['grid-loading', 'Loading'], ['grid-empty', 'Empty'], ['grid-no-matches', 'No matches'], ['grid-error', "Couldn't load"],
   ['add-no-images', 'Link without images'], ['add-wrong-file', 'Wrong file'], ['grid-generation-failed', 'Generation failed'], ['review-loading', 'Review loading'],
   ['profiles-empty', 'No profiles'], ['profiles-loading', 'Profiles loading'], ['profiles-error', "Profiles couldn't load"], ['models-empty', 'No models'], ['model-failed', 'Model failed'],
   ['notifications-empty', 'No notifications'], ['notifications-loading', 'Notifications loading'], ['notifications-error', "Notifications couldn't load"], ['mine-empty', 'Mine empty'], ['access-denied', 'Access denied'],
