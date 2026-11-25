@@ -63,3 +63,4 @@ Live: https://lua-apparel.vercel.app (Vercel project `lua-apparel`, production b
 - Follower counts on profile cards and the notification about a new comment read as in Figma 5.0 and 6.0.
 - Checked against Figma again at 1440, 1024, 768 and 390: navigation order, columns (5, 4, 3, 2), card ratio and gradient, Mine, Profiles, profile page, review (both columns, votes under the tri-view at 390), Iterate at 1440 and 390, the Search dialog at 1440 and 390. The grid counts its own 120 sample concepts; Figma shows 2,340.
 - Later on Nov 25, 2026: every switch has a track in `--lua-fill-control`; the model button reads "Original model" with a 12 px chevron; at 390 the review order is figure, cut pieces, votes, and the tri-view is 560 px high (Figma 4.0 at 390).
+- Every button is fully rounded (Serenity `isSquare` off), including dialog actions, the drop zone button, Toast actions and the clear button of Search.

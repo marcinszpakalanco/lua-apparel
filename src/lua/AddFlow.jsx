@@ -185,7 +185,7 @@ export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0
                       <span className="text-body-medium lua-dropzone-description">JPG, PNG or WebP, up to 20 MB each</span>
                     </div>
                     <FileTrigger allowsMultiple onSelect={(list) => list && take(list)}>
-                      <Button variant="outlined" tone="secondary" isSquare className="lua-button-s">Choose images</Button>
+                      <Button variant="outlined" tone="secondary" className="lua-button-s">Choose images</Button>
                     </FileTrigger>
                   </DropZone>
                 )}
@@ -230,11 +230,11 @@ export function AddFlow({ onAddReference, onImportProfiles, referenceRequest = 0
 
             <div className="lua-dialog-buttons">
               {step === 'outfits'
-                ? <Button variant="outlined" tone="secondary" isSquare onPress={() => setStep('add')}>Back</Button>
-                : <Button variant="outlined" tone="secondary" isSquare onPress={close}>Cancel</Button>}
-              {step === 'add' && <Button variant="solid" tone="primary" isSquare isDisabled={isProfiles ? false : chosen.length === 0 || isBusy} onPress={submit}>{isProfiles ? `Import ${plural(lines.length, 'profile', 'profiles')}` : chosen.length ? `Add ${plural(chosen.length, 'image', 'images')}` : 'Add'}</Button>}
-              {step === 'looking' && <Button variant="solid" tone="primary" isSquare isDisabled>Create concepts</Button>}
-              {step === 'outfits' && <Button variant="solid" tone="primary" isSquare isDisabled={selectedOutfits === 0} onPress={() => { onAddReference(selectedOutfits, outfits.filter((o) => o.isSelected).map((o) => o.concept)); close(); }}>{`Create ${plural(selectedOutfits, 'concept', 'concepts')}`}</Button>}
+                ? <Button variant="outlined" tone="secondary" onPress={() => setStep('add')}>Back</Button>
+                : <Button variant="outlined" tone="secondary" onPress={close}>Cancel</Button>}
+              {step === 'add' && <Button variant="solid" tone="primary" isDisabled={isProfiles ? false : chosen.length === 0 || isBusy} onPress={submit}>{isProfiles ? `Import ${plural(lines.length, 'profile', 'profiles')}` : chosen.length ? `Add ${plural(chosen.length, 'image', 'images')}` : 'Add'}</Button>}
+              {step === 'looking' && <Button variant="solid" tone="primary" isDisabled>Create concepts</Button>}
+              {step === 'outfits' && <Button variant="solid" tone="primary" isDisabled={selectedOutfits === 0} onPress={() => { onAddReference(selectedOutfits, outfits.filter((o) => o.isSelected).map((o) => o.concept)); close(); }}>{`Create ${plural(selectedOutfits, 'concept', 'concepts')}`}</Button>}
             </div>
           </Dialog>
         </Modal>

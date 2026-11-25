@@ -762,3 +762,5 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
 .lua-toggle-group { background: var(--lua-fill-control); }
 /* The model button ends with the smallest chevron (Icon size XS, 12 px). */
 .lua-model-chevron { width: var(--size-12); height: var(--size-12); flex: none; }
+/* Nov 25, 2026: every button in the product is fully rounded (Serenity isSquare off). */
+.lua-toast-action, .lua-toast-dismiss, .lua-global-search-clear, .lua-model-button, .lua-more-button { border-radius: var(--radius-control-full); }

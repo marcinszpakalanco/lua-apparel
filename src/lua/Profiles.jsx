@@ -231,7 +231,7 @@ function NewModel({ isOpen, onClose, onCreate, demo }) {
                 <span className="text-body-medium lua-dropzone-description">Full-body photos work best. JPG, PNG or WebP, up to 20 MB each</span>
               </div>
               <FileTrigger allowsMultiple acceptedFileTypes={['image/jpeg', 'image/png', 'image/webp']} onSelect={(list) => list && take(list)}>
-                <Button variant="outlined" tone="secondary" isSquare className="lua-button-s">Choose images</Button>
+                <Button variant="outlined" tone="secondary" className="lua-button-s">Choose images</Button>
               </FileTrigger>
             </DropZone>
             {photos.length > 0 && (
@@ -241,8 +241,8 @@ function NewModel({ isOpen, onClose, onCreate, demo }) {
             )}
           </div>
           <div className="lua-dialog-buttons">
-            <Button variant="outlined" tone="secondary" isSquare onPress={onClose}>Cancel</Button>
-            <Button variant="solid" tone="primary" isSquare isDisabled={!canCreate} onPress={() => { onCreate(name.trim()); onClose(); }}>Create model</Button>
+            <Button variant="outlined" tone="secondary" onPress={onClose}>Cancel</Button>
+            <Button variant="solid" tone="primary" isDisabled={!canCreate} onPress={() => { onCreate(name.trim()); onClose(); }}>Create model</Button>
           </div>
         </Dialog>
       </Modal>
