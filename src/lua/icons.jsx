@@ -68,3 +68,9 @@ export const IconChevronRight = () => <Stroke d="M6 4L10 8L6 12" />;
 export const IconSparkles = () => <Stroke d="M6.83333 4C7.10667 6.99333 8.67333 8.56 11.6667 8.83333C8.67333 9.10667 7.10667 10.6667 6.83333 13.6667C6.56 10.6667 5 9.10667 2 8.83333C5 8.56 6.56 6.99333 6.83333 4ZM12 2C12.1133 3.24 12.76 3.88667 14 4C12.76 4.11333 12.1133 4.76 12 6C11.8867 4.76 11.24 4.11333 10 4C11.24 3.88667 11.8867 3.24 12 2Z" />;
 
 export const IconSliders = () => <Stroke d="M2.5 5H9.5M12.5 5H13.5M12.5 5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0ZM2.5 11H3.5M6.5 11H13.5M6.5 11a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0Z" />;
+
+// Social marks for the profile page, drawn as simple monochrome glyphs (20 px).
+const Glyph = ({ children }) => <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
+export const IconInstagram = () => <Glyph><rect x="3" y="3" width="14" height="14" rx="4" /><circle cx="10" cy="10" r="3.25" /><path d="M14.1 5.9h.01" /></Glyph>;
+export const IconTikTok = () => <Glyph><path d="M11 3v9.25a2.75 2.75 0 1 1-2.75-2.75M11 3c.3 2.2 1.8 3.7 4 4" /></Glyph>;
+export const IconYouTube = () => <Glyph><rect x="2.5" y="5" width="15" height="10" rx="3" /><path d="M8.75 8v4l3.5-2-3.5-2Z" /></Glyph>;

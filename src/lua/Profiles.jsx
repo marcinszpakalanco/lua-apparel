@@ -6,9 +6,9 @@ import {
 } from 'react-aria-components';
 import { Tooltip } from '../serenity/Tooltip.jsx';
 import { Button } from '../serenity/Button.jsx';
-import { IconSort, IconChevronDown, IconArrowLeft, IconCheck, IconClose, IconUpload, IconInbox, IconAlertTriangle } from './icons.jsx';
+import { IconSort, IconChevronDown, IconArrowLeft, IconCheck, IconClose, IconUpload, IconInbox, IconAlertTriangle, IconInstagram, IconTikTok, IconYouTube } from './icons.jsx';
 import { useScrollReveal } from './useScrollReveal.js';
-import { SAMPLES, image } from './data.js';
+import { SAMPLES, image, tint } from './data.js';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 const person = (file) => `${import.meta.env.BASE_URL}people/${file}.jpg`;
@@ -16,17 +16,20 @@ const added = (file) => `${import.meta.env.BASE_URL}add/${file}`;
 const number = new Intl.NumberFormat('en-US');
 
 // Figma 5.0 Profiles: the first eight are the profiles of the Figma screen; the rest make the list long enough to scroll.
-const HANDLES = [
-  ['annelauremais', 1240], ['leandramcohen', 3118], ['taylorlashae', 2310], ['matildadjerf', 3904],
-  ['pernilleteisbaek', 4102], ['emmachamberlain', 1876], ['devonleecarlson', 962], ['camillecharriere', 2745],
-  ['studio.noor', 1420], ['mayaonfilm', 688], ['linen.and.salt', 2054], ['oslo.wardrobe', 3312],
-  ['inesdupont', 1795], ['thriftedbykai', 904], ['sundaytailoring', 2630], ['nordic.minimal', 4480],
-  ['lolamarais', 1166], ['softtailor', 752], ['atelier.ves', 2987], ['juneinparis', 3541],
-  ['wornbymina', 1308], ['plainthreads', 617], ['hanaokada', 2219], ['closet.of.ren', 1954],
+// Full names, never handles (Alan, Nov 24, 2026); the names and the numbers are made up.
+const PEOPLE = [
+  ['Anna Laurent', 1240, '540K'], ['Lea Cohen', 3118, '12.6M'], ['Taylor Shaw', 2310, '1.8M'], ['Matilda Berg', 3904, '410K'],
+  ['Nina Tesdal', 4102, '1.2M'], ['Emma Chambers', 1876, '860K'], ['Dana Carlson', 962, '2.4M'], ['Camille Roux', 2745, '3.1M'],
+  ['Sofia Marino', 1420, '96K'], ['Ines Duval', 688, '74K'], ['Clara Jensen', 2054, '310K'], ['Maya Okafor', 3312, '1.1M'],
+  ['Julia Novak', 1795, '220K'], ['Hana Kim', 904, '58K'], ['Olivia Brandt', 2630, '640K'], ['Zoe Martins', 4480, '2.9M'],
+  ['Elena Rossi', 1166, '132K'], ['Freya Lind', 752, '47K'], ['Nora Haddad', 2987, '905K'], ['Alice Moreau', 3541, '1.4M'],
+  ['Ida Holm', 1308, '88K'], ['Mila Petrova', 617, '39K'], ['Rosa Vidal', 2219, '415K'], ['Greta Olsen', 1954, '270K'],
 ];
-const PROFILES = HANDLES.map(([handle, outfits], i) => ({
-  handle,
+const PROFILES = PEOPLE.map(([name, outfits, followers], i) => ({
+  handle: name,
+  name,
   outfits,
+  followers,
   avatar: `p${i + 1}`,
   images: [0, 1, 2, 3].map((k) => SAMPLES[(i * 5 + k * 7 + (i % 3)) % SAMPLES.length].id),
 }));
@@ -86,7 +89,7 @@ function Outfits({ concepts }) {
     <section className="lua-detail-grid" aria-label="Outfits" ref={ref}>
       {concepts.map((concept) => (
         <Link key={concept.id} className={({ isFocusVisible }) => cx('lua-card lua-detail-card', isFocusVisible && 'is-focus-visible')}>
-          <span className="lua-card-cover" style={{ aspectRatio: `${concept.width} / ${concept.height}` }}><img src={image(concept.id)} alt="" loading="lazy" decoding="async" /></span>
+          <span className={cx('lua-card-cover', tint(concept.id))} style={{ aspectRatio: `${concept.width} / ${concept.height}` }}><img src={image(concept.id)} alt="" loading="lazy" decoding="async" /></span>
           <span className="text-label-strong-small lua-card-name">{concept.name}</span>
         </Link>
       ))}
@@ -108,7 +111,7 @@ function Back({ label, onPress }) {
 function ProfilePage({ profile, onBack }) {
   const [gender, setGender] = useState('all');
   const [sort, setSort] = useState('newest');
-  const concepts = useMemo(() => order(SAMPLES.filter((c) => gender === 'all' || c.gender === gender || c.gender === 'unisex'), sort, (a, b) => a.name.localeCompare(b.name)), [gender, sort]);
+  const concepts = useMemo(() => order(SAMPLES.filter((c) => gender === 'all' || c.gender === gender), sort, (a, b) => a.name.localeCompare(b.name)), [gender, sort]);
   return (
     <>
     {/* outside the animated block, so it can sit over the top bar on desktop */}
@@ -117,9 +120,16 @@ function ProfilePage({ profile, onBack }) {
       <header className="lua-detail-header lua-detail-header--profile">
         <img className="lua-detail-avatar" src={person(profile.avatar)} alt="" />
         <div className="lua-detail-text">
-          <h1 className="text-title-small lua-detail-title">@{profile.handle}</h1>
-          <p className="text-body-medium lua-detail-meta">{number.format(profile.outfits)} outfits · Imported Nov 20, 2026 · instagram.com/{profile.handle}</p>
+          <h1 className="text-title-small lua-detail-title">{profile.name}</h1>
+          <p className="text-body-medium lua-detail-meta">{number.format(profile.outfits)} outfits · Imported Nov 20, 2026</p>
         </div>
+        {/* Links to the person's social profiles with the follower counts, refreshed monthly (Alan, Nov 24, 2026). */}
+        <ul className="lua-socials text-body-medium">
+          {[['Instagram', IconInstagram, profile.followers], ['TikTok', IconTikTok, '840K'], ['YouTube', IconYouTube, '310K']].map(([network, Icon, count]) => (
+            <li key={network}><a className="lua-social" href="#" onClick={(event) => event.preventDefault()} aria-label={`${network}, ${count} followers`}><Icon /><span>{count} followers</span></a></li>
+          ))}
+          <li className="lua-socials-updated">Updated Nov 1, 2026</li>
+        </ul>
       </header>
       <div className="lua-toolbar">
         <ToggleButtonGroup aria-label="Collection" selectionMode="single" disallowEmptySelection selectedKeys={[gender]} onSelectionChange={(keys) => setGender([...keys][0] ?? 'all')} className="lua-toggle-group motion-feedback-indicator"><ToggleIndicator />
@@ -138,7 +148,7 @@ function ProfilePage({ profile, onBack }) {
 // Figma 5.3 Model: the render, the measurements AI estimated, the reference photos, then the outfits on this model.
 function ModelPage({ model, onBack }) {
   const [sort, setSort] = useState('newest');
-  const concepts = useMemo(() => order(SAMPLES.filter((c) => c.gender === model.gender || c.gender === 'unisex').slice(0, 18), sort, (a, b) => a.name.localeCompare(b.name)), [model.gender, sort]);
+  const concepts = useMemo(() => order(SAMPLES.filter((c) => c.gender === model.gender).slice(0, 18), sort, (a, b) => a.name.localeCompare(b.name)), [model.gender, sort]);
   return (
     <>
     <Back label="Back to models" onPress={onBack} />
@@ -311,13 +321,13 @@ export function Profiles({ tab, onTabChange, newModelRequest = 0, onToast, onAdd
                 )) : profiles.map((profile) => (
                   <Link className={({ isFocusVisible }) => cx('lua-profile lua-card', isFocusVisible && 'is-focus-visible')} key={profile.handle} onPress={() => open({ profile })}>
                     <span className="lua-card-cover lua-profile-cover">
-                      <span className="lua-profile-collage">{profile.images.map((id, k) => <img key={k} src={image(id)} alt="" loading="lazy" decoding="async" />)}</span>
+                      <span className="lua-profile-collage">{profile.images.map((id, k) => <span key={k} className={cx('lua-profile-cell', tint(id))}><img src={image(id)} alt="" loading="lazy" decoding="async" /></span>)}</span>
                     </span>
                     <span className="lua-profile-identity">
                       <img className="lua-profile-avatar" src={person(profile.avatar)} alt="" loading="lazy" decoding="async" />
                       <span className="lua-profile-text">
-                        <span className="text-label-strong-small lua-profile-handle">@{profile.handle}</span>
-                        <span className="text-body-medium lua-profile-outfits">{number.format(profile.outfits)} outfits</span>
+                        <span className="text-label-strong-small lua-profile-handle">{profile.name}</span>
+                        <span className="text-body-medium lua-profile-outfits">{number.format(profile.outfits)} outfits · {profile.followers} followers</span>
                       </span>
                     </span>
                   </Link>

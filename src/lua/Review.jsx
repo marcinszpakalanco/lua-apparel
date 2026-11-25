@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatedLabel, useExit, useScrollLift } from './Motion.jsx';
+import { AnimatedLabel, useScrollLift } from './Motion.jsx';
 import { ToggleIndicator } from './ToggleIndicator.jsx';
 import {
   Button as AriaButton, Dialog, Heading, Input, Menu, MenuItem, MenuTrigger, Modal, ModalOverlay, Popover, TextArea, TextField, ToggleButton, ToggleButtonGroup,
@@ -7,8 +7,8 @@ import {
 import { Tooltip } from '../serenity/Tooltip.jsx';
 import { ProgressBarCircle } from '../serenity/ProgressBarCircle.jsx';
 import { IconCheck, IconChevronDown } from './icons.jsx';
-import { IconArrowLeft, IconArrowUp, IconChevronLeft, IconChevronRight, IconClose, IconPlus, IconSparkles, IconUser } from './icons.jsx';
-import { image } from './data.js';
+import { IconArrowLeft, IconArrowUp, IconChevronLeft, IconChevronRight, IconClose, IconPlus, IconUser } from './icons.jsx';
+import { tint, view as viewImage } from './data.js';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 const asset = (name) => `${import.meta.env.BASE_URL}review/${name}.jpg`;
@@ -23,14 +23,14 @@ const DETAILS = [
 ];
 // History (Figma 4.0): when and what changed, newest first. It replaced the version switch.
 const HISTORY = [
-  ['Fabric changed to natural linen', '2:14pm Nov 16, 2026 · From feedback in AI Copilot: “Try it in natural linen”'],
-  ['Sleeves shortened', '11:02am Nov 15, 2026 · From feedback in AI Copilot: “Make the sleeves shorter”'],
+  ['Fabric changed to natural linen', '2:14pm Nov 16, 2026 · From feedback in Iterate: “Try it in natural linen”'],
+  ['Sleeves shortened', '11:02am Nov 15, 2026 · From feedback in Iterate: “Make the sleeves shorter”'],
   ['Concept created from the reference', '4:37pm Nov 14, 2026 · Tri-view generated from instagram.com/p/DCx4mQ2tL9a'],
 ];
 // More details (Figma 4.12 to 4.15): long values show a summary in the row; the row opens the full content in a Dialog.
 const MORE = [
   { id: 'assembly', title: 'Assembly guide', summary: '12 steps', note: '12 steps · 3 h 30 min in total',
-    rows: [['1. Cut the panels', null, '25 min'], ['2. Stay-stitch the neckline', null, '10 min'], ['3. Sew the shoulder seams', null, '15 min'], ['4. Attach the neck facing', null, '20 min'], ['5. Sew the sleeves', null, '15 min'], ['6. Set in the sleeves', null, '30 min'], ['7. Sew the side seams', null, '20 min'], ['8. Hem the sleeves', null, '15 min'], ['9. Make the belt', null, '15 min'], ['10. Attach the belt loops', null, '10 min'], ['11. Hem the dress', null, '20 min'], ['12. Press and finish', null, '15 min']] },
+    rows: [['1. Cut the panels', null, '25 min'], ['2. Stay-stitch the neckline', null, '10 min'], ['3. Sew the shoulder seams', null, '15 min'], ['4. Attach the neck facing', null, '20 min'], ['5. Sew the sleeves', null, '15 min'], ['6. Set in the sleeves', null, '30 min'], ['7. Sew the side seams', null, '20 min'], ['8. Hem the sleeves', null, '15 min'], ['9. Make the belt', null, '15 min'], ['10. Attach the belt loops', null, '10 min'], ['11. Hem the trousers', null, '20 min'], ['12. Press and finish', null, '15 min']] },
   { id: 'manufacturers', title: 'Manufacturers', summary: '3, from 50 pieces',
     rows: [['Atelier Norte', 'Porto, Portugal · lead time 4 weeks', 'from 50 pieces'], ['Lino Works', 'Vilnius, Lithuania · lead time 5 weeks', 'from 100 pieces'], ['Sete Fios', 'Guimarães, Portugal · lead time 6 weeks', 'from 200 pieces']] },
   { id: 'bom', title: 'Bill of materials', summary: '9 items',
@@ -40,9 +40,9 @@ const MORE = [
 ];
 // Comments from other people (Figma 4.10): anonymous for everyone but the admin; newest first.
 const COMMENTS = [
-  ['The belt looks too long in the side view.', '10:40am', 'v3-side'],
+  ['The belt looks too long in the side view.', '10:40am', 'side'],
   ['Natural linen works. Could we see it in a darker tone?', '10:02am'],
-  ['Love the wrap, but the sleeves still read a bit boxy.', '9:14am', 'v3-front'],
+  ['Love the tie waist, but the sleeves still read a bit boxy.', '9:14am', 'front'],
 ];
 const VOTES = [['down', '👎', 'Vote down'], ['meh', '😐', 'Vote meh'], ['up', '👍', 'Vote up']];
 const PHOTOS = ['photo-1', 'photo-2', 'photo-3'];
@@ -54,18 +54,6 @@ const MESSAGES = [
   { from: 'ai', text: 'Updated to v3: natural linen.' },
 ];
 
-function Segmented({ label, value, onChange, options }) {
-  return (
-    <ToggleButtonGroup aria-label={label} selectionMode="single" disallowEmptySelection selectedKeys={[value]} onSelectionChange={(keys) => onChange([...keys][0] ?? value)} className="lua-toggle-group motion-feedback-indicator"><ToggleIndicator />
-      {options.map(([id, text, hint]) => (
-        <Tooltip key={id} label={hint}>
-          <ToggleButton id={id} className={(state) => cx('lua-toggle text-label-small motion-feedback-hover', state.isSelected && 'effect-elevation-raised', focusRing(state))}>{text}</ToggleButton>
-        </Tooltip>
-      ))}
-    </ToggleButtonGroup>
-  );
-}
-
 function IconButton({ label, keys, shortcut, placement = 'bottom', className, children, ...props }) {
   return (
     <Tooltip label={label} keys={keys} placement={placement}>
@@ -76,7 +64,7 @@ function IconButton({ label, keys, shortcut, placement = 'bottom', className, ch
   );
 }
 
-// 7.6 Reference photos: one large photo, thumbnails of the other photos of the post.
+// Figma 4.2 Reference dialog: opens from the Reference link; one large photo, thumbnails of the other photos of the post and a link to the original post.
 function ReferencePhotos({ isOpen, onClose }) {
   const [index, setIndex] = useState(0);
   return (
@@ -101,6 +89,7 @@ function ReferencePhotos({ isOpen, onClose }) {
               ))}
             </div>
             <p className="text-body-medium lua-gallery-caption">{index + 1} of {PHOTOS.length} · {SOURCE}</p>
+            <a className="text-body-medium lua-link" href={`https://www.${SOURCE}`} target="_blank" rel="noreferrer">Open on Instagram</a>
           </div>
         </Dialog>
       </Modal>
@@ -108,40 +97,8 @@ function ReferencePhotos({ isOpen, onClose }) {
   );
 }
 
-// 7.15 to 7.17: the full content of one long value, in the narrowest Modal.
-function DetailDialog({ detail, onClose }) {
-  return (
-    <ModalOverlay isOpen={!!detail} onOpenChange={(open) => { if (!open) onClose(); }} isDismissable className="lua-scrim motion-enter-scrim motion-exit-scrim">
-      <Modal className="lua-modal lua-modal--s effect-elevation-dialog motion-enter-dialog motion-exit-dialog">
-        {detail && (
-          <Dialog className="lua-dialog lua-dialog--photos">
-            <Heading slot="title" className="text-subtitle-small lua-dialog-title">{detail.title}</Heading>
-            <span className="lua-dialog-corner">
-              <Tooltip label="Close">
-                <AriaButton aria-label="Close" onPress={onClose} className={(state) => cx('lua-icon-button motion-feedback-press', focusRing(state))}><IconClose /></AriaButton>
-              </Tooltip>
-            </span>
-            {detail.note && <p className="text-body-medium lua-more-note">{detail.note}</p>}
-            <ul className="lua-more-list">
-              {detail.rows.map(([label, description, value]) => (
-                <li className="lua-more-row" key={label}>
-                  <span className="lua-more-text">
-                    <span className="text-body-large lua-history-change">{label}</span>
-                    {description && <span className="text-body-medium lua-history-context">{description}</span>}
-                  </span>
-                  <span className="text-body-large lua-more-value">{value}</span>
-                </li>
-              ))}
-            </ul>
-          </Dialog>
-        )}
-      </Modal>
-    </ModalOverlay>
-  );
-}
-
 // 7.12 Comments: a field with the send button inside (it shows once there is text), the note under it, then the comments.
-function Comments() {
+function Comments({ concept }) {
   const [comments, setComments] = useState(COMMENTS);
   const [draft, setDraft] = useState('');
   const send = () => { const text = draft.trim(); if (!text) return; setComments((all) => [[text, 'Just now'], ...all]); setDraft(''); };
@@ -166,7 +123,7 @@ function Comments() {
             <span className="lua-more-text">
               <span className="lua-comment-head"><span className="text-body-large lua-history-change">Anonymous</span><span className="text-body-small lua-history-context">{time}</span></span>
               <span className="text-body-medium lua-history-context">{text}</span>
-              {photo && <img className="lua-comment-photo" src={`${import.meta.env.BASE_URL}review/${photo}.jpg`} alt="Photo attached to the comment" loading="lazy" decoding="async" />}
+              {photo && <span className={cx('lua-comment-photo', tint(concept.image))}><img src={viewImage(concept.image, photo)} alt="Photo attached to the comment" loading="lazy" decoding="async" /></span>}
             </span>
           </li>
         ))}
@@ -175,33 +132,37 @@ function Comments() {
   );
 }
 
-// 7.1 AI Copilot: a Pane in the page colour with a subtle stroke. Feedback as text; the reply is canned in the prototype.
-function Copilot({ onClose, isExiting = false }) {
+// Figma 4.3 Iterate and 4.4 Iterate: updating: the conversation with AI in the data column. The reply is canned in the prototype;
+// while it "updates", the tri-view shows a scrim with a progress indicator.
+function Iterate({ onUpdating }) {
   const [messages, setMessages] = useState(MESSAGES);
   const [draft, setDraft] = useState('');
   const list = useRef(null);
-  const timer = useRef(null);
-  useEffect(() => { if (list.current) list.current.scrollTop = list.current.scrollHeight; }, [messages]);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const timers = useRef([]);
+  const version = useRef(3);
+  useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
+  const later = (fn, ms) => { timers.current.push(window.setTimeout(fn, ms)); };
   const send = () => {
     const text = draft.trim();
     if (!text) return;
-    setMessages((all) => [...all, { from: 'me', text }]);
+    version.current += 1;
+    const v = version.current;
+    setMessages((all) => [...all, { from: 'me', text }, { from: 'ai', text: `Updating to v${v}…`, isPending: true }]);
     setDraft('');
-    // Enter/Stream: the reply arrives word by word, with a caret while it is busy.
-    const words = 'Got it. The next version will show up here when it is ready.'.split(' ');
-    const more = (count) => {
-      setMessages((all) => [...all.filter((m) => !m.isStreaming), { from: 'ai', text: words.slice(0, count).join(' '), words: words.slice(0, count), isStreaming: count < words.length, isStreamed: true }]);
-      if (count < words.length) timer.current = window.setTimeout(() => more(count + 1), 70);
-    };
-    timer.current = window.setTimeout(() => more(1), 1200);
+    onUpdating(true);
+    later(() => {
+      onUpdating(false);
+      // Enter/Stream: the reply arrives word by word, with a caret while it is busy.
+      const words = `Updated to v${v}. Take a look at the tri-view.`.split(' ');
+      const more = (count) => {
+        setMessages((all) => [...all.filter((m) => !m.isStreaming && !m.isPending), { from: 'ai', text: words.slice(0, count).join(' '), words: words.slice(0, count), isStreaming: count < words.length, isStreamed: true }]);
+        if (count < words.length) later(() => more(count + 1), 70);
+      };
+      more(1);
+    }, 3500);
   };
   return (
-    <aside className={cx('lua-pane motion-enter-sheet motion-exit-sheet', isExiting && 'is-exiting')} data-motion-edge="end" aria-label="AI Copilot">
-      <div className="lua-pane-header">
-        <Heading level={2} className="text-label-strong-small lua-pane-title">AI Copilot</Heading>
-        <IconButton label="Close AI Copilot" onPress={onClose}><IconClose /></IconButton>
-      </div>
+    <section className="lua-iterate motion-enter-fade" aria-label="Iterate">
       <div className="lua-messages" ref={list} role="log" aria-label="Conversation">
         {messages.map((message, i) => (
           <div key={i} className={cx('lua-message-row', message.from === 'me' && 'is-mine')}>
@@ -223,61 +184,121 @@ function Copilot({ onClose, isExiting = false }) {
         </TextField>
       </form>
       <p className="text-body-small lua-pane-note">Feedback is anonymous. Only the admin sees who wrote it.</p>
-    </aside>
+    </section>
   );
 }
 
-// Review mode (Figma 4.0 to 4.9): one concept at a time, in one column of at most 720 px.
 const Skeleton = ({ className }) => <span className={cx('motion-loop-shimmer lua-skeleton', className)} data-motion-part="skeleton" />;
 
-// 7.19 Loading: Skeleton in place of the name and the tables, placeholders in Fill/Control in place of the views and the votes.
-function ReviewLoading({ preview = null }) {
+// Figma 4.12 Loading: Skeleton in place of the name, the meta and the sections; placeholders in Fill/Control in place of the two images, the votes and the tiles.
+function ReviewLoading({ preview = null, previewTint = '' }) {
   return (
     <div className="lua-review-content" aria-busy="true" aria-label="Loading the concept">
       <div className="lua-review-heading">
         <div className="lua-review-name lua-review-name--loading"><Skeleton className="lua-skeleton--title" /><Skeleton className="lua-skeleton--meta" /></div>
-        <Segmented label="View" value="tri-view" onChange={() => {}} options={[['tri-view', 'Tri-view', 'Front, side and back'], ['layout', 'Layout', 'Cut pieces laid flat'], ['reference', 'Reference', 'The photo this concept came from']]} />
+        <div className="lua-votes lua-votes--heading" aria-hidden="true">{[0, 1, 2].map((i) => <span className="lua-vote-placeholder motion-loop-shimmer" data-motion-part="skeleton" key={i} />)}</div>
       </div>
-      <div className="lua-views-block">
-        <div className="lua-views">{[0, 1, 2].map((i) => (i === 0 && preview
-          ? <div className="lua-view lua-view--front motion-navigate-transform" key={i}><img src={preview} alt="" /></div>
-          : <div className={cx('lua-view motion-loop-shimmer', i === 0 && 'lua-view--front motion-navigate-transform')} data-motion-part="skeleton" key={i} />))}</div>
-        <div className="lua-votes" aria-hidden="true">{[0, 1, 2].map((i) => <span className="lua-vote-placeholder motion-loop-shimmer" data-motion-part="skeleton" key={i} />)}</div>
-      </div>
-      <div className="lua-details" aria-hidden="true">
-        {[0, 1, 2, 3].map((group) => (
-          <div className="lua-details-group lua-details-group--loading" key={group}>
-            <Skeleton className="lua-skeleton--heading" />
-            {[0, 1, 2].map((row) => <Skeleton className="lua-skeleton--row" key={row} />)}
-          </div>
-        ))}
+      <div className="lua-review-columns">
+        <div className="lua-review-gallery">
+          {preview
+            ? <div className={cx('lua-triview', previewTint)}><div className="lua-triview-figure lua-view--front motion-navigate-transform"><img src={preview} alt="" /></div><div className="lua-triview-figure" /><div className="lua-triview-figure" /></div>
+            : <div className="lua-triview lua-triview--loading motion-loop-shimmer" data-motion-part="skeleton" />}
+          <div className="lua-layout lua-layout--loading motion-loop-shimmer" data-motion-part="skeleton" />
+        </div>
+        <div className="lua-review-data" aria-hidden="true">
+          <Skeleton className="lua-skeleton--switch" />
+          <div className="lua-stats">{[0, 1, 2, 3].map((i) => <span className="lua-stat lua-stat--loading motion-loop-shimmer" data-motion-part="skeleton" key={i} />)}</div>
+          <div className="lua-disclosures">{[140, 96, 120, 72, 168].map((width) => <div className="lua-disclosure lua-disclosure--loading" key={width}><Skeleton className="lua-skeleton--heading" /></div>)}</div>
+        </div>
       </div>
     </div>
   );
 }
 
+// The key numbers on top of the data column (Figma 4.0; pattern: OpenSea, Instacart).
+const STATS = [['$189', 'Suggested price'], ['$74', 'Fully loaded cost'], ['3.5 h', 'Human hours'], ['2.4 m', 'Linen, 190 g/m²']];
+// Everything else is collapsed (Serenity Disclosure, size m): a section opens in place.
+const SECTIONS = [
+  ...DETAILS.map(([title, rows]) => ({ id: title, title, rows })),
+  ...MORE.map((item) => ({ id: item.id, title: item.title, note: item.note, list: item.rows })),
+  { id: 'history', title: 'History', list: HISTORY.map(([change, context]) => [change, context, null]) },
+];
+const MODELS = [['Original', 'As in the reference photo', 'p1'], ['Mia', 'Women · 174 cm', 'model-mia'], ['Leo', 'Men · 186 cm', 'model-leo']];
+const face = (file) => `${import.meta.env.BASE_URL}people/${file}.jpg`;
+
+function Section({ section }) {
+  const [isExpanded, setExpanded] = useState(false);
+  const id = `lua-section-${section.id}`;
+  return (
+    <div className="lua-disclosure" data-expanded={isExpanded || undefined}>
+      <h2 className="lua-disclosure-heading">
+        <AriaButton aria-expanded={isExpanded} aria-controls={id} onPress={() => setExpanded((open) => !open)} className={(state) => cx('lua-disclosure-trigger text-subtitle-xsmall motion-feedback-hover', focusRing(state))}>
+          <span>{section.title}</span>
+          <span className="lua-chevron lua-disclosure-chevron" data-expanded={isExpanded || undefined}><IconChevronDown /></span>
+        </AriaButton>
+      </h2>
+      {isExpanded && (
+        <div className="lua-disclosure-panel motion-enter-fade" id={id} role="group" aria-label={section.title}>
+          {section.rows && (
+            <dl className="lua-description-list">
+              {section.rows.map(([term, description]) => <div className="lua-description-item text-body-medium" key={term}><dt>{term}</dt><dd>{description}</dd></div>)}
+            </dl>
+          )}
+          {section.note && <p className="text-body-medium lua-more-note">{section.note}</p>}
+          {section.list && (
+            <ul className="lua-more-list">
+              {section.list.map(([label, description, value]) => (
+                <li className="lua-more-row" key={label}>
+                  <span className="lua-more-text"><span className="text-body-large lua-history-change">{label}</span>{description && <span className="text-body-medium lua-history-context">{description}</span>}</span>
+                  {value && <span className="text-body-large lua-more-value">{value}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Votes({ vote, onVote, className }) {
+  return (
+    <div className={cx('lua-votes', className)} role="group" aria-label="Vote">
+      {VOTES.map(([id, emoji, label]) => (
+        <Tooltip key={id} label={vote === id ? 'Remove your vote' : label}>
+          <ToggleButton aria-label={label} isSelected={vote === id} onChange={(selected) => onVote(selected ? id : null)} className={(state) => cx('lua-vote motion-feedback-press', focusRing(state))}>
+            <span aria-hidden="true">{emoji}</span>
+          </ToggleButton>
+        </Tooltip>
+      ))}
+    </div>
+  );
+}
+
+// Review mode (Figma 4.0 to 4.14, Nov 25, 2026): a heading row, then two columns. Left: the tri-view (three figures on one sheet) and the cut pieces.
+// Right: Details / Iterate, the key numbers, the collapsed sections and the comments. Below 1024 it is one column.
 export function Review({ concept, position, total, direction, isLoading = false, preview = null, vote, onVote, onBack, onPrevious, onNext, onToast = () => {} }) {
-  const [view, setView] = useState('tri-view');
-  // Figma 4.18 Model menu and 4.19 Refitting for model: the outfit is refitted to the chosen model (the prototype keeps the images).
+  const [tab, setTab] = useState('details');
+  // Figma 4.13 Model menu and 4.14 Refitting for model: the outfit is refitted to the chosen model (the prototype keeps the images).
   const [model, setModel] = useState('Original');
   const [refitting, setRefitting] = useState(null);
+  const [isUpdating, setUpdating] = useState(false);
+  const [isModelOpen, setModelOpen] = useState(false);
   const refitTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(refitTimer.current), []);
   const refit = (name) => {
+    setModelOpen(false);
     if (name === model || refitting) return;
     setRefitting(name);
     onToast({ id: `refit-${name}-${Date.now()}`, tone: 'neutral', label: name === 'Original' ? 'Going back to the original' : `Refitting for ${name}`, description: 'This takes about a minute.' });
     refitTimer.current = window.setTimeout(() => { setModel(name); setRefitting(null); onToast({ id: `refit-done-${Date.now()}`, tone: 'success', label: name === 'Original' ? 'Back to the original' : `Refitted for ${name}`, timeout: 6000 }); }, 4000);
   };
-  const [isCopilotOpen, setCopilotOpen] = useState(false);
-  const pane = useExit(isCopilotOpen, 200);
   const barRef = useRef(null);
   useScrollLift(barRef);
   const [isGalleryOpen, setGalleryOpen] = useState(false);
-  const [detail, setDetail] = useState(null);
 
-  // A new concept starts at the tri-view.
-  useEffect(() => { setView('tri-view'); setModel('Original'); setRefitting(null); window.clearTimeout(refitTimer.current); }, [concept.id]);
+  // A new concept starts on Details, with the original model.
+  useEffect(() => { setTab('details'); setModel('Original'); setRefitting(null); setUpdating(false); window.clearTimeout(refitTimer.current); }, [concept.id]);
 
   // Shift + Arrow Left / Right, and K / J: previous and next concept.
   useEffect(() => {
@@ -291,9 +312,9 @@ export function Review({ concept, position, total, direction, isLoading = false,
     return () => window.removeEventListener('keydown', onKey);
   }, [onPrevious, onNext]);
 
-  // Only the sample concept has a generated tri-view; the others show their own image in the front slot.
-  const hasTriView = concept.image === '00';
-  const gender = concept.gender === 'men' ? 'Men' : concept.gender === 'unisex' ? 'Unisex' : 'Women';
+  const gender = concept.gender === 'men' ? 'Men' : 'Women';
+  const current = refitting || model;
+  const busy = refitting ? `Refitting for ${refitting}` : isUpdating ? 'Updating the tri-view' : null;
 
   return (
     <main className="lua-main lua-review">
@@ -303,122 +324,75 @@ export function Review({ concept, position, total, direction, isLoading = false,
           <div className="lua-review-actions">
             <IconButton className="lua-icon-button--outlined" label="Previous concept" keys={['⇧', '←']} shortcut="Shift+ArrowLeft" isDisabled={position <= 1} onPress={onPrevious}><IconChevronLeft /></IconButton>
             <IconButton className="lua-icon-button--outlined" label="Next concept" keys={['⇧', '→']} shortcut="Shift+ArrowRight" isDisabled={position >= total} onPress={onNext}><IconChevronRight /></IconButton>
-            <IconButton label={isCopilotOpen ? 'Close AI Copilot' : 'Open AI Copilot'} aria-expanded={isCopilotOpen} onPress={() => setCopilotOpen((open) => !open)} className={cx('lua-icon-button--outlined', isCopilotOpen && 'is-current')}><IconSparkles /></IconButton>
           </div>
         </div>
       </header>
 
       <div className="lua-review-body">
-        <div className="lua-review-area">
-          {isLoading ? <ReviewLoading preview={preview} /> : (
+          {isLoading ? <ReviewLoading preview={preview} previewTint={tint(concept.image)} /> : (
           <div className="lua-review-content motion-navigate-axis" key={concept.id} data-motion-direction={direction === 'back' ? 'back' : undefined}>
             <div className="lua-review-heading">
               <div className="lua-review-name">
                 <Heading level={1} className="text-subtitle-large lua-review-title">{concept.name}</Heading>
-                <p className="text-body-medium lua-review-meta">{gender} · Everyday</p>
+                <div className="text-body-medium lua-review-meta">
+                  {/* The model: a small face and the name; hovering (or pressing) opens the menu to switch (Alan, Nov 24, 2026). */}
+                  <MenuTrigger isOpen={isModelOpen} onOpenChange={setModelOpen}>
+                    <AriaButton aria-label={`Model: ${current}`} onHoverStart={() => setModelOpen(true)} className={(state) => cx('lua-model-button', focusRing(state))}>
+                      <img className="lua-model-face" src={face(MODELS.find(([name]) => name === current)[2])} alt="" />
+                      <AnimatedLabel>{current}</AnimatedLabel>
+                    </AriaButton>
+                    <Popover placement="bottom start" offset={4} className="lua-popover motion-enter-pop motion-exit-pop lua-sort-popover lua-model-popover effect-elevation-overlay">
+                      <Menu aria-label="Model" className="lua-menu" selectionMode="single" disallowEmptySelection selectedKeys={[current]} onSelectionChange={(keys) => refit([...keys][0] ?? 'Original')}>
+                        {MODELS.map(([name, hint, file]) => (
+                          <MenuItem key={name} id={name} textValue={name} className="lua-menu-item lua-menu-item--check">
+                            {({ isSelected }) => (<><img className="lua-model-face lua-model-face--m" src={face(file)} alt="" /><span className="lua-menu-text"><span className="text-label-medium lua-menu-label">{name}</span><span className="text-body-small lua-menu-description">{hint}</span></span><span className="lua-menu-check motion-feedback-select" data-selected={isSelected || undefined}><span data-motion-part="mark"><IconCheck /></span></span></>)}
+                          </MenuItem>
+                        ))}
+                      </Menu>
+                    </Popover>
+                  </MenuTrigger>
+                  <span className="lua-review-reference">Reference: <AriaButton onPress={() => setGalleryOpen(true)} className={(state) => cx('lua-link', focusRing(state))}>Instagram</AriaButton></span>
+                  <span>{gender} · Everyday</span>
+                </div>
               </div>
-              <div className="lua-review-controls">
-                <MenuTrigger>
-                  <AriaButton aria-label={`Model: ${refitting || model}`} className={(state) => cx('lua-sort text-label-small motion-feedback-hover', focusRing(state))}>
-                    <span className="lua-model-switch-prefix">Model: </span><AnimatedLabel>{refitting || model}</AnimatedLabel>
-                    <span className="lua-chevron motion-feedback-rotate"><IconChevronDown /></span>
-                  </AriaButton>
-                  <Popover placement="bottom end" offset={4} className="lua-popover motion-enter-pop motion-exit-pop lua-sort-popover effect-elevation-overlay">
-                    <Menu aria-label="Model" className="lua-menu" selectionMode="single" disallowEmptySelection selectedKeys={[refitting || model]} onSelectionChange={(keys) => refit([...keys][0] ?? 'Original')}>
-                      {[['Original', 'As in the reference photo'], ['Mia', 'Women · 174 cm'], ['Leo', 'Men · 186 cm']].map(([name, hint]) => (
-                        <MenuItem key={name} id={name} textValue={name} className="lua-menu-item lua-menu-item--check">
-                          {({ isSelected }) => (<><span className="lua-menu-text"><span className="text-label-medium lua-menu-label">{name}</span><span className="text-body-small lua-menu-description">{hint}</span></span><span className="lua-menu-check motion-feedback-select" data-selected={isSelected || undefined}><span data-motion-part="mark"><IconCheck /></span></span></>)}
-                        </MenuItem>
-                      ))}
-                    </Menu>
-                  </Popover>
-                </MenuTrigger>
-                <Segmented label="View" value={view} onChange={setView} options={[['tri-view', 'Tri-view', 'Front, side and back'], ['layout', 'Layout', 'Cut pieces laid flat'], ['reference', 'Reference', 'The photo this concept came from']]} />
-              </div>
+              <Votes vote={vote} onVote={onVote} className="lua-votes--heading" />
             </div>
 
-            <div className="lua-views-block">
-              <div className="lua-views motion-enter-fade" key={view}>
-                {view === 'tri-view' && ['front', 'side', 'back'].map((side) => (
-                  <div className={cx('lua-view', side === 'front' && 'lua-view--front motion-navigate-transform')} key={side}>
-                    {refitting && <span className="lua-tile-scrim lua-view-scrim"><ProgressBarCircle label={`Refitting the ${side} view`} /></span>}
-                    {hasTriView
-                      ? <img src={asset(`v3-${side}`)} alt={`${concept.name}, ${side}`} />
-                      : side === 'front' ? <img src={image(concept.image)} alt={`${concept.name}, front`} /> : <span className="text-body-medium lua-view-empty">{side === 'side' ? 'Side' : 'Back'}</span>}
-                  </div>
-                ))}
-                {view === 'layout' && <div className="lua-view lua-view--layout"><img src={asset('layout')} alt={`Cut pieces of ${concept.name}`} /></div>}
-                {view === 'reference' && (
-                  <div className="lua-reference">
-                    <Tooltip label="Show all photos of the post">
-                      <AriaButton aria-label="Reference photo" onPress={() => setGalleryOpen(true)} className={(state) => cx('lua-view lua-view--reference', focusRing(state))}>
-                        <img src={asset('reference-square')} alt="" />
-                      </AriaButton>
-                    </Tooltip>
-                    <p className="text-body-medium lua-reference-source"><span className="lua-reference-label">Source</span> {SOURCE} <span className="lua-reference-date">Added Nov 14, 2026</span></p>
-                  </div>
+            <div className="lua-review-columns">
+              <div className="lua-review-gallery">
+                <div className={cx('lua-triview', tint(concept.image))} role="group" aria-label="Front, back and side">
+                  {busy && <span className="lua-tile-scrim lua-view-scrim"><ProgressBarCircle label={busy} /></span>}
+                  {['front', 'back', 'side'].map((side) => (
+                    <div className={cx('lua-triview-figure', side === 'front' && 'lua-view--front motion-navigate-transform')} key={side}>
+                      <img src={viewImage(concept.image, side)} alt={`${concept.name}, ${side}`} />
+                    </div>
+                  ))}
+                </div>
+                <Votes vote={vote} onVote={onVote} className="lua-votes--gallery" />
+                <div className="lua-layout"><img src={asset('layout')} alt={`Cut pieces of ${concept.name}`} loading="lazy" decoding="async" /></div>
+              </div>
+
+              <div className="lua-review-data">
+                <ToggleButtonGroup aria-label="Details or Iterate" selectionMode="single" disallowEmptySelection selectedKeys={[tab]} onSelectionChange={(keys) => setTab([...keys][0] ?? tab)} className="lua-toggle-group lua-toggle-group--fill motion-feedback-indicator"><ToggleIndicator />
+                  {[['details', 'Details'], ['iterate', 'Iterate']].map(([id, text]) => (
+                    <ToggleButton key={id} id={id} className={(state) => cx('lua-toggle lua-toggle--m text-label-medium motion-feedback-hover', state.isSelected && 'effect-elevation-raised', focusRing(state))}>{text}</ToggleButton>
+                  ))}
+                </ToggleButtonGroup>
+                {tab === 'iterate' ? <Iterate onUpdating={setUpdating} /> : (
+                  <>
+                    <dl className="lua-stats motion-enter-fade">
+                      {STATS.map(([value, label]) => <div className="lua-stat" key={label}><dd className="lua-stat-value">{value}</dd><dt className="text-body-large lua-stat-label">{label}</dt></div>)}
+                    </dl>
+                    <div className="lua-disclosures">{SECTIONS.map((section) => <Section key={section.id} section={section} />)}</div>
+                    <Comments concept={concept} />
+                  </>
                 )}
               </div>
-
-              <div className="lua-votes" role="group" aria-label="Vote">
-                {VOTES.map(([id, emoji, label]) => (
-                  <Tooltip key={id} label={vote === id ? 'Remove your vote' : label}>
-                    <ToggleButton aria-label={label} isSelected={vote === id} onChange={(selected) => onVote(selected ? id : null)} className={(state) => cx('lua-vote motion-feedback-press', focusRing(state))}>
-                      <span aria-hidden="true">{emoji}</span>
-                    </ToggleButton>
-                  </Tooltip>
-                ))}
-              </div>
             </div>
-
-            <div className="lua-details">
-              {DETAILS.map(([title, rows]) => (
-                <section className="lua-details-group" key={title}>
-                  <Heading level={2} className="text-subtitle-small lua-details-title">{title}</Heading>
-                  <dl className="lua-description-list">
-                    {rows.map(([term, description]) => (
-                      <div className="lua-description-item text-body-medium" key={term}><dt>{term}</dt><dd>{description}</dd></div>
-                    ))}
-                  </dl>
-                </section>
-              ))}
-            </div>
-
-            <section className="lua-history">
-              <Heading level={2} className="text-subtitle-small lua-details-title">More details</Heading>
-              <ul className="lua-history-list">
-                {MORE.map((item) => (
-                  <li key={item.id}>
-                    <AriaButton onPress={() => setDetail(item)} className={(state) => cx('lua-more-button motion-feedback-hover motion-feedback-nudge', focusRing(state))}>
-                      <span className="text-body-large lua-history-change">{item.title}</span>
-                      <span className="text-body-large lua-more-value">{item.summary}</span>
-                      <span className="lua-chevron" data-motion-part="nudge"><IconChevronRight /></span>
-                    </AriaButton>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section className="lua-history">
-              <Heading level={2} className="text-subtitle-small lua-details-title">History</Heading>
-              <ul className="lua-history-list">
-                {HISTORY.map(([change, context]) => (
-                  <li className="lua-history-item" key={change}>
-                    <span className="text-body-large lua-history-change">{change}</span>
-                    <span className="text-body-medium lua-history-context">{context}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <Comments />
           </div>
           )}
-        </div>
-        {pane.isMounted && <Copilot isExiting={pane.isExiting} onClose={() => setCopilotOpen(false)} />}
       </div>
       <ReferencePhotos isOpen={isGalleryOpen} onClose={() => setGalleryOpen(false)} />
-      <DetailDialog detail={detail} onClose={() => setDetail(null)} />
     </main>
   );
 }

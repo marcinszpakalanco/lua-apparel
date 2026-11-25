@@ -13,16 +13,19 @@ import { AccountMenu, Notifications } from './Shell.jsx';
 import { Settings } from './Settings.jsx';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { IconHome, IconFollowing, IconUser, IconNotifications, IconSort, IconChevronDown, IconMenu, IconSearch, IconClose, IconInbox, IconFilter, IconAlertTriangle, IconCheck, IconPlus, LogoSymbol } from './icons.jsx';
-import { CONCEPTS, SAMPLES, image } from './data.js';
+import { CONCEPTS, SAMPLES, image, tint } from './data.js';
 import { useScrollReveal } from './useScrollReveal.js';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
+// Figma 2.0 (Nov 25, 2026): Search and Add are items of the navigation on desktop; below 1024 they stay in the top bar and the floating button.
 const NAV = [
   { id: 'home', label: 'Home', Icon: IconHome },
+  { id: 'search', label: 'Search', Icon: IconSearch, isDesktopOnly: true },
   { id: 'profiles', label: 'Profiles', Icon: IconFollowing },
   { id: 'mine', label: 'Mine', Icon: IconUser },
   { id: 'notifications', label: 'Notifications', Icon: IconNotifications },
+  { id: 'add', label: 'Add', Icon: IconPlus, isDesktopOnly: true },
 ];
 
 // Figma 2.7 Sort menu.
@@ -30,9 +33,9 @@ const SORTS = [['newest', 'Newest'], ['top', 'Top rated'], ['oldest', 'Oldest']]
 // The prototype has no votes: a stable number per concept stands in for its upvotes.
 const score = (concept) => [...String(concept.id)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 997, 7);
 // Figma 2.8 to 2.10: the filters are suggestions under the Search field. The list of types is a sample; the type comes from the name.
-const typeOf = (name) => (/swim|bikini/i.test(name) ? 'Swimwear' : /coat|jacket|overshirt/i.test(name) ? 'Outerwear' : /blazer|pleated trousers|blouse|oxford|poplin|shirt dress/i.test(name) ? 'Formal' : /tote|handbag/i.test(name) ? 'Bags' : /loafers/i.test(name) ? 'Shoes' : /belt$/i.test(name) ? 'Belts' : 'Everyday');
+const typeOf = (name) => (/coat|jacket/i.test(name) ? 'Outerwear' : /blouse|pencil|slip dress|office|white shirt/i.test(name) ? 'Formal' : 'Everyday');
 const SUGGESTIONS = [
-  ...['Everyday', 'Formal', 'Swimwear', 'Outerwear', 'Bags', 'Shoes', 'Belts'].map((label) => ({ label, kind: 'Type', test: (concept) => typeOf(concept.name) === label })),
+  ...['Everyday', 'Formal', 'Outerwear'].map((label) => ({ label, kind: 'Type', test: (concept) => typeOf(concept.name) === label })),
   { label: 'Mia', kind: 'Model', test: (concept) => concept.gender !== 'men' },
   { label: 'Leo', kind: 'Model', test: (concept) => concept.gender !== 'women' },
 ];
@@ -45,7 +48,7 @@ function useColumns(ref) {
     if (!el) return undefined;
     const measure = () => {
       const w = el.clientWidth;
-      setColumns(w >= 1100 ? 5 : w >= 840 ? 4 : w >= 560 ? 3 : 2);
+      setColumns(w >= 1100 ? 5 : w >= 800 ? 4 : w >= 480 ? 3 : 2); // phone 2, tablet upright 3, tablet on its side and small laptops 4, desktop 5
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -70,7 +73,7 @@ function distribute(items, count) {
 function ConceptCard({ concept, onOpen }) {
   return (
     <Link className={({ isFocusVisible }) => cx('lua-card', isFocusVisible && 'is-focus-visible')} onPress={(event) => onOpen(concept, event.target)}>
-      <span className="lua-card-cover" style={{ aspectRatio: `${concept.width} / ${concept.height}` }}>
+      <span className={cx('lua-card-cover', tint(concept.image))} style={{ aspectRatio: `${concept.width} / ${concept.height}` }}>
         <img src={image(concept.image)} alt="" loading="lazy" decoding="async" />
       </span>
       <span className="text-label-strong-small lua-card-name">{concept.name}</span>
@@ -105,7 +108,6 @@ function EmptyState({ icon, label, description, action, onAction, size = 'm' }) 
 // state holds one of the grid states of Figma 2.3 to 2.6: 'empty', 'no-results', 'no-matches', 'error'. reviewLoading holds 4.17 Loading.
 // section: 'home' (the concept grid) or 'profiles' (Figma 5.0 Profiles and 5.2 Models); profilesTab picks the tab the Profiles page opens on.
 export function ConceptGrid({ isLoading: holdLoading = false, initialReview = false, state = null, reviewLoading = false, section: initialSection = 'home', profilesTab: initialProfilesTab = 'profiles', profilesState = null, shellState = null, settings: initialSettings = null, onSignOut }) {
-  const [mineTab, setMineTab] = useState('added');
   const mobilebarRef = useRef(null);
   const topbarRef = useRef(null);
   const [section, setSection] = useState(initialSection);
@@ -197,13 +199,13 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
     const q = query.trim().toLowerCase();
     if (held === 'empty' || held === 'error' || held === 'no-matches' || held === 'mine-empty') return [];
     // Figma 6.1 Mine: what I added, upvoted or commented on (the prototype picks a stable sample of the concepts).
-    if (section === 'mine') return CONCEPTS.filter((_, i) => (mineTab === 'added' ? i % 5 === 0 : mineTab === 'upvoted' ? i % 3 === 1 : i % 7 === 2));
+    if (section === 'mine') { const mine = CONCEPTS.filter((_, i) => i % 5 === 0 || i % 13 === 3).slice(0, 48); return sort === 'oldest' ? [...mine].reverse() : sort === 'top' ? [...mine].sort((a, b) => score(b) - score(a)) : mine; }
     // (generation-failed keeps the grid as it is)
     // A query that is exactly a suggestion is that filter; anything else searches the names.
     const filter = SUGGESTIONS.find((suggestion) => suggestion.label.toLowerCase() === q);
-    const list = CONCEPTS.filter((c) => (gender === 'all' || c.gender === gender || c.gender === 'unisex') && (!q || (filter ? filter.test(c) : c.name.toLowerCase().includes(q))));
+    const list = CONCEPTS.filter((c) => (gender === 'all' || c.gender === gender) && (!q || (filter ? filter.test(c) : c.name.toLowerCase().includes(q))));
     return sort === 'oldest' ? [...list].reverse() : sort === 'top' ? [...list].sort((a, b) => score(b) - score(a)) : list;
-  }, [gender, query, held, sort, section, mineTab]);
+  }, [gender, query, held, sort, section]);
   const typed = query.trim().toLowerCase();
   const suggestions = isSuggesting && section === 'home' ? SUGGESTIONS.filter((suggestion) => !typed || (suggestion.label.toLowerCase().includes(typed) && suggestion.label.toLowerCase() !== typed)) : [];
   const pickSuggestion = (suggestion) => { setQuery(suggestion.label); setSuggesting(false); setActiveSuggestion(-1); if (document.activeElement) document.activeElement.blur(); };
@@ -244,9 +246,9 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   const closeReview = useCallback(() => setReview(null), []);
   const isReviewing = Boolean(reviewConcept);
   // The logo and Home always lead to the start of the grid: no review, no filter, no search, the top of the page.
-  const goHome = () => { gridScroll.current = 0; setSection('home'); setReview(null); setGender('all'); setQuery(''); setHeld(null); window.scrollTo(0, 0); };
+  const goHome = () => { gridScroll.current = 0; setSearchOpen(false); setSection('home'); setReview(null); setGender('all'); setQuery(''); setHeld(null); window.scrollTo(0, 0); };
   // Which empty state the grid shows when it has nothing to list (SR-237).
-  const goSection = (id) => { gridScroll.current = 0; setReview(null); setQuery(''); setGender('all'); setHeld(null); setSection(id); window.scrollTo(0, 0); };
+  const goSection = (id) => { gridScroll.current = 0; setSearchOpen(false); setReview(null); setQuery(''); setGender('all'); setHeld(null); setSection(id); window.scrollTo(0, 0); };
   const goProfiles = () => { gridScroll.current = 0; setReview(null); setSection('profiles'); window.scrollTo(0, 0); };
   const isEmpty = !isLoading && total === 0 && visibleAdded.length === 0;
   const emptyKind = section === 'mine' ? 'mine' : held === 'error' ? 'error' : held === 'empty' ? 'first' : query.trim() ? 'search' : 'filter';
@@ -272,7 +274,14 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
   useScrollHide(mobilebarRef, isReviewing || isNavOpen || isSearchOpen);
   const drawer = useExit(isNavOpen, 300);
   const clearButton = useExit(Boolean(query), 100);
-  useScrollLift(topbarRef);
+
+  // Search in the navigation (desktop): the field shows at the top of the content, with the suggestions; a second press puts it away.
+  const toggleSearch = () => {
+    if (isReviewing || (section !== 'home' && section !== 'profiles')) { goHome(); setSearchOpen(true); return; }
+    setSearchOpen((open) => { if (open) { setQuery(''); setSuggesting(false); } return !open; });
+  };
+  // Add acts on the current tab (Figma comment 85): on Models it opens New model, anywhere else the Add dialog.
+  const add = () => { if (section === 'profiles' && profilesTab === 'models' && !isReviewing) setNewModelRequest((n) => n + 1); else setReferenceRequest((n) => n + 1); };
 
   if (settings) return <Settings section={settings} onBack={() => { setSettings(null); window.scrollTo(0, 0); }} onSignOut={onSignOut} />;
 
@@ -296,14 +305,15 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
           <AriaButton aria-label="Lua, home" onPress={() => { setNavOpen(false); goHome(); }} className={({ isFocusVisible }) => cx('lua-rail-logo motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}><LogoSymbol /></AriaButton>
         </Tooltip>
         <ul className="lua-rail-list">
-          {NAV.map(({ id, label, Icon }) => (
-            <li key={id}>
+          {NAV.map(({ id, label, Icon, isDesktopOnly }) => (
+            <li key={id} className={isDesktopOnly ? 'lua-rail-desktop' : undefined}>
               <Tooltip label={label} placement="end">
                 <AriaButton
                   aria-label={label}
-                  aria-current={id === section ? 'page' : undefined}
-                  onPress={() => { setNavOpen(false); if (id === 'home') goHome(); if (id === 'profiles') goProfiles(); if (id === 'mine' || id === 'notifications') goSection(id); }}
-                  className={({ isFocusVisible }) => cx('lua-rail-item motion-feedback-press', id === section && 'is-current', isFocusVisible && 'effect-focus-neutral')}
+                  aria-current={id === section && !isReviewing ? 'page' : undefined}
+                  aria-expanded={id === 'search' ? isSearchOpen : undefined}
+                  onPress={() => { setNavOpen(false); if (id === 'home') goHome(); if (id === 'profiles') goProfiles(); if (id === 'mine' || id === 'notifications') goSection(id); if (id === 'search') toggleSearch(); if (id === 'add') add(); }}
+                  className={({ isFocusVisible }) => cx('lua-rail-item motion-feedback-press', isDesktopOnly && 'lua-rail-item--desktop', (id === 'search' ? isSearchOpen && !isReviewing : id === section && !(isSearchOpen && !isReviewing)) && 'is-current', isFocusVisible && 'effect-focus-neutral')}
                 >
                   <Icon />
                   <span className="text-label-medium lua-rail-label">{label}</span>
@@ -333,9 +343,9 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
         />
       )}
       <main className="lua-main" hidden={isReviewing}>
-        <header className="lua-topbar motion-scroll-lift" ref={topbarRef} data-search-open={isSearchOpen || undefined}>
+        <header className="lua-topbar" ref={topbarRef} data-search-open={isSearchOpen || undefined}>
           <SearchField aria-label={section === 'profiles' ? 'Search profiles' : 'Search concepts'} value={query} onChange={(value) => { setQuery(value); setSuggesting(true); setActiveSuggestion(-1); }} className="lua-search">
-            <Input placeholder={section === 'profiles' ? 'Search profiles' : 'Search concepts'} aria-autocomplete="list" aria-controls="lua-suggestions" aria-expanded={suggestions.length > 0} aria-activedescendant={activeSuggestion >= 0 ? `lua-suggestion-${activeSuggestion}` : undefined} onFocus={() => setSuggesting(true)} onBlur={() => setSuggesting(false)} onKeyDown={onSearchKey} className={({ isFocusVisible }) => cx('lua-search-input text-body-medium motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')} />
+            <Input key={isSearchOpen ? 'open' : 'closed'} autoFocus={isSearchOpen} placeholder={section === 'profiles' ? 'Search profiles' : 'Search concepts'} aria-autocomplete="list" aria-controls="lua-suggestions" aria-expanded={suggestions.length > 0} aria-activedescendant={activeSuggestion >= 0 ? `lua-suggestion-${activeSuggestion}` : undefined} onFocus={() => setSuggesting(true)} onBlur={() => setSuggesting(false)} onKeyDown={onSearchKey} className={({ isFocusVisible }) => cx('lua-search-input text-body-medium motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')} />
             {clearButton.isMounted && (
               <AriaButton aria-label="Clear search" excludeFromTabOrder={clearButton.isExiting} onPress={() => { setQuery(''); setActiveSuggestion(-1); }} className={({ isFocusVisible }) => cx('lua-search-clear motion-enter-pop motion-exit-dissolve motion-feedback-press', clearButton.isExiting && 'is-exiting', isFocusVisible && 'effect-focus-neutral')}><IconClose /></AriaButton>
             )}
@@ -353,24 +363,29 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
           <div className="lua-topbar-trailing">
             {/* The Add button acts on the current tab (Figma comment 85): on Models it opens New model. */}
             {section === 'profiles' && profilesTab === 'models' ? (
-              <Tooltip label="New model" placement="bottom"><Button variant="solid" tone="primary" className="lua-add" onPress={() => setNewModelRequest((n) => n + 1)}><IconPlus /><span className="lua-add-label">Add</span></Button></Tooltip>
+              <Tooltip label="New model" placement="top"><Button variant="solid" tone="primary" className="lua-add" onPress={() => setNewModelRequest((n) => n + 1)}><IconPlus /><span className="lua-add-label">Add</span></Button></Tooltip>
             ) : <AddFlow onAddReference={addReference} onImportProfiles={importProfiles} referenceRequest={referenceRequest} demo={state && state.startsWith('add-') ? state.slice(4) : null} />}
           </div>
         </header>
 
         {section === 'profiles' ? <Profiles tab={profilesTab} onTabChange={setProfilesTab} newModelRequest={newModelRequest} onToast={setToast} onAddProfiles={() => setReferenceRequest((n) => n + 1)} state={profilesState} /> : section === 'notifications' ? <Notifications state={shellState} onRead={() => setNotification(false)} /> : (<>
         <div className="lua-toolbar" data-section={section}>
-          <ToggleButtonGroup aria-label={section === 'mine' ? 'Mine' : 'Collection'} selectionMode="single" disallowEmptySelection selectedKeys={[section === 'mine' ? mineTab : gender]} onSelectionChange={(keys) => (section === 'mine' ? setMineTab([...keys][0] ?? 'added') : setGender([...keys][0] ?? 'all'))} className="lua-toggle-group motion-feedback-indicator"><ToggleIndicator />
-            {(section === 'mine' ? [['added', 'Added', 'Concepts you added'], ['upvoted', 'Upvoted', 'Concepts you voted up'], ['commented', 'Commented', 'Concepts you commented on']] : [['all', 'All', 'Show every concept'], ['women', 'Women', 'Show womenswear only'], ['men', 'Men', 'Show menswear only']]).map(([id, label, hint]) => (
+          {section === 'mine' ? (
+            /* Figma 6.1 Mine (Nov 25, 2026): no Added / Upvoted / Commented switch; the count is the heading of the list. */
+            <h1 className="text-subtitle-small lua-toolbar-title" role="status">{isLoading ? '\u00a0' : <><AnimatedNumber value={total} />{total === 1 ? ' concept' : ' concepts'}</>}</h1>
+          ) : (
+          <ToggleButtonGroup aria-label="Collection" selectionMode="single" disallowEmptySelection selectedKeys={[gender]} onSelectionChange={(keys) => setGender([...keys][0] ?? 'all')} className="lua-toggle-group motion-feedback-indicator"><ToggleIndicator />
+            {[['all', 'All', 'Show every concept'], ['women', 'Women', 'Show womenswear only'], ['men', 'Men', 'Show menswear only']].map(([id, label, hint]) => (
               <Tooltip key={id} label={hint}>
                 <ToggleButton id={id} className={({ isFocusVisible, isSelected }) => cx('lua-toggle text-label-small motion-feedback-hover', isSelected && 'effect-elevation-raised', isFocusVisible && 'effect-focus-neutral')}>{label}</ToggleButton>
               </Tooltip>
             ))}
           </ToggleButtonGroup>
+          )}
           <div className="lua-toolbar-trailing">
             {isLoading ? (
               <span className="motion-loop-shimmer" aria-hidden="true"><span className="lua-skeleton lua-skeleton--count" data-motion-part="skeleton" /></span>
-            ) : isEmpty && (emptyKind === 'first' || emptyKind === 'error' || emptyKind === 'mine') ? null : (
+            ) : section === 'mine' || (isEmpty && (emptyKind === 'first' || emptyKind === 'error')) ? null : (
               <span className="text-body-medium lua-count" role="status"><AnimatedNumber value={total} />{total === 1 ? ' concept' : ' concepts'}</span>
             )}
             <MenuTrigger>
@@ -394,7 +409,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
 
         <section className="lua-grid" ref={gridRef} aria-label="Concepts" aria-busy={isLoading}>
           {isEmpty ? (
-            emptyKind === 'mine' ? <EmptyState icon={<IconInbox size={24} />} label={mineTab === 'added' ? 'Nothing added yet' : mineTab === 'upvoted' ? 'Nothing upvoted yet' : 'No comments yet'} description={mineTab === 'added' ? 'Concepts you add show up here.' : mineTab === 'upvoted' ? 'Concepts you vote up show up here.' : 'Concepts you comment on show up here.'} action="Add reference" onAction={() => setReferenceRequest((n) => n + 1)} />
+            emptyKind === 'mine' ? <EmptyState icon={<IconInbox size={24} />} label="Nothing here yet" description="Concepts you add, vote up or comment on show up here." action="Add reference" onAction={() => setReferenceRequest((n) => n + 1)} />
               : emptyKind === 'error' ? <EmptyState icon={<IconAlertTriangle size={24} />} label="We couldn't load concepts" description="Check your connection and try again." action="Try again" onAction={retry} />
               : emptyKind === 'first' ? <EmptyState size="l" icon={<IconInbox size={24} />} label="No concepts yet" description="Add your first reference to see it here." action="Add reference" onAction={() => setReferenceRequest((n) => n + 1)} />
                 : emptyKind === 'search' ? <EmptyState icon={<IconSearch size={24} />} label={`No results for "${query.trim()}"`} description="Check the spelling or try another word." action="Clear search" onAction={() => setQuery('')} />

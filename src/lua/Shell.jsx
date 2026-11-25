@@ -30,10 +30,10 @@ export function AccountMenu({ className, placement = 'end bottom', onSignOut, on
 
 // Figma 6.0 Notifications: sample rows, newest first.
 const ROWS = [
-  ['Import finished', '1,240 outfits from @annelauremais are ready to review.', '2:14pm', true],
-  ['Linen wrap dress was updated', 'A new version after feedback in AI Copilot: sleeves shortened.', '11:02am', true],
+  ['Import finished', '1,240 outfits from Anna Laurent are ready to review.', '2:14pm', true],
+  ['Linen blouse set was updated', 'A new version after feedback in Iterate: sleeves shortened.', '11:02am', true],
   ['Ava is ready', 'Your new model was created from 2 reference photos.', 'Nov 22, 2026', false],
-  ['New comment on Navy trench coat', 'Could we see it in a darker tone?', 'Nov 22, 2026', false],
+  ['New comment on Navy military coat', 'Could we see it in a darker tone?', 'Nov 22, 2026', false],
   ["Import couldn't finish", '3 of 5 profiles were imported. Try the other 2 again.', 'Nov 21, 2026', false],
 ];
 
