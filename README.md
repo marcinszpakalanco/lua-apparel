@@ -51,3 +51,7 @@ Live: https://lua-apparel.vercel.app (Vercel project `lua-apparel`, production b
 - Grid columns by the width of the grid: 2 under 480, 3 from 480, 4 from 800, 5 from 1100.
 - Review: heading (name; model with a face, opens on hover; Reference link that opens the dialog; votes), then two columns. Left: tri-view (front, back, side on one sheet) and the cut pieces. Right: Details / Iterate, four key numbers, collapsed sections, comments. One column below 1024; at 390 the tri-view scrolls sideways and the votes sit under it.
 - Profiles: full names, follower counts, social links on the profile page. Mine: one list, the count as its heading.
+- Search is a dialog (`SearchDialog` in `ConceptGrid.jsx`; Serenity GlobalSearch, SR-041): opens from the Search item above Add, the top bar button below 1024, or Mod+K; recent searches, then results grouped as Concepts and Profiles; a result opens its page. There is no search field on any screen and no type or model filters.
+- Iterate works like a copilot: the conversation takes the height of the screen, the message field stays at the bottom; while it "updates" the tri-view shows a scrim with progress.
+- The model menu in review ends with New model, which opens the New model dialog on Profiles › Models.
+- QA of Nov 25, 2026: two rounds against Figma at 1440, 1024, 768 and 390 (positions and sizes of the grid and review, flows by script). Not run: axe, contrast, token lint, reduced motion.
