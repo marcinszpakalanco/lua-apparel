@@ -340,6 +340,7 @@ export function ConceptGrid({ isLoading: holdLoading = false, initialReview = fa
           onPrevious={previous}
           onNext={next}
           onToast={setToast}
+          onNewModel={() => { gridScroll.current = 0; setReview(null); setSearchOpen(false); setSection('profiles'); setProfilesTab('models'); setNewModelRequest((n) => n + 1); window.scrollTo(0, 0); }}
         />
       )}
       <main className="lua-main" hidden={isReviewing}>

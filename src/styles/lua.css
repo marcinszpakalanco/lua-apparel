@@ -721,3 +721,5 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
 .lua-grid { padding-block-start: var(--gap-0); } /* the grid starts right under the 80 px filter row, as in Figma 2.0 */
 .lua-gallery-thumbnail.is-current { box-shadow: 0 0 0 var(--stroke-strong) var(--color-surface-default), 0 0 0 calc(var(--stroke-strong) * 2) var(--color-text-primary); }
 .lua-gallery-thumbnail.is-current > img { position: static; z-index: auto; }
+
+.lua-model-face--new { display: grid; place-items: center; color: var(--color-icon-secondary); }

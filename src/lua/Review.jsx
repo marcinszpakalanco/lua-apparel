@@ -277,7 +277,7 @@ function Votes({ vote, onVote, className }) {
 
 // Review mode (Figma 4.0 to 4.14, Nov 25, 2026): a heading row, then two columns. Left: the tri-view (three figures on one sheet) and the cut pieces.
 // Right: Details / Iterate, the key numbers, the collapsed sections and the comments. Below 1024 it is one column.
-export function Review({ concept, position, total, direction, isLoading = false, preview = null, vote, onVote, onBack, onPrevious, onNext, onToast = () => {} }) {
+export function Review({ concept, position, total, direction, isLoading = false, preview = null, vote, onVote, onBack, onPrevious, onNext, onNewModel = () => {}, onToast = () => {} }) {
   const [tab, setTab] = useState('details');
   // Figma 4.13 Model menu and 4.14 Refitting for model: the outfit is refitted to the chosen model (the prototype keeps the images).
   const [model, setModel] = useState('Original');
@@ -342,12 +342,16 @@ export function Review({ concept, position, total, direction, isLoading = false,
                       <AnimatedLabel>{current}</AnimatedLabel>
                     </AriaButton>
                     <Popover placement="bottom start" offset={4} className="lua-popover motion-enter-pop motion-exit-pop lua-sort-popover lua-model-popover effect-elevation-overlay">
-                      <Menu aria-label="Model" className="lua-menu" selectionMode="single" disallowEmptySelection selectedKeys={[current]} onSelectionChange={(keys) => refit([...keys][0] ?? 'Original')}>
+                      <Menu aria-label="Model" className="lua-menu" selectionMode="single" disallowEmptySelection selectedKeys={[current]} onSelectionChange={(keys) => { const key = [...keys][0] ?? 'Original'; if (key === 'new-model') { setModelOpen(false); onNewModel(); } else refit(key); }}>
                         {MODELS.map(([name, hint, file]) => (
                           <MenuItem key={name} id={name} textValue={name} className="lua-menu-item lua-menu-item--check">
                             {({ isSelected }) => (<><img className="lua-model-face lua-model-face--m" src={face(file)} alt="" /><span className="lua-menu-text"><span className="text-label-medium lua-menu-label">{name}</span><span className="text-body-small lua-menu-description">{hint}</span></span><span className="lua-menu-check motion-feedback-select" data-selected={isSelected || undefined}><span data-motion-part="mark"><IconCheck /></span></span></>)}
                           </MenuItem>
                         ))}
+                        {/* Figma 4.13 Model menu: the last item starts a new model from reference photos. */}
+                        <MenuItem id="new-model" textValue="New model" className="lua-menu-item lua-menu-item--check">
+                          <span className="lua-model-face lua-model-face--m lua-model-face--new"><IconPlus /></span><span className="lua-menu-text"><span className="text-label-medium lua-menu-label">New model</span><span className="text-body-small lua-menu-description">From reference photos</span></span>
+                        </MenuItem>
                       </Menu>
                     </Popover>
                   </MenuTrigger>
