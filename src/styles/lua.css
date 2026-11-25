@@ -744,7 +744,7 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
 .lua-global-search-clear[data-hovered] { background: var(--color-fill-tertiary-hover); color: var(--color-text-primary); }
 
 /* ---------- Iterate works like a copilot: the conversation takes the height of the screen, the message field stays at the bottom ---------- */
-.lua-iterate { height: calc(var(--lua-vh) - var(--size-64) - var(--size-48) - var(--gap-40) - var(--gap-24)); min-height: calc(var(--size-320) + var(--size-40)); }
+.lua-iterate { height: calc(var(--lua-vh) - var(--size-160) - var(--size-96)); min-height: calc(var(--size-320) + var(--size-40)); } /* 644 at a 900 px screen, as in Figma 4.3: the column starts 152 px down, the switch and its gap take 88, 16 stay free below */
 .lua-iterate .lua-messages { flex: 1; min-height: var(--gap-0); overflow-y: auto; justify-content: flex-end; }
 .lua-iterate .lua-messages > :first-child { margin-block-start: auto; }
 @media (min-width: 1024px) { .lua-review-data[data-tab="iterate"] { position: sticky; top: calc(var(--size-64) + var(--gap-8)); } }

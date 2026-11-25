@@ -33,7 +33,7 @@ const SORTS = [['newest', 'Newest'], ['top', 'Top rated'], ['oldest', 'Oldest']]
 // The prototype has no votes: a stable number per concept stands in for its upvotes.
 const score = (concept) => [...String(concept.id)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 997, 7);
 // Figma 2.8 to 2.10: the filters are suggestions under the Search field. The list of types is a sample; the type comes from the name.
-const typeOf = (name) => (/coat|jacket/i.test(name) ? 'Outerwear' : /blouse|pencil|slip dress|office|white shirt/i.test(name) ? 'Formal' : 'Everyday');
+const typeOf = (name) => (/coat|jacket/i.test(name) ? 'Outerwear' : /pencil|slip dress|office|white shirt/i.test(name) ? 'Formal' : 'Everyday');
 const SUGGESTIONS = [
   ...['Everyday', 'Formal', 'Outerwear'].map((label) => ({ label, kind: 'Type', test: (concept) => typeOf(concept.name) === label })),
   { label: 'Mia', kind: 'Model', test: (concept) => concept.gender !== 'men' },
