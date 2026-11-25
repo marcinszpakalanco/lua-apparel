@@ -18,8 +18,8 @@ const number = new Intl.NumberFormat('en-US');
 // Figma 5.0 Profiles: the first eight are the profiles of the Figma screen; the rest make the list long enough to scroll.
 // Full names, never handles (Alan, Nov 24, 2026); the names and the numbers are made up.
 const PEOPLE = [
-  ['Anna Laurent', 1240, '540K'], ['Lea Cohen', 3118, '12.6M'], ['Taylor Shaw', 2310, '1.8M'], ['Matilda Berg', 3904, '410K'],
-  ['Nina Tesdal', 4102, '1.2M'], ['Emma Chambers', 1876, '860K'], ['Dana Carlson', 962, '2.4M'], ['Camille Roux', 2745, '3.1M'],
+  ['Anna Laurent', 1240, '1.2M'], ['Lea Cohen', 3118, '860K'], ['Taylor Shaw', 2310, '2.4M'], ['Matilda Berg', 3904, '3.1M'],
+  ['Nina Tesdal', 4102, '540K'], ['Emma Chambers', 1876, '12.6M'], ['Dana Carlson', 962, '1.8M'], ['Camille Roux', 2745, '410K'],
   ['Sofia Marino', 1420, '96K'], ['Ines Duval', 688, '74K'], ['Clara Jensen', 2054, '310K'], ['Maya Okafor', 3312, '1.1M'],
   ['Julia Novak', 1795, '220K'], ['Hana Kim', 904, '58K'], ['Olivia Brandt', 2630, '640K'], ['Zoe Martins', 4480, '2.9M'],
   ['Elena Rossi', 1166, '132K'], ['Freya Lind', 752, '47K'], ['Nora Haddad', 2987, '905K'], ['Alice Moreau', 3541, '1.4M'],

@@ -5,11 +5,13 @@ import { App } from './App.jsx';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 
-// [screen id, label]: the ids are the ?screen= ids the app already understands.
+// [screen id, label]: only the states that are hard to reach by clicking (loading, empty, errors). Everything else
+// (Sign in, Review, Profiles, Models, New model, Notifications, Mine, Settings, the Add dialog) is reached through the product itself.
 const STATES = [
-  ['sign-in', 'Sign in'], ['grid-loading', 'Loading'], ['grid-empty', 'Empty'], ['grid-no-results', 'No results'], ['grid-no-matches', 'No matches'],
-  ['grid-error', "Couldn't load"], ['add-link', 'Add a link'], ['add-images', 'Add images'], ['add-profiles', 'Add profiles'],
-  ['add-no-images', 'Link without images'], ['add-wrong-file', 'Wrong file'], ['grid-generation-failed', 'Generation failed'], ['review', 'Review'], ['review-loading', 'Review loading'], ['profiles', 'Profiles'], ['profile', 'Profile'], ['models', 'Models'], ['model', 'Model'], ['models-new', 'New model'], ['model-failed', 'Model failed'], ['profiles-empty', 'No profiles'], ['notifications', 'Notifications'], ['notifications-empty', 'No notifications'], ['mine', 'Mine'], ['settings', 'Settings'], ['settings-notifications', 'Notification settings'], ['settings-personalization', 'Personalization'], ['access-denied', 'Access denied'],
+  ['grid-loading', 'Loading'], ['grid-empty', 'Empty'], ['grid-no-results', 'No results'], ['grid-no-matches', 'No matches'], ['grid-error', "Couldn't load"],
+  ['add-no-images', 'Link without images'], ['add-wrong-file', 'Wrong file'], ['grid-generation-failed', 'Generation failed'], ['review-loading', 'Review loading'],
+  ['profiles-empty', 'No profiles'], ['profiles-loading', 'Profiles loading'], ['profiles-error', "Profiles couldn't load"], ['models-empty', 'No models'], ['model-failed', 'Model failed'],
+  ['notifications-empty', 'No notifications'], ['notifications-loading', 'Notifications loading'], ['notifications-error', "Notifications couldn't load"], ['mine-empty', 'Mine empty'], ['access-denied', 'Access denied'],
 ];
 const DEFAULT_SCREEN = 'grid';
 
