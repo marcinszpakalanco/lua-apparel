@@ -135,12 +135,13 @@ function SearchDialog({ isOpen, onClose, onConcept, onProfile }) {
     <ModalOverlay isOpen={isOpen} onOpenChange={(open) => { if (!open) onClose(); }} isDismissable className="lua-scrim lua-scrim--top motion-enter-scrim motion-exit-scrim">
       <Modal className="lua-modal lua-modal--l effect-elevation-dialog motion-enter-dialog motion-exit-dialog">
         <Dialog aria-label="Search" className="lua-global-search">
-          <SearchField aria-label="Search" value={value} onChange={(next) => { setValue(next); setActive(0); }} autoFocus className="lua-global-search-field">
+          <div className="lua-global-search-area"><SearchField aria-label="Search" value={value} onChange={(next) => { setValue(next); setActive(0); }} autoFocus className="lua-global-search-field">
             <Input placeholder="Search" aria-controls="lua-search-results" aria-activedescendant={rows[active] ? `lua-result-${rows[active].key}` : undefined} onKeyDown={onKey} className="lua-global-search-input text-body-large" />
             {value && <AriaButton aria-label="Clear search" onPress={() => setValue('')} className={({ isFocusVisible }) => cx('lua-search-clear motion-feedback-press', isFocusVisible && 'effect-focus-neutral')}><IconClose /></AriaButton>}
           </SearchField>
+          <AriaButton onPress={onClose} className={({ isFocusVisible }) => cx('lua-global-search-cancel text-label-medium motion-feedback-hover', isFocusVisible && 'effect-focus-neutral')}>Cancel</AriaButton></div>
           <div className="lua-global-search-list" id="lua-search-results" role="listbox" aria-label="Results">
-            {q && groups.length === 0 && <p className="text-body-medium lua-global-search-empty" role="status">No results for “{value.trim()}”</p>}
+            {q && groups.length === 0 && <p className="lua-global-search-empty" role="status"><span className="text-body-large">No results for “{value.trim()}”</span><span className="text-body-medium">Check the spelling or try another word.</span></p>}
             {groups.map((group) => (
               <div role="group" aria-label={group.title} key={group.title}>
                 <div className="text-body-small lua-global-search-header" aria-hidden="true">{group.title}</div>

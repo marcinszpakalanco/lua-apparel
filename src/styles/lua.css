@@ -749,3 +749,11 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
 .lua-iterate .lua-messages > :first-child { margin-block-start: auto; }
 @media (min-width: 1024px) { .lua-review-data[data-tab="iterate"] { position: sticky; top: calc(var(--size-64) + var(--gap-8)); } }
 @media (max-width: 1023px) { .lua-iterate { height: calc(var(--lua-vh) - var(--size-160) - var(--size-48)); } }
+
+/* Search dialog: Cancel on touch widths (GlobalSearch isDismissible), the empty state as ListBoxEmptyState, the dialog at the top on a phone */
+.lua-global-search-area { display: flex; align-items: center; }
+.lua-global-search-area > .lua-global-search-field { flex: 1; min-width: var(--gap-0); }
+.lua-global-search-cancel { display: none; height: var(--size-44); margin-inline-end: var(--gap-4); padding-inline: var(--gap-12); border: none; outline: none; border-radius: var(--radius-control-l); background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+.lua-global-search-empty { display: flex; flex-direction: column; padding: var(--gap-8) var(--gap-12); text-align: start; color: var(--color-text-tertiary); }
+@media (max-width: 1023px) { .lua-global-search-cancel { display: inline-flex; align-items: center; } }
+@media (max-width: 767px) { .lua-scrim--top { padding-block-start: var(--gap-16); } }
