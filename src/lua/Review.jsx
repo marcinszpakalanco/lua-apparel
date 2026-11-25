@@ -341,7 +341,7 @@ export function Review({ concept, position, total, direction, isLoading = false,
                     <AriaButton aria-label={`Model: ${current}`} onHoverStart={() => setModelOpen(true)} className={(state) => cx('lua-model-button', focusRing(state))}>
                       <img className="lua-model-face" src={face(MODELS.find(([name]) => name === current)[2])} alt="" />
                       <AnimatedLabel>{current === 'Original' ? 'Original model' : current}</AnimatedLabel>
-                      <svg className="lua-model-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5.33337 6.66675L8.00004 9.33341L10.6667 6.66675" /></svg>
+                      <svg className="lua-model-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.667" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5.33337 6.66675L8.00004 9.33341L10.6667 6.66675" /></svg>
                     </AriaButton>
                     <Popover placement="bottom start" offset={4} className="lua-popover motion-enter-pop motion-exit-pop lua-sort-popover lua-model-popover effect-elevation-overlay">
                       <Menu aria-label="Model" className="lua-menu" selectionMode="single" disallowEmptySelection selectedKeys={[current]} onSelectionChange={(keys) => { const key = [...keys][0] ?? 'Original'; if (key === 'new-model') { setModelOpen(false); onNewModel(); } else refit(key); }}>
