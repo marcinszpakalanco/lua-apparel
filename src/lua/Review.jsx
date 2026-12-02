@@ -299,12 +299,13 @@ export function Review({ concept, position, total, direction, isLoading = false,
   const [isGalleryOpen, setGalleryOpen] = useState(false);
   // Preview (Figma comment 200, Dec 2, 2026): the tri-view gives way to a film of the model walking, and back.
   // off -> loading (the film is fetched and starts) -> on -> closing (it fades out, then is taken away) -> off.
+  // The film plays once: when it ends, the tri-view comes back by itself (Dec 2, 2026).
   const filmSrc = film(concept.image);
   const [filmState, setFilm] = useState('off');
   const filmTimer = useRef(0);
   const videoRef = useRef(null);
   useEffect(() => () => window.clearTimeout(filmTimer.current), []);
-  const openFilm = () => { window.clearTimeout(filmTimer.current); setFilm(videoRef.current && !videoRef.current.paused ? 'on' : 'loading'); };
+  const openFilm = () => { window.clearTimeout(filmTimer.current); const v = videoRef.current; if (v) { v.currentTime = 0; v.play().catch(() => {}); } setFilm('loading'); };
   const closeFilm = () => { setFilm('closing'); window.clearTimeout(filmTimer.current); filmTimer.current = window.setTimeout(() => setFilm('off'), 320); };
   useEffect(() => { if (refitting || isUpdating) { window.clearTimeout(filmTimer.current); setFilm('off'); } }, [refitting, isUpdating]);
 
@@ -380,8 +381,9 @@ export function Review({ concept, position, total, direction, isLoading = false,
                   {filmSrc && (
                     <div className="lua-film" data-state={filmState}>
                       {filmState !== 'off' && (
-                        <video ref={videoRef} className="lua-film-video" src={filmSrc} muted loop playsInline autoPlay preload="auto" aria-label={`${concept.name}, the model walking`}
+                        <video ref={videoRef} className="lua-film-video" src={filmSrc} muted playsInline autoPlay preload="auto" aria-label={`${concept.name}, the model walking`}
                           onPlaying={() => setFilm((s) => (s === 'loading' ? 'on' : s))}
+                          onEnded={closeFilm}
                           onError={() => { setFilm('off'); onToast({ id: `film-${Date.now()}`, tone: 'danger', label: "Couldn't play the preview" }); }} />
                       )}
                       <AriaButton onPress={() => (filmState === 'on' || filmState === 'loading' ? closeFilm() : openFilm())} className={(state) => cx('lua-film-button text-label-small motion-feedback-press', focusRing(state))}>

@@ -68,7 +68,7 @@ Live: https://lua-apparel.vercel.app (Vercel project `lua-apparel`, production b
 
 ### Preview: the film in review (Dec 2, 2026)
 
-- The tri-view of a concept that has a film shows a glass button "Preview" in its bottom left corner (Figma 4.0, comment 200). Pressing it fetches the film and, once it plays, cross-fades the three figures into it (figures: Exit/M, a slight scale down; film and its backdrop: Enter/L). "Close" brings the figures back.
+- The tri-view of a concept that has a film shows a glass button "Preview" in its bottom left corner (Figma 4.0, comment 200). Pressing it fetches the film and, once it plays, cross-fades the three figures into it (figures: Exit/M, a slight scale down; film and its backdrop: Enter/L). The film plays once; when it ends the figures come back by themselves, and "Close" brings them back earlier.
 - Films live in `public/films` and are listed in `FILMS` in `src/lua/data.js`, keyed by outfit. Today there is one: outfit 02 (Linen blouse set), `02-walk.mp4`, 960 × 960, a 10 s loop, no sound, re-encoded to about 0.9 MB. Concepts without a film show no button.
 - The film is square and the sheet is wide, so the layer under it paints the film's own studio backdrop (a vertical gradient sampled from the film) and the film's sides are feathered. At 390 the film fills the sheet and its sides are cropped; the layer stays in view while the sheet scrolls sideways.
 - A busy sheet (updating, refitting) and a change of concept close the film.
