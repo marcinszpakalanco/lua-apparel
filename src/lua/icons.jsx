@@ -75,3 +75,6 @@ export const IconInstagram = () => <Glyph><rect x="3" y="3" width="14" height="1
 export const IconTikTok = () => <Glyph><path d="M11 3v9.25a2.75 2.75 0 1 1-2.75-2.75M11 3c.3 2.2 1.8 3.7 4 4" /></Glyph>;
 export const IconYouTube = () => <Glyph><rect x="2.5" y="5" width="15" height="10" rx="3" /><path d="M8.75 8v4l3.5-2-3.5-2Z" /></Glyph>;
 export const IconHistory = () => <Stroke d="M2.5 8a5.5 5.5 0 1 0 1.7-3.97M2.5 3v2.5H5M8 5.25V8l1.75 1.25" />;
+
+// Serenity 2 play-stroke (16), as on the Preview button in Figma 4.0.
+export const IconPlay = () => <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeLinecap="round" aria-hidden="true"><path d="M2.66699 2.00091L2.66699 13.5479C2.66699 14.0611 3.22255 14.3819 3.66699 14.1253L13.667 8.35177C14.1114 8.09517 14.1114 7.45367 13.667 7.19707L3.66699 1.42356C3.22255 1.16696 2.66699 1.48771 2.66699 2.00091Z" /></svg>;

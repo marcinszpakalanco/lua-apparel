@@ -669,6 +669,19 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
 .lua-layout { aspect-ratio: 3 / 2; border-radius: var(--radius-container-xl); overflow: hidden; background: var(--lua-fill-control); }
 .lua-layout > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .lua-triview--loading, .lua-layout--loading { background: var(--lua-fill-control); }
+/* Preview: a film of the model walking takes the place of the tri-view (Figma comment 200, Dec 2, 2026). The layer holds the film's own studio
+   backdrop (colours sampled from the film, outside the tokens) so the square film sits in the wide sheet without edges; the figures step back as it comes in. */
+.lua-film { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.lua-film::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, #ded8cf, #dacfc8 25%, #d3c8b9 50%, #d1c5b9 75%, #d1c1b2); opacity: 0; transition: opacity var(--motion-duration-exit-l) var(--motion-easing-exit); }
+.lua-film-video { position: absolute; inset: 0; margin: auto; height: 100%; max-width: 100%; aspect-ratio: 1; object-fit: cover; opacity: 0; transform: scale(1.03); transition: opacity var(--motion-duration-exit-l) var(--motion-easing-exit), transform var(--motion-duration-exit-l) var(--motion-easing-exit); -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); }
+.lua-film[data-state="on"]::before, .lua-film[data-state="on"] > .lua-film-video { opacity: 1; transform: none; transition-duration: var(--motion-duration-enter-l); transition-timing-function: var(--motion-easing-enter); }
+.lua-triview-figure { transition: opacity var(--motion-duration-enter-m) var(--motion-easing-enter) var(--motion-duration-exit-m), transform var(--motion-duration-enter-m) var(--motion-easing-enter) var(--motion-duration-exit-m); }
+.lua-triview.is-film > .lua-triview-figure { opacity: 0; transform: scale(.98); transition: opacity var(--motion-duration-exit-m) var(--motion-easing-exit), transform var(--motion-duration-exit-m) var(--motion-easing-exit); }
+/* The button: Serenity Button, glass, size xs (Figma 4.0), bottom left of the sheet, under the scrim of a busy sheet */
+.lua-film-button { position: absolute; left: var(--gap-16); bottom: var(--gap-16); pointer-events: auto; display: inline-flex; align-items: center; gap: var(--gap-6, 6px); height: var(--size-32); padding-inline: var(--gap-12); border: 1px solid rgb(255 255 255 / .8); border-radius: var(--radius-control-full); background: rgb(255 255 255 / .8); color: var(--lua-content-primary); cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 8px 24px rgb(0 0 0 / .08), 0 2px 4px rgb(0 0 0 / .04); transition: background var(--motion-duration-feedback) var(--motion-easing-default); }
+.lua-film-button[data-hovered] { background: rgb(255 255 255 / .92); }
+.lua-film-button > svg, .lua-film-spinner { flex: none; width: var(--size-16); height: var(--size-16); }
+@media (prefers-reduced-motion: reduce) { .lua-film-video, .lua-triview.is-film > .lua-triview-figure { transform: none; } }
 .lua-votes--gallery { display: none; }
 .lua-model-button { display: inline-flex; align-items: center; gap: var(--gap-6); padding: var(--gap-0); border: none; outline: none; border-radius: var(--radius-control-s); background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .lua-model-button[data-hovered], .lua-model-button[data-pressed] { color: var(--color-text-primary); }
@@ -715,6 +728,11 @@ ul.lua-notification-list > li.lua-notification { cursor: default; }
   .lua-triview::-webkit-scrollbar { display: none; }
   .lua-triview-figure { flex: 0 0 95%; scroll-snap-align: center; }
   .lua-triview > .lua-view-scrim { position: sticky; left: 0; flex: 0 0 100%; margin-inline-end: -100%; }
+  /* 390: the film layer stays in view while the sheet scrolls, fills the sheet and crops the film's sides; the button takes the touch height */
+  .lua-triview > .lua-film { position: sticky; inset: auto; left: 0; flex: 0 0 100%; margin-inline-end: -100%; margin-block: calc(-1 * var(--gap-24)); }
+  .lua-film-video { width: 100%; height: 100%; aspect-ratio: auto; -webkit-mask-image: none; mask-image: none; }
+  .lua-film-button { height: var(--size-40); }
+  .lua-triview.is-film { overflow-x: hidden; }
 }
 
 .lua-grid { padding-block-start: var(--gap-0); } /* the grid starts right under the 80 px filter row, as in Figma 2.0 */

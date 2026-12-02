@@ -38,6 +38,9 @@ const OUTFIT = Object.fromEntries(SAMPLES.map((sample) => [sample.id, sample.out
 // One view of a concept's outfit: front (the image of every card), side or back.
 export const view = (id, side = 'front') => `${import.meta.env.BASE_URL}outfits/${OUTFIT[id] ?? '01'}-${side}.webp`;
 export const image = (id) => view(id, 'front');
+// The film of an outfit (the model walking, a 10 s loop), where one exists: the review plays it in place of the tri-view (Preview).
+const FILMS = { '02': 'films/02-walk.mp4' };
+export const film = (id) => (FILMS[OUTFIT[id]] ? `${import.meta.env.BASE_URL}${FILMS[OUTFIT[id]]}` : null);
 // The tile background follows the outfit (Figma, Nov 24, 2026): a class that sets --lua-tint; the male sheets (11 to 14) carry their own background.
 export const tint = (id) => `lua-tint lua-tint-${OUTFIT[id] ?? '01'}`;
 

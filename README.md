@@ -65,3 +65,10 @@ Live: https://lua-apparel.vercel.app (Vercel project `lua-apparel`, production b
 - Later on Nov 25, 2026: every switch has a track in `--lua-fill-control`; the model button reads "Original model" with a 12 px chevron; at 390 the review order is figure, cut pieces, votes, and the tri-view is 560 px high (Figma 4.0 at 390).
 - Every button is fully rounded (Serenity `isSquare` off), including dialog actions, the drop zone button, Toast actions and the clear button of Search.
 - The chevron of the model button has a 1.25 px stroke at 12 px (1.667 in its 16 px viewBox).
+
+### Preview: the film in review (Dec 2, 2026)
+
+- The tri-view of a concept that has a film shows a glass button "Preview" in its bottom left corner (Figma 4.0, comment 200). Pressing it fetches the film and, once it plays, cross-fades the three figures into it (figures: Exit/M, a slight scale down; film and its backdrop: Enter/L). "Close" brings the figures back.
+- Films live in `public/films` and are listed in `FILMS` in `src/lua/data.js`, keyed by outfit. Today there is one: outfit 02 (Linen blouse set), `02-walk.mp4`, 960 × 960, a 10 s loop, no sound, re-encoded to about 0.9 MB. Concepts without a film show no button.
+- The film is square and the sheet is wide, so the layer under it paints the film's own studio backdrop (a vertical gradient sampled from the film) and the film's sides are feathered. At 390 the film fills the sheet and its sides are cropped; the layer stays in view while the sheet scrolls sideways.
+- A busy sheet (updating, refitting) and a change of concept close the film.

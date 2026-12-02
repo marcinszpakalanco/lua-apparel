@@ -7,8 +7,8 @@ import {
 import { Tooltip } from '../serenity/Tooltip.jsx';
 import { ProgressBarCircle } from '../serenity/ProgressBarCircle.jsx';
 import { IconCheck, IconChevronDown } from './icons.jsx';
-import { IconArrowLeft, IconArrowUp, IconChevronLeft, IconChevronRight, IconClose, IconPlus, IconUser } from './icons.jsx';
-import { tint, view as viewImage } from './data.js';
+import { IconArrowLeft, IconArrowUp, IconChevronLeft, IconChevronRight, IconClose, IconPlay, IconPlus, IconUser } from './icons.jsx';
+import { film, tint, view as viewImage } from './data.js';
 
 const cx = (...a) => a.filter(Boolean).join(' ');
 const asset = (name) => `${import.meta.env.BASE_URL}review/${name}.jpg`;
@@ -297,9 +297,19 @@ export function Review({ concept, position, total, direction, isLoading = false,
   const barRef = useRef(null);
   useScrollLift(barRef);
   const [isGalleryOpen, setGalleryOpen] = useState(false);
+  // Preview (Figma comment 200, Dec 2, 2026): the tri-view gives way to a film of the model walking, and back.
+  // off -> loading (the film is fetched and starts) -> on -> closing (it fades out, then is taken away) -> off.
+  const filmSrc = film(concept.image);
+  const [filmState, setFilm] = useState('off');
+  const filmTimer = useRef(0);
+  const videoRef = useRef(null);
+  useEffect(() => () => window.clearTimeout(filmTimer.current), []);
+  const openFilm = () => { window.clearTimeout(filmTimer.current); setFilm(videoRef.current && !videoRef.current.paused ? 'on' : 'loading'); };
+  const closeFilm = () => { setFilm('closing'); window.clearTimeout(filmTimer.current); filmTimer.current = window.setTimeout(() => setFilm('off'), 320); };
+  useEffect(() => { if (refitting || isUpdating) { window.clearTimeout(filmTimer.current); setFilm('off'); } }, [refitting, isUpdating]);
 
   // A new concept starts on Details, with the original model.
-  useEffect(() => { setTab('details'); setModel('Original'); setRefitting(null); setUpdating(false); window.clearTimeout(refitTimer.current); }, [concept.id]);
+  useEffect(() => { setTab('details'); setModel('Original'); setRefitting(null); setUpdating(false); window.clearTimeout(refitTimer.current); window.clearTimeout(filmTimer.current); setFilm('off'); }, [concept.id]);
 
   // Shift + Arrow Left / Right, and K / J: previous and next concept.
   useEffect(() => {
@@ -366,7 +376,20 @@ export function Review({ concept, position, total, direction, isLoading = false,
 
             <div className="lua-review-columns">
               <div className="lua-review-gallery">
-                <div className={cx('lua-triview', tint(concept.image))} role="group" aria-label="Front, back and side">
+                <div className={cx('lua-triview', tint(concept.image), filmState === 'on' && 'is-film')} role="group" aria-label="Front, back and side">
+                  {filmSrc && (
+                    <div className="lua-film" data-state={filmState}>
+                      {filmState !== 'off' && (
+                        <video ref={videoRef} className="lua-film-video" src={filmSrc} muted loop playsInline autoPlay preload="auto" aria-label={`${concept.name}, the model walking`}
+                          onPlaying={() => setFilm((s) => (s === 'loading' ? 'on' : s))}
+                          onError={() => { setFilm('off'); onToast({ id: `film-${Date.now()}`, tone: 'danger', label: "Couldn't play the preview" }); }} />
+                      )}
+                      <AriaButton onPress={() => (filmState === 'on' || filmState === 'loading' ? closeFilm() : openFilm())} className={(state) => cx('lua-film-button text-label-small motion-feedback-press', focusRing(state))}>
+                        {filmState === 'loading' ? <span className="srn-progress-circle lua-film-spinner motion-loop-spin" aria-hidden="true" /> : filmState === 'on' ? <IconClose /> : <IconPlay />}
+                        <span>{filmState === 'on' ? 'Close' : 'Preview'}</span>
+                      </AriaButton>
+                    </div>
+                  )}
                   {busy && <span className="lua-tile-scrim lua-view-scrim"><ProgressBarCircle label={busy} /></span>}
                   {['front', 'back', 'side'].map((side) => (
                     <div className={cx('lua-triview-figure', side === 'front' && 'lua-view--front motion-navigate-transform')} key={side}>
