@@ -1,0 +1,209 @@
+/* Serenity PrototypePanel and PrototypeFrame (Figma, page Prototypes). Comes from the Serenity plugin; never edit it here.
+   Every value is a token. The canvas sizes 390 × 844, 768 × 1024 and 1024 × 768 (SR-011) are in PrototypeFrame.jsx. */
+
+/* What a screen keeps clear of: the iOS parts and the browser bar the frame draws over it; on a real phone the system's own insets. */
+:root { --frame-top: env(safe-area-inset-top, 0px); --frame-bottom: env(safe-area-inset-bottom, 0px); }
+:root[data-frame="phone"] { --frame-top: var(--prim-safe-area-top-phone); --frame-bottom: var(--prim-safe-area-bottom-phone); }
+:root[data-frame="tablet"] { --frame-top: var(--prim-safe-area-top-tablet); --frame-bottom: var(--prim-safe-area-bottom-tablet); }
+:root[data-frame="browser"] { --frame-bottom: calc(var(--size-72) + var(--gap-8)); }
+
+.srn-proto-note { display: grid; place-content: center; min-height: 100vh; padding: var(--gap-24); text-align: center; }
+.srn-proto-note code { color: var(--color-text-secondary); }
+
+/* PrototypePanel */
+.srn-proto-panel {
+  position: fixed;
+  z-index: var(--prim-z-index-toast);
+  inset-block-start: var(--gap-16);
+  inset-inline-end: var(--gap-16);
+  display: flex;
+  flex-direction: column;
+  width: var(--size-320);
+  max-width: calc(100vw - var(--gap-32));
+  max-height: calc(100vh - var(--gap-32));
+  border-radius: var(--radius-container-l);
+  background: var(--color-surface-floating);
+  color: var(--color-text-primary);
+}
+.srn-proto-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--gap-8);
+  padding: var(--gap-8) var(--gap-8) var(--gap-4) var(--gap-12);
+}
+.srn-proto-title { flex: 1; min-width: var(--gap-0); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srn-proto-close, .srn-proto-clear {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-32);
+  height: var(--size-32);
+  padding: var(--gap-0);
+  border: none;
+  border-radius: var(--radius-control-full);
+  outline: none;
+  background: transparent;
+  color: var(--color-icon-secondary);
+  cursor: pointer;
+}
+:is(.srn-proto-close, .srn-proto-clear)[data-hovered] { background: var(--color-fill-tertiary-hover); }
+:is(.srn-proto-close, .srn-proto-clear)[data-pressed] { background: var(--color-fill-tertiary-pressed); }
+
+.srn-proto-width { flex: none; padding: var(--gap-4) var(--gap-12) var(--gap-8); }
+.srn-proto-segments { display: flex; padding: var(--gap-2); border-radius: var(--radius-control-full); background: var(--color-surface-sunken); }
+.srn-proto-segment {
+  position: relative;
+  flex: 1;
+  height: var(--size-40);
+  padding: var(--gap-0);
+  border: none;
+  border-radius: var(--radius-control-full);
+  outline: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.srn-proto-segment:is([data-hovered], [data-selected]) { color: var(--color-text-primary); }
+.srn-proto-segment-label { position: relative; }
+.srn-proto-indicator { position: absolute; inset: var(--gap-0); border-radius: var(--radius-control-full); background: var(--color-surface-default); }
+
+.srn-proto-search { position: relative; flex: none; padding: var(--gap-0) var(--gap-12) var(--gap-4); }
+.srn-proto-input {
+  width: 100%;
+  height: var(--size-44);
+  padding: var(--gap-0) var(--gap-44) var(--gap-0) var(--gap-12);
+  border: none;
+  border-radius: var(--radius-control-full);
+  outline: none;
+  background: var(--color-surface-sunken);
+  color: var(--color-text-primary);
+  appearance: none;
+}
+.srn-proto-input::placeholder { color: var(--color-text-placeholder); opacity: 1; }
+.srn-proto-input::-webkit-search-cancel-button, .srn-proto-input::-webkit-search-decoration { display: none; }
+.srn-proto-clear { position: absolute; inset-block-start: var(--gap-6); inset-inline-end: calc(var(--gap-12) + var(--gap-6)); }
+
+.srn-proto-list { flex: 0 1 auto; min-height: var(--gap-0); overflow: auto; padding: var(--gap-4); outline: none; overscroll-behavior: contain; }
+.srn-proto-section { display: flex; flex-direction: column; gap: var(--gap-2); }
+.srn-proto-section + .srn-proto-section { margin-block-start: var(--gap-2); }
+.srn-proto-header { padding: var(--gap-8) var(--gap-8) var(--gap-4); color: var(--color-text-tertiary); }
+.srn-proto-item {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+  min-height: var(--size-32);
+  padding: var(--gap-6) var(--gap-8);
+  border-radius: var(--radius-control-l);
+  outline: none;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  cursor: pointer;
+}
+.srn-proto-item:is([data-hovered], [data-focused]) { background: var(--color-fill-tertiary-hover); }
+.srn-proto-item[data-pressed] { background: var(--color-fill-tertiary-pressed); }
+.srn-proto-item-label { flex: 1; min-width: var(--gap-0); }
+.srn-proto-item svg { flex: none; color: var(--color-icon-secondary); }
+.srn-proto-empty { padding: var(--gap-6) var(--gap-8); color: var(--color-text-tertiary); }
+.srn-proto-hidden { position: absolute; width: var(--stroke-default); height: var(--stroke-default); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.srn-proto-tooltip {
+  z-index: var(--prim-z-index-tooltip);
+  padding: var(--gap-4) var(--gap-8);
+  border-radius: var(--radius-control-m);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse-default);
+}
+.srn-proto-key { margin-inline-start: var(--gap-4); font: inherit; color: var(--color-text-inverse-subtle); }
+
+/* PrototypeFrame */
+.srn-proto-stage { position: fixed; inset: var(--gap-0); overflow: hidden; background: var(--color-surface-sunken); }
+.srn-proto-stage[data-dragging] { cursor: col-resize; user-select: none; }
+.srn-proto-stage[data-dragging] .srn-proto-iframe { pointer-events: none; }
+.srn-proto-fade { position: absolute; inset: var(--gap-0); }
+.srn-proto-frame { position: absolute; transform-origin: 0 0; border-radius: var(--radius-container-xl); }
+.srn-proto-frame[data-device="phone"] { border-radius: var(--radius-container-screen); }
+/* the dark edge of a phone and an iPad is drawn outside the screen, so the width is the width of the prototype */
+.srn-proto-frame[data-device]::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--size-10) * -1);
+  border-radius: calc(var(--radius-container-xl) + var(--size-10));
+  background: var(--color-surface-contrast);
+  box-shadow: 0 var(--gap-8) var(--gap-24) 0 var(--color-shadow-default), 0 var(--gap-4) var(--gap-4) 0 var(--color-shadow-subtle);
+}
+.srn-proto-frame[data-device="phone"]::before { border-radius: calc(var(--radius-container-screen) + var(--size-10)); }
+.srn-proto-crop { position: absolute; inset: var(--gap-0); overflow: hidden; border-radius: inherit; background: var(--color-surface-default); color: var(--color-text-primary); }
+.srn-proto-iframe { position: absolute; inset: var(--gap-0); width: 100%; height: 100%; border: none; }
+.srn-proto-crop[data-inside="browser"] .srn-proto-iframe { inset-block-start: var(--prim-safe-area-top-phone); height: calc(100% - var(--prim-safe-area-top-phone)); }
+
+/* StatusBar and HomeIndicator, the iOS parts; the system font is SF Pro on a Mac */
+.srn-proto-status {
+  position: absolute;
+  z-index: var(--prim-z-index-sticky);
+  inset-block-start: var(--gap-0);
+  inset-inline: var(--gap-0);
+  display: flex;
+  align-items: center;
+  height: var(--prim-safe-area-top-tablet);
+  padding-inline: var(--gap-16);
+  gap: var(--gap-6);
+  font-family: -apple-system, var(--type-family-body);
+  font-size: var(--type-size-14);
+  font-weight: var(--type-weight-medium);
+  pointer-events: none;
+}
+.srn-proto-status[data-device="phone"] { height: var(--prim-safe-area-top-phone); padding-inline: var(--gap-0); gap: var(--gap-0); font-size: var(--type-size-16); font-weight: 600; }
+.srn-proto-status-side { display: flex; flex: 1; align-items: center; justify-content: center; gap: var(--gap-6); }
+.srn-proto-status-island { width: calc(var(--size-128) - var(--size-4)); height: var(--size-36); border-radius: var(--radius-control-full); background: var(--color-icon-staticblack-default); }
+.srn-proto-status-date { flex: 1; padding-inline-start: var(--gap-4); }
+.srn-proto-home {
+  position: absolute;
+  z-index: var(--prim-z-index-popover);
+  inset-block-end: var(--gap-8);
+  inset-inline-start: 50%;
+  width: calc(var(--size-128) + var(--size-16));
+  height: var(--size-6);
+  border-radius: var(--radius-control-full);
+  background: var(--color-text-primary);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.srn-proto-home[data-device="tablet"] { width: calc(var(--size-320) - var(--size-48)); }
+
+/* The bar of a phone browser, no brand */
+.srn-proto-browser { position: absolute; z-index: var(--prim-z-index-sticky); inset-block-end: var(--gap-24); inset-inline: var(--gap-24); display: flex; gap: var(--gap-8); }
+.srn-proto-glass {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-48);
+  height: var(--size-48);
+  padding: var(--gap-0);
+  border: var(--stroke-default) solid var(--color-stroke-subtle);
+  border-radius: var(--radius-control-full);
+  outline: none;
+  background: var(--color-surface-frosted);
+  color: var(--color-icon-primary);
+}
+.srn-proto-glass svg { display: block; }
+button.srn-proto-glass { cursor: pointer; }
+button.srn-proto-glass[data-disabled] { color: var(--color-icon-disabled); cursor: default; }
+.srn-proto-address { display: flex; flex: 1; align-items: center; gap: var(--gap-8); width: auto; min-width: var(--gap-0); padding-inline: var(--gap-16) var(--gap-6); color: var(--color-text-primary); }
+.srn-proto-url { flex: 1; min-width: var(--gap-0); overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.srn-proto-reload { display: grid; place-items: center; width: var(--size-36); height: var(--size-36); margin-inline-start: calc(var(--gap-8) * -1); padding: var(--gap-0); border: none; border-radius: var(--radius-control-full); outline: none; background: transparent; color: inherit; cursor: pointer; }
+@media (prefers-reduced-transparency: reduce) { .srn-proto-glass { background: var(--color-surface-frostedfallback); } }
+
+/* Both side edges change the width; the bars show only while the pointer is at an edge, during a drag and with keyboard focus */
+.srn-proto-edge { position: absolute; inset-block: var(--gap-0); width: var(--size-24); outline: none; cursor: col-resize; touch-action: none; }
+.srn-proto-edge[data-side="start"] { right: 100%; }
+.srn-proto-edge[data-side="end"] { left: 100%; }
+.srn-proto-frame[data-device] .srn-proto-edge[data-side="start"] { right: calc(100% + var(--size-10)); }
+.srn-proto-frame[data-device] .srn-proto-edge[data-side="end"] { left: calc(100% + var(--size-10)); }
+.srn-proto-grabber { position: absolute; inset-block-start: calc(50% - var(--size-60) / 2); width: var(--size-4); height: var(--size-60); border-radius: var(--radius-control-full); background: transparent; }
+.srn-proto-edge[data-side="start"] .srn-proto-grabber { right: var(--gap-8); }
+.srn-proto-edge[data-side="end"] .srn-proto-grabber { left: var(--gap-8); }
+.srn-proto-frame:has(.srn-proto-edge:is(:hover, :focus-visible)) .srn-proto-grabber, .srn-proto-stage[data-dragging] .srn-proto-grabber { background: var(--color-icon-tertiary); }
+.srn-proto-edge:focus-visible .srn-proto-grabber { box-shadow: 0 0 0 var(--size-2) var(--color-surface-sunken), 0 0 0 var(--size-4) var(--color-stroke-focus-neutral); }
+.srn-proto-drag { position: fixed; transform: translate(var(--gap-24), -50%); pointer-events: none; }
+.srn-proto-drag[data-side="start"] { transform: translate(calc(-100% - var(--gap-24)), -50%); }

@@ -45,7 +45,7 @@ function Tile({ src, label, isSelected, onChange, isPending }) {
 
 // The "Add" button of the top bar and the one dialog it opens (Figma 3.0 to 3.13):
 // a field for any links and a drop zone for images; a link shows the images it holds, a profile link imports the profile.
-// demo (from ?screen=add-<demo>, set by the demo bar) opens the dialog and puts sample input in, as if the presenter had pasted
+// demo (from ?screen=add-<demo>, a scenario of PrototypePanel) opens the dialog and puts sample input in, as if the presenter had pasted
 // a link or chosen files: link, images, profiles, outfits, no-images, wrong-file. From there the flow runs as usual.
 const DEMO_FILES = [['winter-walk.jpg', 'winter-walk.jpg']];
 

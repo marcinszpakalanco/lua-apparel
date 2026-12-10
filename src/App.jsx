@@ -2,14 +2,13 @@ import React, { useState } from 'react';
 import { SignIn } from './lua/SignIn.jsx';
 import { ConceptGrid } from './lua/ConceptGrid.jsx';
 
-// The screen map of the prototype: one entry per screen and state, its id is what ?screen= opens.
-const SCREENS = {
+// The screen map of the prototype: one entry per screen and state, its id is what ?screen= opens and the id of a scenario in src/scenarios.js.
+export const SCREENS = {
   'sign-in': ({ go }) => <SignIn onContinue={() => go('grid')} />, // Figma 1.0 Default
   grid: ({ go }) => <ConceptGrid onSignOut={() => go('sign-in')} />, // Figma 2.0 Default (opens through 2.1 Loading)
   review: ({ go }) => <ConceptGrid initialReview onSignOut={() => go('sign-in')} />, // Figma 4.0 Default: review mode of the first concept
   'grid-loading': ({ go }) => <ConceptGrid isLoading onSignOut={() => go('sign-in')} />, // Figma 2.1 Loading, held
   'grid-empty': ({ go }) => <ConceptGrid state="empty" onSignOut={() => go('sign-in')} />, // Figma 2.3 Empty
-  'grid-no-results': ({ go }) => <ConceptGrid state="no-results" onSignOut={() => go('sign-in')} />, // Figma 2.4 No results
   'grid-no-matches': ({ go }) => <ConceptGrid state="no-matches" onSignOut={() => go('sign-in')} />, // Figma 2.5 No matches
   'grid-error': ({ go }) => <ConceptGrid state="error" onSignOut={() => go('sign-in')} />, // Figma 2.6 Couldn't load
   'grid-generation-failed': ({ go }) => <ConceptGrid state="generation-failed" onSignOut={() => go('sign-in')} />, // Figma 3.13 Generation failed
@@ -29,9 +28,10 @@ const SCREENS = {
   'review-loading': ({ go }) => <ConceptGrid initialReview reviewLoading onSignOut={() => go('sign-in')} />, // Figma 4.17 Loading, held
 };
 
-export function App({ initial }) {
+// initial: the id to open. onScreen: tells PrototypePanel which screen the person went to.
+export function App({ initial, onScreen }) {
   const [screen, setScreen] = useState(SCREENS[initial] ? initial : 'sign-in');
   const Screen = SCREENS[screen];
-  const go = (id) => { window.scrollTo(0, 0); setScreen(id); };
+  const go = (id) => { window.scrollTo(0, 0); setScreen(id); onScreen?.(id); };
   return <Screen key={screen} go={go} />;
 }

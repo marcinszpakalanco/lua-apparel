@@ -491,9 +491,22 @@
 .motion-loop-spin { animation: motion-loop-spin var(--motion-duration-loop-spin) var(--motion-easing-loop) infinite; }
 @keyframes motion-loop-spin { to { transform: rotate(360deg); } }
 
+/* @pattern Loop/Slide | trigger loop, while the length of the work is unknown (ProgressBar isIndeterminate) | reduced: rule (the segment stops and rests in the middle of the track; the label still names the task)
+   The class sits on the segment, a child of the track 40 % of its width; the track clips it (overflow: clip). Each pass
+   runs from the start edge past the end edge on Duration/Loop/Slide and Easing/Loop, repeating; in right to left it starts
+   at the trailing side (decision 5a, Nov 16, 2026). Translations are in the segment's own width: the track is 2.5 of them. */
+.motion-loop-slide { width: 40%; animation: motion-loop-slide var(--motion-duration-loop-slide) var(--motion-easing-loop) infinite; }
+.motion-loop-slide:dir(rtl) { animation-name: motion-loop-slide-rtl; }
+@keyframes motion-loop-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes motion-loop-slide-rtl { from { transform: translateX(100%); } to { transform: translateX(-250%); } }
+@media (prefers-reduced-motion: reduce) {
+  .motion-loop-slide { animation: none; transform: translateX(75%); }
+  .motion-loop-slide:dir(rtl) { transform: translateX(-75%); }
+}
+
 /* @pattern Loop/Shimmer | trigger loop, while content is being produced | reduced: rule (the band stops, the text stays Text/Secondary)
    The band is the surface under the text: set --motion-shimmer-surface on a Raised, Floating or Sunken plane.
-   data-motion-part="skeleton" on a Surface/Sunken bar takes the band in Fill/Tertiary/Hover. */
+   data-motion-part="skeleton" on a Fill/Foreground bar takes the band in the surface under it (--motion-shimmer-surface, Surface/Default by default; Nov 24, 2026, 7A). */
 .motion-loop-shimmer {
   background-image: linear-gradient(90deg, var(--color-text-secondary) 0%, var(--color-text-secondary) 30%, var(--motion-shimmer-surface, var(--color-surface-default)) 50%, var(--color-text-secondary) 70%, var(--color-text-secondary) 100%);
   background-size: 200% 100%;
@@ -503,7 +516,7 @@
   animation: motion-loop-shimmer var(--motion-duration-loop-shimmer) var(--motion-easing-loop) infinite;
 }
 .motion-loop-shimmer[data-motion-part="skeleton"], .motion-loop-shimmer [data-motion-part="skeleton"] {
-  background-image: linear-gradient(90deg, var(--color-surface-sunken) 0%, var(--color-surface-sunken) 30%, var(--color-fill-tertiary-hover) 50%, var(--color-surface-sunken) 70%, var(--color-surface-sunken) 100%);
+  background-image: linear-gradient(90deg, var(--color-fill-foreground) 0%, var(--color-fill-foreground) 30%, var(--motion-shimmer-surface, var(--color-surface-default)) 50%, var(--color-fill-foreground) 70%, var(--color-fill-foreground) 100%);
   background-size: 200% 100%;
   -webkit-background-clip: border-box;
   background-clip: border-box;
@@ -512,7 +525,7 @@
 @keyframes motion-loop-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) {
   .motion-loop-shimmer { animation: none; background-image: none; color: var(--color-text-secondary); }
-  .motion-loop-shimmer[data-motion-part="skeleton"], .motion-loop-shimmer [data-motion-part="skeleton"] { animation: none; background-image: none; background-color: var(--color-surface-sunken); }
+  .motion-loop-shimmer[data-motion-part="skeleton"], .motion-loop-shimmer [data-motion-part="skeleton"] { animation: none; background-image: none; background-color: var(--color-fill-foreground); }
 }
 
 /* @pattern Loop/Glow | trigger loop, while the assistant listens, thinks or answers | reduced: tokens (Duration/Loop/Glow is 0, the glow stays still)

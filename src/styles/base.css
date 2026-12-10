@@ -13,7 +13,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--gap-24);
+  padding: calc(var(--gap-24) + var(--frame-top)) var(--gap-24) calc(var(--gap-24) + var(--frame-bottom)); /* clear of the iOS parts and the browser bar PrototypeFrame draws */
 }
 .srn-stack {
   display: flex;

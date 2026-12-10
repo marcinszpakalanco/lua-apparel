@@ -4,14 +4,14 @@ import './styles/tokens.css'; // generated from the Serenity token JSON; never e
 import './styles/motion.css'; // one class per Serenity motion pattern; never edited by hand
 import './styles/base.css';
 import './styles/components.css';
+import './prototype/prototype.css'; // PrototypePanel and PrototypeFrame; never edited by hand
 import './styles/lua.css'; // the local Lua tokens and the screens of this prototype
-import { App } from './App.jsx';
-import { DemoRoot } from './DemoBar.jsx';
+import { Prototype } from './prototype/Prototype.jsx';
+import { prototype, scenarios } from './scenarios.js';
+import { App, SCREENS } from './App.jsx';
 
-// ?theme=dark shows the Dark mode, ?screen=<id> opens one screen (the QA script uses both)
-const params = new URLSearchParams(location.search);
-if (params.get('theme')) document.documentElement.dataset.theme = params.get('theme');
-// The demo bar wraps the app unless ?bar=0 (QA, screenshots and embedded frames use ?bar=0).
-const withBar = params.get('bar') !== '0';
-if (withBar) document.documentElement.dataset.demoBar = '';
-createRoot(document.getElementById('root')).render(withBar ? <DemoRoot /> : <App initial={params.get('screen')} />);
+// The address: ?screen=<id> opens a scenario, &w=390 to 1024 sets the width, &bare=1 shows the screen alone (user tests,
+// recordings, the QA), &theme=dark shows the Dark mode. Press ? for PrototypePanel: the scenarios and the widths.
+const theme = new URLSearchParams(location.search).get('theme');
+if (theme) document.documentElement.dataset.theme = theme;
+createRoot(document.getElementById('root')).render(<Prototype prototype={prototype} scenarios={scenarios} App={App} screens={SCREENS} />);
